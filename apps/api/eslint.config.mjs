@@ -6,9 +6,9 @@ export default [
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {
-    files: ["test/**/*.mjs"],
+    files: ["test/**/*.mjs", "test-db/**/*.mjs"],
     languageOptions: {
-      globals: { fetch: "readonly" },
+      globals: { fetch: "readonly", process: "readonly", URL: "readonly" },
     },
   },
 ];

@@ -19,6 +19,8 @@ The process listens on port 3000 by default; `PORT` accepts an integer from 1 to
 
 From `apps\api`, run `npm run format:check`, `npm run lint`, `npm run build`, then `npm test`. From the repository root, run `python -m unittest discover -s pipeline -p 'test_*.py'` for the documentation checker. The planned critical-journey acceptance-to-test map is [`docs/testing/test-map.md`](docs/testing/test-map.md).
 
+The first PostgreSQL migration establishes exam, version and curriculum-node storage only; it does not expose catalog APIs or an authorized publishing flow. Against an isolated disposable PostgreSQL database named `aspiriq_test_*`, set `DATABASE_URL` and, if needed, `PGUSER`/`PGPASSWORD` in the environment, then run `npm run db:migrate` and `npm run test:db` from `apps\api`. Do not use a production database for tests. Never commit credentials.
+
 ## Find your way
 
 - Product requirements: [`docs/01-product-and-requirements.md`](docs/01-product-and-requirements.md)

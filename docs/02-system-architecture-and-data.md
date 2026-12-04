@@ -203,6 +203,8 @@ erDiagram
 
 ### 11.2 Core entities and fields
 
+The initial migration creates only `exam`, `exam_version`, and `exam_node`. It enforces unique codes/versions, parent-in-version references and published-version/node immutability, including locking against concurrent publication. Capability validation, full cycle validation, authorization, audit, publication workflows, RLS and all other tables below remain unimplemented; database status changes alone are not an approved publication workflow.
+
 | Area | Tables and principal fields |
 |---|---|
 | Identity | `app_user(id, status, display_name, locale, timezone, created_at)`; `user_identity(id, user_id, provider, provider_subject, email/phone, verified_at)` with unique `(provider, provider_subject)`; `auth_session(id, user_id, refresh_hash, family_id, device_id, expires_at, revoked_at, last_used_at)`; `role`, `permission`, `role_permission`, `user_role(user_id, role_id, scope_type, scope_id)` |

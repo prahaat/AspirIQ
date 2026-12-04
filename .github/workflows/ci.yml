@@ -35,6 +35,45 @@ jobs:
       - run: npm test
       - run: npm audit --omit=dev --audit-level=high
 
+  database:
+    name: PostgreSQL migration and integration tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:17-alpine@sha256:f9cf3e1f0066f0eb0c48707d864f0ac5941e9ff454a072077d97a4d278d07d73
+        env:
+          POSTGRES_USER: aspiriq_test
+          POSTGRES_PASSWORD: local-test-only
+          POSTGRES_DB: aspiriq_test_ci
+        ports:
+          - 5432/tcp
+        options: >-
+          --health-cmd "pg_isready -U aspiriq_test -d aspiriq_test_ci"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    defaults:
+      run:
+        working-directory: apps/api
+    env:
+      DATABASE_URL: postgresql://127.0.0.1:${{ job.services.postgres.ports[5432] }}/aspiriq_test_ci
+      PGUSER: aspiriq_test
+      PGPASSWORD: local-test-only
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@6044e13b5dc448c55e2357c09f80417699197238 # v6.2.0
+        with:
+          node-version: 24.16.0
+      - run: npm ci
+      - name: Apply migrations and verify replay
+        run: |
+          npm run db:migrate
+          npm run db:migrate
+      - run: npm run test:db
+
   policy:
     name: Documentation checker tests
     runs-on: ubuntu-latest
@@ -70,7 +109,7 @@ jobs:
 
   ci-result:
     name: CI result
-    needs: [api, policy, security]
+    needs: [api, database, policy, security]
     if: ${{ always() }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -80,8 +119,9 @@ jobs:
           POLICY_RESULT: ${{ needs.policy.result }}
           SECURITY_RESULT: ${{ needs.security.result }}
           API_RESULT: ${{ needs.api.result }}
+          DATABASE_RESULT: ${{ needs.database.result }}
         run: |
-          if [ "$API_RESULT" != success ] || [ "$POLICY_RESULT" != success ] || [ "$SECURITY_RESULT" != success ]; then
+          if [ "$API_RESULT" != success ] || [ "$DATABASE_RESULT" != success ] || [ "$POLICY_RESULT" != success ] || [ "$SECURITY_RESULT" != success ]; then
             echo "::error::Required CI jobs did not all succeed."
             exit 1
           fi
