@@ -1,7 +1,7 @@
 # REQ-007 — Learning Tools and Question Quality
 
 **Status:** Proposed  
-**Priority:** Should  
+**Priority:** Must for question quality analytics; other learning tools require Product release-scope approval  
 **Actor:** Student; content administrator  
 **Reason:** Students need organized revision resources, while administrators need evidence to improve question quality.
 
@@ -25,6 +25,6 @@ Recovery: Quality recommendations are reproducible by metric/model version; noti
 
 Out of scope: Automatic retirement, public leaderboard launch without privacy/abuse policy, and push without opt-in/permission handling.  
 Open questions: Bookmark target policy, quality-score thresholds, report retention, leaderboard opt-in, notification provider, and XP abuse controls — Product/Content Owner unassigned; blocking.  
-Design: `../02-system-architecture-and-data.md`; `../api/v1.md`.  
+Design: `../02-system-architecture-and-data.md`; `../05-learning-engine-design.md`; `../api/v1.md`.  
 Test map: `../testing/test-map.md`.
 

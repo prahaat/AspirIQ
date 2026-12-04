@@ -18,12 +18,12 @@ All entries are planned. Test paths and test commands do not exist yet; this map
 | REQ-004 AC-1 PYQ filters preserve year/provenance | API contract and database integration tests | Not implemented |
 | REQ-004 AC-2 adaptive selection uses recorded policy | Unit policy tests; test-generation integration | Not implemented |
 | REQ-004 AC-3 non-repeat shortage is explicit | Unit selection tests; API negative contract test | Not implemented |
-| REQ-005 AC-1 sparse analytics disclose insufficient evidence | Unit aggregation tests; API contract | Not implemented |
+| REQ-005 AC-1 overview/trends are scoped and report window/freshness | Unit aggregation tests; API ownership and response contract | Not implemented |
 | REQ-005 AC-2 stale/insufficient evidence is clearly disclosed | Unit aggregation tests; API contract | Not implemented |
 | REQ-005 AC-3 readiness includes model version/time/uncertainty | Unit calculation tests; API contract and E2E chart accessibility checks | Not implemented |
 | REQ-006 AC-1 AI failure cannot block scoring; output validated | Provider-adapter tests for timeout/malformed response; safety/evaluation set | Not implemented |
-| REQ-006 AC-2 offline operations are idempotent and preserve unacknowledged work | Sync unit/DB tests; device lifecycle/network interruption E2E | Not implemented |
-| REQ-006 AC-3 conflicting device/revision is visible, not silently merged | Cross-device API negative test; mobile conflict UX test | Not implemented |
+| REQ-006 AC-2 encrypted local journal survives termination and retains unacknowledged work | Encrypted SQLite tests; device lifecycle/network interruption E2E | Not implemented |
+| REQ-006 AC-3 operation retry is idempotent; changed payload/device/revision conflicts are visible | Sync unit/DB idempotency tests; cross-device API negative test; mobile conflict UX test | Not implemented |
 | REQ-007 AC-1 bookmark ownership is enforced | API/RLS negative tests and student E2E | Not implemented |
 | REQ-007 AC-2 quality metrics include denominators/window | Unit aggregation tests; admin API contract | Not implemented |
 | REQ-007 AC-3 recommendation does not auto-change content | Unit policy tests; admin API negative test | Not implemented |

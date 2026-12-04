@@ -25,6 +25,6 @@ Recovery: Revocation, key rotation, backups, audit review, and restore procedure
 
 Out of scope: Trusting client-side permissions, arbitrary administrator impersonation, or production access from personal accounts.  
 Open questions: Named Technical/Backup/Security Owners, IAM system, audit retention, penetration-test plan, data residency and incident response — Engineering/Security Owner unassigned; blocking.  
-Design: `../api/v1.md`; `../02-system-architecture-and-data.md`; `../privacy.md`.  
+Design: `../api/v1.md`; `../02-system-architecture-and-data.md`; `../06-offline-and-operations.md`; `../privacy.md`.  
 Test map: `../testing/test-map.md`.
 

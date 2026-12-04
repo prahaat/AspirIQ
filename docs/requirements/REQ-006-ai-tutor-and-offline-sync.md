@@ -24,6 +24,7 @@ Recovery: Sync is idempotent; app data is not deleted before durable acknowledge
 
 Out of scope: Unreviewed AI answer-key changes, autonomous actions, and model-generated content publication.  
 Open questions: Approved AI provider/model, allowed context fields, provider retention, prompt/evaluation set, local encryption library, pack expiry, and offline scoring policy — AI/Security/Product Owners unassigned; blocking.  
-Design: `../api/v1.md`; `../02-system-architecture-and-data.md`.  
+The requested offline result display is not satisfied by the current server-only scoring design; an approved solution preserving answer-key controls, or an approved scope change, is a release blocker.  
+Design: `../api/v1.md`; `../02-system-architecture-and-data.md`; `../05-learning-engine-design.md`; `../06-offline-and-operations.md`.  
 Test map: `../testing/test-map.md`.
 

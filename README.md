@@ -15,6 +15,9 @@ No application test suite exists yet. Run the documentation checker tests with `
 - Product requirements: [`docs/01-product-and-requirements.md`](docs/01-product-and-requirements.md)
 - System design and data model: [`docs/02-system-architecture-and-data.md`](docs/02-system-architecture-and-data.md)
 - API, authentication, and authorization: [`docs/api/v1.md`](docs/api/v1.md)
+- Wireframes and screen specifications: [`docs/04-experience-design.md`](docs/04-experience-design.md)
+- Analytics, tutor, readiness, adaptive and quality designs: [`docs/05-learning-engine-design.md`](docs/05-learning-engine-design.md)
+- Offline, delivery, security, testing and deployment designs: [`docs/06-offline-and-operations.md`](docs/06-offline-and-operations.md)
 - Project context: [`docs/context.md`](docs/context.md)
 - Feature index: [`docs/features.md`](docs/features.md)
 - Privacy inventory: [`docs/privacy.md`](docs/privacy.md)
@@ -23,5 +26,5 @@ No application test suite exists yet. Run the documentation checker tests with `
 
 ## Pipeline
 
-The CI and Doc workflows are proposed in the initial documentation PR. See the workflow registry for their scope and unverified settings. Production deployment is not available.
+CI and Doc workflows run on PRs and `main`. See the workflow registry for their scope and remaining gaps. Production deployment is not available.
 
