@@ -6,8 +6,8 @@
 
 | Canonical workflow | Expected GitHub Actions file | Status | Reason / required next action |
 |---|---|---|---|
-| CI | `.github/workflows/ci.yml` | Proposed; PR execution must be verified | PR, `main` push and manual; `CI result` requires documentation-checker unit tests and a pinned Gitleaks history scan. Application tests, build, dependency/license scan and SAST remain unconfigured. |
-| Doc | `.github/workflows/doc.yml` | Proposed; PR execution must be verified | PR, `main` push and manual; checks tracked Markdown files for relative inline links. |
+| CI | `.github/workflows/ci.yml` | Proposed; [PR smoke run passed](https://github.com/prahaat/AspirIQ/actions/runs/47374864053) | PR, `main` push and manual; `CI result` requires documentation-checker unit tests and a pinned Gitleaks history scan. Application tests, build, dependency/license scan and SAST remain unconfigured. |
+| Doc | `.github/workflows/doc.yml` | Proposed; [PR smoke run passed](https://github.com/prahaat/AspirIQ/actions/runs/47374864146) | PR, `main` push and manual; checks tracked Markdown files for relative inline links. |
 | Build APK | `.github/workflows/build-apk.yml` | Not Applicable for now | No Android project or APK command exists. |
 | Build AAB | `.github/workflows/build-aab.yml` | Not Applicable for now | No Android project or AAB command exists; required when Play-distributed Android source exists. |
 | Build IPA | `.github/workflows/build-ipa.yml` | Not Applicable for now | No iOS project or signed IPA command exists; required when device-test distribution exists. |
