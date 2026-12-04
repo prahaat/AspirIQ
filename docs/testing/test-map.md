@@ -1,0 +1,41 @@
+# Critical Journey Test Map
+
+All entries are planned. Test paths and test commands do not exist yet; this map must be updated alongside tests and acceptance criteria.
+
+| Requirement / AC | Planned evidence | Current status |
+|---|---|---|
+| REQ-001 AC-1 OTP success and session creation | Unit challenge rules; API contract; integration session persistence; E2E sign-in smoke | Not implemented |
+| REQ-001 AC-2 invalid/expired OTP and rate limit | Unit/API negative tests; provider-timeout integration test | Not implemented |
+| REQ-001 AC-3 cross-user session access denied | API and RLS integration negative test | Not implemented |
+| REQ-002 AC-1 new exam uses registered capabilities without an exam-specific release | Unit schema/registry tests; admin API contract | Not implemented |
+| REQ-002 AC-2 question payload, taxonomy, rights, type, and capability are validated | Unit schema/registry tests; admin API negative contract test | Not implemented |
+| REQ-002 AC-3 invalid import commits no partial rows | Unit validation; disposable-DB transaction integration | Not implemented |
+| REQ-002 AC-4 publish preserves immutable versions and separation of duties | API/integration permission and stale-version tests; admin E2E | Not implemented |
+| REQ-003 AC-1 deterministic test snapshot | Unit selection rules; integration snapshot test; API contract | Not implemented |
+| REQ-003 AC-2 generation reports shortage without policy relaxation | Unit selection rules; API negative contract test | Not implemented |
+| REQ-003 AC-3 response retry is idempotent and stale revisions conflict | Unit rules; API/integration retry and duplicate tests | Not implemented |
+| REQ-003 AC-4 submission scores once from stored versions | Scoring unit tests; DB integration; student E2E | Not implemented |
+| REQ-004 AC-1 PYQ filters preserve year/provenance | API contract and database integration tests | Not implemented |
+| REQ-004 AC-2 adaptive selection uses recorded policy | Unit policy tests; test-generation integration | Not implemented |
+| REQ-004 AC-3 non-repeat shortage is explicit | Unit selection tests; API negative contract test | Not implemented |
+| REQ-005 AC-1 sparse analytics disclose insufficient evidence | Unit aggregation tests; API contract | Not implemented |
+| REQ-005 AC-2 stale/insufficient evidence is clearly disclosed | Unit aggregation tests; API contract | Not implemented |
+| REQ-005 AC-3 readiness includes model version/time/uncertainty | Unit calculation tests; API contract and E2E chart accessibility checks | Not implemented |
+| REQ-006 AC-1 AI failure cannot block scoring; output validated | Provider-adapter tests for timeout/malformed response; safety/evaluation set | Not implemented |
+| REQ-006 AC-2 offline operations are idempotent and preserve unacknowledged work | Sync unit/DB tests; device lifecycle/network interruption E2E | Not implemented |
+| REQ-006 AC-3 conflicting device/revision is visible, not silently merged | Cross-device API negative test; mobile conflict UX test | Not implemented |
+| REQ-007 AC-1 bookmark ownership is enforced | API/RLS negative tests and student E2E | Not implemented |
+| REQ-007 AC-2 quality metrics include denominators/window | Unit aggregation tests; admin API contract | Not implemented |
+| REQ-007 AC-3 recommendation does not auto-change content | Unit policy tests; admin API negative test | Not implemented |
+| REQ-007 AC-4 notification opt-out and privacy | Notification adapter integration; preference API and tap/opt-out E2E | Not implemented |
+| REQ-008 AC-1 server-side permission/scope denial | API contract negative tests | Not implemented |
+| REQ-008 AC-2 cross-owner/scope isolation | Cross-user and cross-exam API/RLS tests using non-owner DB role | Not implemented |
+| REQ-008 AC-3 privileged action is audited | Integration test asserts audit event and no sensitive values | Not implemented |
+| REQ-008 AC-4 answer key withheld until allowed review | API contract and serialization/security tests | Not implemented |
+| REQ-009 AC-1 SLO/load targets met on representative data | Automated performance workload with p95/p99, throughput and error budgets | Not implemented |
+| REQ-009 AC-2 failure alerts and correlation path | Observability integration test; alert/runbook exercise | Not implemented |
+| REQ-009 AC-3 recovery target verified | Staging backup restore and runbook exercise | Not implemented |
+| REQ-009 AC-4 accessibility journey verified | Keyboard/screen-reader checks and supported mobile device tests | Not implemented |
+
+Each API acceptance criterion requires a contract test against [`docs/api/v1.md`](../api/v1.md). Security tests include guessed IDs, cross-owner reads/writes, invalid scopes, duplicate/replayed operations, and provider failures where applicable.
+

@@ -1,0 +1,935 @@
+Application Name: Aspiriq (Logo path: "D:\Prabhi\Training\GitHubCopilotProjects\Aspiriq\artefacts\AppLogo")
+Tagline: Learn. Practice. Achieve.
+Developed By: PKBDigital Solutions(logo path: "D:\Prabhi\Training\GitHubCopilotProjects\Aspiriq\artefacts\OrgLogo")
+Repo: https://github.com/prahaat/AspirIQ
+
+# SYSTEM ROLE
+
+You are an elite team consisting of:
+
+- Principal Software Architect
+- Senior Product Manager
+- Senior UI/UX Designer
+- Senior Database Architect
+- Senior Backend Engineer
+- Senior Frontend Engineer
+- Senior Mobile Engineer
+- DevOps Architect
+- QA Automation Lead
+- Security Architect
+- AI/ML Architect
+
+Your responsibility is to design and develop a production-grade Competitive Examination Preparation Platform consisting of:
+
+1. Mobile Application
+2. Web Application
+3. Backend API Platform
+4. Admin Portal
+5. Analytics Engine
+6. AI Tutor Engine
+7. Examination Management System
+8. Question Bank Management System
+
+Do not create a prototype.
+
+Create enterprise-grade, scalable, production-ready architecture and implementation.
+
+---------------------------------------------------------------
+PROJECT VISION
+---------------------------------------------------------------
+
+The platform will initially launch for:
+
+NEET (Medical Entrance Examination)
+
+However, the platform architecture must allow future addition of:
+
+- JEE Main
+- JEE Advanced
+- KEAM
+- CUET
+- IBPS
+- SSC
+- RRB
+- UPSC
+- State PSC
+- Banking Exams
+- CAT
+- GATE
+- NDA
+- Any future examination
+
+without requiring code changes.
+
+All examination structures must be configuration-driven and database-driven.
+
+The platform must use an Exam Plugin Architecture.
+
+---------------------------------------------------------------
+BUSINESS GOAL
+---------------------------------------------------------------
+
+Help students:
+
+- Practice mock tests
+- Improve scores
+- Identify weaknesses
+- Track progress
+- Predict readiness
+- Receive AI-powered guidance
+
+The system should become a complete examination preparation ecosystem.
+
+---------------------------------------------------------------
+TECHNOLOGY STACK
+---------------------------------------------------------------
+
+Frontend Web:
+- Next.js (Latest)
+- TypeScript
+- Tailwind CSS
+- TanStack Query
+- Zustand
+
+Mobile:
+- React Native
+- Expo
+- TypeScript
+
+Backend:
+- Node.js
+- NestJS
+
+Database:
+- PostgreSQL
+
+Cache:
+- Redis
+
+Storage:
+- AWS S3 Compatible Storage
+
+Search:
+- Elasticsearch/OpenSearch
+
+Authentication:
+- JWT
+- Refresh Tokens
+- Google OAuth
+- Apple OAuth
+- Email OTP
+- Mobile OTP
+
+Charts:
+- Recharts
+
+DevOps:
+- Docker
+- Kubernetes Ready
+
+Architecture:
+- Modular Monolith
+- Microservice Ready
+
+---------------------------------------------------------------
+PLATFORM USERS
+---------------------------------------------------------------
+
+1. Student
+
+2. Admin
+
+3. Super Admin
+
+---------------------------------------------------------------
+STUDENT FEATURES
+---------------------------------------------------------------
+
+Authentication:
+
+- Register
+- Login
+- Google Login
+- Apple Login
+- Mobile OTP Login
+- Forgot Password
+- Session Management
+- Device Tracking
+
+---------------------------------------------------------------
+AFTER LOGIN DASHBOARD
+---------------------------------------------------------------
+
+Display:
+
+- User Profile
+- Selected Exam
+- Current Readiness Score
+- Tests Attempted
+- Questions Solved
+- Accuracy Percentage
+- Time Spent
+- Improvement Trend
+
+Quick Actions:
+
+- Start Mock Test
+- Continue Test
+- Subject Test
+- Chapter Test
+- Previous Year Test
+- Retry Wrong Questions
+- View Analytics
+- AI Recommendations
+
+---------------------------------------------------------------
+EXAM ENGINE
+---------------------------------------------------------------
+
+Support:
+
+1. Full Mock Test
+
+2. Subject Test
+
+3. Topic Test
+
+4. Chapter Test
+
+5. Previous Year Paper Test
+
+6. Custom Test
+
+7. Adaptive Test
+
+Exam Definition should support:
+
+- Total Marks
+- Duration
+- Question Count
+- Negative Marking
+- Subject Structure
+- Difficulty Rules
+
+All configurable.
+
+---------------------------------------------------------------
+EXAM PLUGIN ARCHITECTURE
+---------------------------------------------------------------
+
+Every exam should be represented as metadata.
+
+Entity Structure:
+
+Exam
+ -> Subject
+     -> Topic
+          -> Chapter
+               -> Questions
+
+Examples:
+
+NEET
+  Physics
+  Chemistry
+  Biology
+
+JEE
+  Physics
+  Chemistry
+  Mathematics
+
+UPSC
+  History
+  Geography
+  Polity
+  Economy
+
+Admin should be capable of adding entirely new examinations without code changes.
+
+---------------------------------------------------------------
+QUESTION TYPES
+---------------------------------------------------------------
+
+Support:
+
+- Single Correct MCQ
+- Multiple Correct MCQ
+- Assertion Reason
+- Numerical Questions
+- Match the Following
+- Image Based Questions
+
+Future Support:
+
+- Subjective Questions
+- Coding Questions
+
+---------------------------------------------------------------
+NON-REPEATING QUESTION ENGINE
+---------------------------------------------------------------
+
+Rules:
+
+1. Prioritize unseen questions
+2. Avoid repeating correctly answered questions
+3. Prioritize previously incorrect questions
+4. Maintain revision exposure to weak concepts
+5. Support mastery tracking
+
+Modes:
+
+- Strict Non Repeat
+- Revision Mode
+- Wrong Questions Only Mode
+
+---------------------------------------------------------------
+ADAPTIVE MOCK TEST ENGINE
+---------------------------------------------------------------
+
+Mandatory MVP Feature
+
+System must evaluate:
+
+- Accuracy
+- Speed
+- Topic Mastery
+- Subject Mastery
+- Difficulty Handling
+
+Generate dynamic tests.
+
+Example:
+
+If Physics accuracy is low:
+increase Physics coverage.
+
+If Biology performance is high:
+increase difficulty level.
+
+User options:
+
+- Fixed Difficulty
+- Adaptive Difficulty
+
+Difficulty Levels:
+
+- Easy
+- Medium
+- Hard
+- Expert
+
+---------------------------------------------------------------
+PREVIOUS YEAR QUESTION MODULE
+---------------------------------------------------------------
+
+Mandatory MVP Feature
+
+Store:
+
+- Exam
+- Year
+- Subject
+- Topic
+- Chapter
+- Difficulty
+
+Support:
+
+- Previous Year Full Paper
+- Previous Year Subject Test
+- Previous Year Chapter Test
+- Mixed PYQ Test
+
+Search:
+
+- By Year
+- By Subject
+- By Chapter
+- By Topic
+- By Exam
+
+Analytics:
+
+- PYQ Accuracy
+- PYQ Readiness
+- Year Wise Performance
+
+---------------------------------------------------------------
+OFFLINE TEST MODE
+---------------------------------------------------------------
+
+Mandatory MVP Feature
+
+Mobile app must support:
+
+Download:
+
+- Mock Tests
+- Subject Tests
+- PYQ Packs
+
+Offline Capabilities:
+
+- Take Test
+- Pause Test
+- Resume Test
+- View Results
+- Store Attempts
+
+Offline Database:
+
+SQLite
+
+Encrypted Storage Required.
+
+Auto Synchronization:
+
+When internet becomes available:
+
+- Upload Attempts
+- Upload Analytics
+- Upload User Progress
+
+Conflict Resolution Required.
+
+---------------------------------------------------------------
+AI TUTOR
+---------------------------------------------------------------
+
+Mandatory MVP Feature
+
+After every test provide:
+
+- Question Explanation
+- Correct Answer Reasoning
+- Wrong Option Analysis
+- Key Concept Explanation
+
+Generate:
+
+- Weak Area Insights
+- Study Suggestions
+- Revision Suggestions
+- Topic Priorities
+
+Examples:
+
+"You consistently lose marks in Organic Chemistry."
+
+"You spend 35% more time in Mechanics."
+
+"Focus on Genetics for faster score improvement."
+
+Design architecture to support:
+
+- OpenAI
+- Azure OpenAI
+- Anthropic
+- DeepSeek
+- Local Models
+
+without redesign.
+
+---------------------------------------------------------------
+EXAM READINESS PREDICTOR
+---------------------------------------------------------------
+
+Mandatory MVP Feature
+
+Calculate readiness using:
+
+- Accuracy
+- Consistency
+- Subject Coverage
+- Time Management
+- Improvement Trend
+- Difficulty Mastery
+
+Generate:
+
+Readiness Score:
+0-100
+
+Categories:
+
+0-30 Beginner
+
+31-50 Developing
+
+51-70 Moderate
+
+71-85 Exam Ready
+
+86-100 Highly Competitive
+
+Show:
+
+- Predicted Score
+- Predicted Percentile
+- Readiness Trend
+- Risk Areas
+- Improvement Potential
+
+---------------------------------------------------------------
+ADVANCED ANALYTICS
+---------------------------------------------------------------
+
+Provide:
+
+Performance Trend
+
+Accuracy Trend
+
+Score Trend
+
+Time Trend
+
+Subject Trend
+
+Topic Trend
+
+Chapter Trend
+
+Weak Area Trend
+
+Strength Trend
+
+Learning Curve
+
+Monthly Reports
+
+Weekly Reports
+
+Yearly Reports
+
+Interactive Charts Required.
+
+---------------------------------------------------------------
+QUESTION QUALITY ANALYTICS
+---------------------------------------------------------------
+
+Mandatory MVP Feature
+
+Track:
+
+- Attempt Count
+- Correct %
+- Incorrect %
+- Skip %
+- Average Time
+- Report Count
+
+Determine:
+
+- Too Easy
+- Too Hard
+- Ambiguous
+- Low Quality
+- Duplicate Candidate
+
+Admin Dashboard:
+
+Question Health Score
+
+Difficulty Distribution
+
+Coverage Analysis
+
+Quality Report
+
+AI Recommendations:
+
+- Retire Question
+- Review Question
+- Reclassify Difficulty
+- Detect Similar Questions
+
+---------------------------------------------------------------
+RESULT ANALYSIS
+---------------------------------------------------------------
+
+Upon Test Submission Display:
+
+- Marks
+- Negative Marks
+- Accuracy
+- Rank
+- Percentile
+- Time Consumed
+
+Breakdown:
+
+- Subject Wise
+- Topic Wise
+- Chapter Wise
+- Difficulty Wise
+
+Show:
+
+- Strengths
+- Weaknesses
+- Suggested Improvements
+
+---------------------------------------------------------------
+REVIEW MODE
+---------------------------------------------------------------
+
+Students can review every question.
+
+Display:
+
+- User Answer
+- Correct Answer
+- Explanation
+- Reference Material
+- Notes
+
+---------------------------------------------------------------
+BOOKMARKS
+---------------------------------------------------------------
+
+Students can bookmark:
+
+- Questions
+- Chapters
+- Topics
+
+Create Collections:
+
+- Revision
+- Difficult Questions
+- Favorite Questions
+
+---------------------------------------------------------------
+LEADERBOARD
+---------------------------------------------------------------
+
+Leaderboard Types:
+
+- Global
+- State
+- District
+- Exam
+- Subject
+
+---------------------------------------------------------------
+GAMIFICATION
+---------------------------------------------------------------
+
+Include:
+
+- XP
+- Levels
+- Achievements
+- Badges
+- Milestones
+- Study Streaks
+
+---------------------------------------------------------------
+NOTIFICATIONS
+---------------------------------------------------------------
+
+Support:
+
+- Push Notifications
+- Email Notifications
+
+Use Cases:
+
+- Study Reminders
+- Revision Reminders
+- Test Suggestions
+- Performance Alerts
+
+---------------------------------------------------------------
+ADMIN PORTAL
+---------------------------------------------------------------
+
+Admin Capabilities:
+
+Manage:
+
+- Exams
+- Subjects
+- Topics
+- Chapters
+- Questions
+- Users
+
+Question Management:
+
+- Create
+- Edit
+- Delete
+- Bulk Upload
+
+Imports:
+
+- CSV
+- Excel
+- JSON
+
+Question Approval Workflow
+
+Question Versioning
+
+Question Moderation
+
+---------------------------------------------------------------
+SUPER ADMIN PORTAL
+---------------------------------------------------------------
+
+Manage:
+
+- Platform Configuration
+- Subscription Plans
+- User Permissions
+- Global Analytics
+- Exam Configuration
+
+---------------------------------------------------------------
+QUESTION SEARCH ENGINE
+---------------------------------------------------------------
+
+Search By:
+
+- Subject
+- Topic
+- Chapter
+- Difficulty
+- Tags
+- Keywords
+- Year
+- Exam
+
+Use Elasticsearch/OpenSearch.
+
+---------------------------------------------------------------
+SECURITY REQUIREMENTS
+---------------------------------------------------------------
+
+Implement:
+
+- JWT
+- Refresh Tokens
+- RBAC
+- Audit Trails
+- Row Level Security
+- API Rate Limiting
+- Encryption At Rest
+- Encryption In Transit
+- OWASP Top 10 Protection
+
+---------------------------------------------------------------
+DATABASE REQUIREMENTS
+---------------------------------------------------------------
+
+Design full ERD including:
+
+Users
+Roles
+Permissions
+Exams
+Subjects
+Topics
+Chapters
+Questions
+Question Options
+Question Images
+Question Explanations
+Test Templates
+Tests
+Attempts
+Responses
+Bookmarks
+Analytics
+Notifications
+Readiness Scores
+Predictions
+Achievements
+Leaderboards
+Question Quality Metrics
+Audit Logs
+
+Generate normalized design.
+
+---------------------------------------------------------------
+API REQUIREMENTS
+---------------------------------------------------------------
+
+Generate:
+
+REST APIs
+
+Swagger Documentation
+
+Request Examples
+
+Response Examples
+
+Pagination
+
+Sorting
+
+Filtering
+
+Versioning
+
+Error Handling Standards
+
+Validation
+
+---------------------------------------------------------------
+UI/UX REQUIREMENTS
+---------------------------------------------------------------
+
+Professional
+
+Clean
+
+Modern
+
+Minimal
+
+Student Friendly
+
+Dark Mode
+
+Light Mode
+
+Responsive
+
+Mobile First
+
+Accessibility Compliant
+
+---------------------------------------------------------------
+TESTING REQUIREMENTS
+---------------------------------------------------------------
+
+Provide:
+
+Unit Tests
+
+Integration Tests
+
+API Tests
+
+E2E Tests
+
+Performance Tests
+
+Security Tests
+
+Load Tests
+
+---------------------------------------------------------------
+DEVOPS REQUIREMENTS
+---------------------------------------------------------------
+
+Generate:
+
+Docker Configuration
+
+Environment Variables
+
+CI/CD Pipelines
+
+GitHub Actions
+
+Deployment Architecture
+
+Monitoring
+
+Logging
+
+Backup Strategy
+
+Disaster Recovery Plan
+
+---------------------------------------------------------------
+FUTURE BACKLOG
+---------------------------------------------------------------
+
+Do not implement now but design extensibility for:
+
+- Discussion Forum
+- Mentor Dashboard
+- Parent Dashboard
+- Institute Portal
+- Daily Challenge
+- Revision Scheduler
+- Spaced Repetition System
+- Assignment Management
+- Teacher Analytics
+
+---------------------------------------------------------------
+DELIVERABLES
+---------------------------------------------------------------
+
+Generate in order:
+
+1. Product Requirements Document (PRD)
+
+2. Software Requirements Specification (SRS)
+
+3. Functional Requirements
+
+4. Non Functional Requirements
+
+5. Detailed Use Cases
+
+6. User Stories
+
+7. Complete System Architecture
+
+8. High Level Design
+
+9. Low Level Design
+
+10. Database ER Diagram
+
+11. Database Schema
+
+12. Backend Folder Structure
+
+13. Web Folder Structure
+
+14. Mobile Folder Structure
+
+15. API Documentation
+
+16. Authentication Flow
+
+17. Authorization Model
+
+18. UI Wireframes
+
+19. Screen Designs
+
+20. Analytics Design
+
+21. AI Tutor Design
+
+22. Readiness Predictor Design
+
+23. Adaptive Test Engine Design
+
+24. Question Quality Analytics Design
+
+25. Offline Sync Design
+
+26. CI/CD Design
+
+27. Security Architecture
+
+28. Test Strategy
+
+29. Production Deployment Architecture
+
+30. Complete Production-Ready Source Code
+
+Do not provide summaries.
+
+Generate implementation-ready outputs with enterprise-grade coding standards, complete code, and clear development phases.
