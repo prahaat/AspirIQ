@@ -14,6 +14,27 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  api:
+    name: API foundation checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: apps/api
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@6044e13b5dc448c55e2357c09f80417699197238 # v6.2.0
+        with:
+          node-version: 24.16.0
+      - run: npm ci
+      - run: npm run format:check
+      - run: npm run lint
+      - run: npm run build
+      - run: npm test
+      - run: npm audit --omit=dev --audit-level=high
+
   policy:
     name: Documentation checker tests
     runs-on: ubuntu-latest
@@ -49,7 +70,7 @@ jobs:
 
   ci-result:
     name: CI result
-    needs: [policy, security]
+    needs: [api, policy, security]
     if: ${{ always() }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -58,8 +79,9 @@ jobs:
         env:
           POLICY_RESULT: ${{ needs.policy.result }}
           SECURITY_RESULT: ${{ needs.security.result }}
+          API_RESULT: ${{ needs.api.result }}
         run: |
-          if [ "$POLICY_RESULT" != success ] || [ "$SECURITY_RESULT" != success ]; then
+          if [ "$API_RESULT" != success ] || [ "$POLICY_RESULT" != success ] || [ "$SECURITY_RESULT" != success ]; then
             echo "::error::Required CI jobs did not all succeed."
             exit 1
           fi

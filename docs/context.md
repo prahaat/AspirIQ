@@ -2,7 +2,7 @@
 
 **Product:** AspirIQ — Learn. Practice. Achieve.  
 **Publisher:** PKB Digital Solutions  
-**Project state:** Design baseline only; the repository contains design documentation and supplied brand assets, but no application source.  
+**Project state:** Initial API foundation with liveness and OpenAPI only; product features remain unimplemented.  
 **Standards:** PKB Digital Solutions Engineering Standard 1.6 and Architecture Handbook 1.6, pinned at commit [`2a1fe94b3d116a482f2fc835d2f2c149db7d2f66`](https://github.com/prahaat/pkb-digital-solutions-engineering-standards/tree/2a1fe94b3d116a482f2fc835d2f2c149db7d2f66).
 
 ## Product and users
@@ -14,7 +14,7 @@ AspirIQ is planned as web, mobile, API, and worker components for student exam p
 | Component/system | State |
 |---|---|
 | Next.js web application | Planned; no source or build command yet |
-| NestJS REST API and workers | Planned; no source or test command yet |
+| NestJS REST API and workers | Liveness/OpenAPI foundation exists; workers and product APIs are not implemented |
 | Expo/React Native mobile application | Planned; no source or build command yet |
 | PostgreSQL | Planned durable source of truth; no migrations or database test commands yet |
 | Redis, private S3-compatible storage, OpenSearch | Planned; exact managed services and environments not selected |
@@ -38,11 +38,11 @@ AspirIQ is planned as web, mobile, API, and worker components for student exam p
 
 ## Owners and obligations
 
-- **Technical Owner:** Unassigned. GOV-4 requires a named, currently assigned agency employee.
-- **Backup Owner:** Unassigned. Must be a distinct, qualified employee with verified build/diagnose/restore/release capability.
+- **Technical Owner:** Prabeesh, nominated by the user; agency assignment and access verification remain pending.
+- **Backup Owner:** Unassigned. The user also named Prabeesh as backup, but GOV-4 requires a distinct qualified employee with verified build/diagnose/restore/release capability.
 - **Product Owner / requirement-question owner:** Unassigned.
 - **Security/privacy owner:** Unassigned.
 - **Launch jurisdiction, data residency, legal basis, child/guardian consent, content licensing, and retention obligations:** Unconfirmed; resolve before storing real student data or launching externally.
 
-These are explicit readiness blockers, not implied approvals. Do not treat this design package as authorization to deploy, onboard real users, or process production data.
+The user directed development to proceed and stated runners are properly set up; no time-bound exception was supplied or claimed. Distinct backup ownership, GenZRunnerManager setup/smoke evidence, and applicable engineering gates remain unverified. These are readiness blockers, not implied approvals. Do not treat this foundation as authorization to deploy, onboard real users, or process production data.
 

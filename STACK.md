@@ -1,13 +1,13 @@
 # AspirIQ Stack
 
-**Status:** Pre-implementation. This file records the user-selected target stack, not a verified application toolchain. The documentation baseline has no application manifests, lockfiles, or runnable application test commands. The proposed CI and Doc workflows validate only the documentation checker and repository secret scan. Application release gates are not yet in place.
+**Status:** Initial API foundation only; application release gates are not yet in place. Node.js 24.16.0 and npm 11.13.0 were used for local validation; the CI pins Node.js 24.16.0. Dependencies are pinned by `apps/api/package-lock.json`.
 
 ## Planned components
 
 | Component | Planned stack | Exact versions and commands |
 |---|---|---|
 | Web | Next.js, TypeScript, Tailwind CSS, TanStack Query, Zustand | Not selected/verified |
-| API | Node.js, NestJS, TypeScript | Not selected/verified |
+| API | Node.js 24.16.0, NestJS 12.6.3, TypeScript 6.0.3 | `npm ci`; `npm run build`; `npm start`; `npm test` from `apps/api` |
 | Mobile | React Native, Expo, TypeScript | Not selected/verified |
 | Data/services | PostgreSQL, Redis, S3-compatible storage, OpenSearch | No migrations/service config |
 
@@ -20,5 +20,5 @@
 - Record which standard controls apply and evidence for each; document a reason for every true N/A.
 - Assign Technical and Backup Owners in `docs/context.md`; confirm privacy/security owners and approved deployment identity.
 
-No commands or tool versions are invented here. Populate this file from actual manifests and successful clean-checkout runs before CI or release gates are claimed.
+API formatting uses Prettier (`npm run format:check`), lint uses ESLint (`npm run lint`), and the Node test runner enforces at least 80% aggregate executed-JavaScript line coverage across loaded `dist` files. This is **not** changed-source-line coverage and does not establish QUALITY-1 compliance; source-mapped changed-line measurement remains required. CI runs a production dependency audit at high severity; license scanning, SAST, comprehensive application tests and release checks remain unconfigured. TypeScript 6 is used instead of the latest major because the selected NestJS Swagger version declares TypeScript 5/6 peer compatibility.
 

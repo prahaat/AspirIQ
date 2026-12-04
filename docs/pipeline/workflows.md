@@ -1,12 +1,12 @@
 # CI/CD Workflow Registry
 
-**Status:** Initial CI and Doc workflows were merged in PR #1; their `main` runs passed. No application source, manifests, or executable application test commands are present. Repository variables/secrets and self-hosted runners are configured, but the initial workflows run on GitHub-hosted runners.
+**Status:** Initial CI and Doc workflows were merged in PR #1; their `main` runs passed. The API foundation adds format, lint, build, test/aggregate-coverage and production dependency-audit steps on GitHub-hosted runners. Self-hosted routing and provisioning evidence remain unverified.
 
 **User-confirmed pipeline choices:** GitHub Actions on GitHub; secret scan enabled; GitHub-hosted machines first; route order and class places should be GitHub repository variables; `aspiriq` label prefix; production approver `prahaat`; run-order gate, bundling, and machine care requested; web/APK builds disabled until commands exist; no deploy target yet; staging and production desired; one-time hosted deploy permission was granted but has no effect without a deploy target. The user confirmed the updated `pc1` runner mapping and that unmatched server/WSL routes, gate/deploy labels, the deploy route, and missing machine-care variables do not block a PR; no changes to those settings are requested for PR setup.
 
 | Canonical workflow | Expected GitHub Actions file | Status | Reason / required next action |
 |---|---|---|---|
-| CI | `.github/workflows/ci.yml` | Merged; [main run passed](https://github.com/prahaat/AspirIQ/actions/runs/47375235986) | PR, `main` push and manual; `CI result` requires documentation-checker unit tests and a pinned Gitleaks history scan. Application tests, build, dependency/license scan and SAST remain unconfigured. |
+| CI | `.github/workflows/ci.yml` | API job added; new PR execution must be verified | PR, `main` push and manual; `CI result` requires API, documentation-checker and secret-scan jobs. API job runs `npm ci`, formatting, lint, build, tests and production dependency audit. License scan, SAST and changed-line coverage remain unconfigured. |
 | Doc | `.github/workflows/doc.yml` | Merged; [main run passed](https://github.com/prahaat/AspirIQ/actions/runs/47375235539) | PR, `main` push and manual; checks tracked Markdown files for relative inline links. |
 | Build APK | `.github/workflows/build-apk.yml` | Not Applicable for now | No Android project or APK command exists. |
 | Build AAB | `.github/workflows/build-aab.yml` | Not Applicable for now | No Android project or AAB command exists; required when Play-distributed Android source exists. |
@@ -16,7 +16,7 @@
 
 The attached skill's routing, gate, bundle, and machine-care components are not yet configured or verified. The initial CI uses the skill's pinned-secret-scan and PR/default-branch/manual trigger concepts, but deliberately uses GitHub-hosted runners only; no untrusted PR code or runner-read token is sent to self-hosted machines. The `Doc` workflow is added separately to meet the engineering standard's documentation-check requirement. The initial checks do not claim to implement the complete skill.
 
-The Doc checker validates relative inline links and image paths, including URL-encoded paths, in tracked Markdown outside fenced code blocks. It does not validate anchors, reference-style links, external URLs, Markdown rendering, or generated documentation. Errors are printed in the job log; there is no generated documentation artifact to retain. Both workflows run on all PRs and `main` pushes, including docs-only changes, so their checks are not stranded by path filters. Workflows request read-only contents permission and checkout does not persist credentials. The repository has no application tests; `CI result` is not evidence that application quality or release gates passed. Required-check and branch-protection settings are not configured by this PR.
+The Doc checker validates relative inline links and image paths, including URL-encoded paths, in tracked Markdown outside fenced code blocks. It does not validate anchors, reference-style links, external URLs, Markdown rendering, or generated documentation. Errors are printed in the job log; there is no generated documentation artifact to retain. Both workflows run on all PRs and `main` pushes, including docs-only changes, so their checks are not stranded by path filters. Workflows request read-only contents permission and checkout does not persist credentials. The API checks cover only the foundation; `CI result` is not evidence that product or release gates passed. Required-check and branch-protection settings are not configured by this PR.
 
 The secret scan checks the history reachable from the checkout's `HEAD`. The two entries in `.gitleaksignore` are exact fingerprints for example idempotency UUIDs in the original API documentation commit, not credentials; they do not suppress a whole file or rule.
 
@@ -32,13 +32,12 @@ The secret scan checks the history reachable from the checkout's `HEAD`. The two
 - The user said not to address the previously reported deployment route for the PR setup. No deployment target or deploy workflow is being configured, so deployment routing is outside the current scope.
 - `CARE_PLACES` and `PLACE_LOCK` were not found. The user confirmed these are not blockers for CI or PR; no changes are requested for this setup.
 
-The skill's routing and optional gate/bundle/care functionality, along with build and deployment jobs, are not part of this bootstrap. The standards-required mobile workflows become applicable when the corresponding source and release targets exist. Workflow owners, branch protection, runner provisioning evidence, and approvals remain unassigned/unverified; Technical Owner assignment is required. PR Provenance and its required status are also not configured.
+The skill's routing and optional gate/bundle/care functionality, along with deployment jobs, are not part of this bootstrap. The standards-required mobile workflows become applicable when the corresponding source and release targets exist. Workflow ownership, branch protection, runner provisioning evidence, and independent approvals remain unverified; a distinct Backup Owner remains unassigned. PR Provenance and its required status are also not configured.
 
 ## Unresolved setup inputs
 
-- Add application source, manifests, and actual commands before configuring application build/test workflows.
-- Add actual part folders, manifests, lockfiles, and unit-test commands. PostgreSQL is planned, but no migration/test commands exist.
-- Supply actual build/test commands and output paths after project manifests exist. The `pc1` label mapping is now aligned with the online Windows runner.
+- The initial API has a manifest, lockfile, build and test commands; add equivalent commands for other parts only when their source exists. PostgreSQL is planned, but no migration/test commands exist.
+- Add license scanning, SAST and changed-source-line coverage for applicable code. The `pc1` label mapping is aligned with the online Windows runner.
 - Unmatched server/WSL routes, gate/deploy labels, the deploy route, and missing `CARE_PLACES`/`PLACE_LOCK` are user-confirmed not to block PR setup; leave them unchanged for this scope. No deploy job or target is being added.
 - Define cleanup patterns/temp rules after actual test commands exist. Define bundle classes after multiple real test jobs exist.
 - Add deployment command/target and health/smoke details before generating a deploy target.
