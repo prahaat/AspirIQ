@@ -1,0 +1,41 @@
+Design a premium modern EdTech logo for an AI-powered examination preparation platform named "Aspiriq".
+
+Style:
+- Modern startup branding
+- Minimalistic
+- Flat vector design
+- Professional
+- Trustworthy
+- Scalable
+
+Icon:
+- Stylized letter A
+- Integrated upward growth arrow
+- Subtle graduation cap element
+- Circular analytics ring around icon
+
+Colors:
+Primary: #2563EB
+Secondary: #7C3AED
+Accent: #06B6D4
+
+Typography:
+- Modern sans-serif
+- Bold and clean
+- Technology-focused
+
+Feel:
+AI + Education + Achievement + Analytics
+
+Suitable for:
+- Android App
+- iOS App
+- Web Application
+- Admin Portal
+- Social Media
+- App Icon
+
+No mockups
+White background
+Transparent version included
+Vector style
