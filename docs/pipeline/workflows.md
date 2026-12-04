@@ -1,12 +1,12 @@
 # CI/CD Workflow Registry
 
-**Status:** Initial CI and Doc workflows were merged in PR #1; their `main` runs passed. The API foundation adds format, lint, build, test/aggregate-coverage and production dependency-audit steps on GitHub-hosted runners. Self-hosted routing and provisioning evidence remain unverified.
+**Status:** Initial CI and Doc workflows were merged in PR #1; their `main` runs passed. CI includes API format, lint, build, test/aggregate-coverage and production dependency-audit steps on GitHub-hosted runners. A PostgreSQL migration/integration job is proposed in the current change; self-hosted routing and provisioning evidence remain unverified.
 
 **User-confirmed pipeline choices:** GitHub Actions on GitHub; secret scan enabled; GitHub-hosted machines first; route order and class places should be GitHub repository variables; `aspiriq` label prefix; production approver `prahaat`; run-order gate, bundling, and machine care requested; web/APK builds disabled until commands exist; no deploy target yet; staging and production desired; one-time hosted deploy permission was granted but has no effect without a deploy target. The user confirmed the updated `pc1` runner mapping and that unmatched server/WSL routes, gate/deploy labels, the deploy route, and missing machine-care variables do not block a PR; no changes to those settings are requested for PR setup.
 
 | Canonical workflow | Expected GitHub Actions file | Status | Reason / required next action |
 |---|---|---|---|
-| CI | `.github/workflows/ci.yml` | API job added; new PR execution must be verified | PR, `main` push and manual; `CI result` requires API, documentation-checker and secret-scan jobs. API job runs `npm ci`, formatting, lint, build, tests and production dependency audit. License scan, SAST and changed-line coverage remain unconfigured. |
+| CI | `.github/workflows/ci.yml` | Database job proposed; PR execution must be verified | PR, `main` push and manual; `CI result` requires API, PostgreSQL migration/integration, documentation-checker and secret-scan jobs. License scan, SAST and changed-line coverage remain unconfigured. |
 | Doc | `.github/workflows/doc.yml` | Merged; [main run passed](https://github.com/prahaat/AspirIQ/actions/runs/47375235539) | PR, `main` push and manual; checks tracked Markdown files for relative inline links. |
 | Build APK | `.github/workflows/build-apk.yml` | Not Applicable for now | No Android project or APK command exists. |
 | Build AAB | `.github/workflows/build-aab.yml` | Not Applicable for now | No Android project or AAB command exists; required when Play-distributed Android source exists. |
@@ -36,7 +36,7 @@ The skill's routing and optional gate/bundle/care functionality, along with depl
 
 ## Unresolved setup inputs
 
-- The initial API has a manifest, lockfile, build and test commands; add equivalent commands for other parts only when their source exists. PostgreSQL is planned, but no migration/test commands exist.
+- The initial API has a manifest, lockfile, build, test and PostgreSQL migration/integration commands; add equivalent commands for other parts only when their source exists. Database role separation, RLS and production provisioning are not yet implemented.
 - Add license scanning, SAST and changed-source-line coverage for applicable code. The `pc1` label mapping is aligned with the online Windows runner.
 - Unmatched server/WSL routes, gate/deploy labels, the deploy route, and missing `CARE_PLACES`/`PLACE_LOCK` are user-confirmed not to block PR setup; leave them unchanged for this scope. No deploy job or target is being added.
 - Define cleanup patterns/temp rules after actual test commands exist. Define bundle classes after multiple real test jobs exist.

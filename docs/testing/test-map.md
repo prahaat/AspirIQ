@@ -9,7 +9,7 @@ The API foundation has focused liveness, safe error envelope, port-validation an
 | REQ-001 AC-1 OTP success and session creation | Unit challenge rules; API contract; integration session persistence; E2E sign-in smoke | Not implemented |
 | REQ-001 AC-2 invalid/expired OTP and rate limit | Unit/API negative tests; provider-timeout integration test | Not implemented |
 | REQ-001 AC-3 cross-user session access denied | API and RLS integration negative test | Not implemented |
-| REQ-002 AC-1 new exam uses registered capabilities without an exam-specific release | Unit schema/registry tests; admin API contract | Not implemented |
+| REQ-002 AC-1 new exam uses registered capabilities without an exam-specific release | Unit schema/registry tests; admin API contract | Partial: `apps/api/test-db/exam-catalog.test.mjs` verifies storage constraints only; registry, authorization and publishing are not implemented |
 | REQ-002 AC-2 question payload, taxonomy, rights, type, and capability are validated | Unit schema/registry tests; admin API negative contract test | Not implemented |
 | REQ-002 AC-3 invalid import commits no partial rows | Unit validation; disposable-DB transaction integration | Not implemented |
 | REQ-002 AC-4 publish preserves immutable versions and separation of duties | API/integration permission and stale-version tests; admin E2E | Not implemented |
