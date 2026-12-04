@@ -1,7 +1,7 @@
 # REQ-005 — Analytics and Readiness
 
 **Status:** Proposed  
-**Priority:** Should  
+**Priority:** Must for readiness predictor; other analytics release scope requires Product approval  
 **Actor:** Student  
 **Reason:** Students need understandable evidence about progress, weaknesses, and exam readiness.
 
@@ -24,6 +24,6 @@ Recovery: Failed analytics computation does not modify authoritative attempts or
 
 Out of scope: Guaranteed examination outcome, official rank, or uncaveated percentile prediction.  
 Open questions: Calibration dataset, prediction method, minimum sample size, approved labels, and metric retention — Product/Data Science Owner unassigned; blocking.  
-Design: `../02-system-architecture-and-data.md`; `../api/v1.md`.  
+Design: `../02-system-architecture-and-data.md`; `../05-learning-engine-design.md`; `../api/v1.md`.  
 Test map: `../testing/test-map.md`.
 

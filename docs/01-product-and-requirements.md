@@ -102,9 +102,9 @@ The stable `REQ-###` files are the requirement source of truth. Priority is **M*
 | [REQ-002 Exam and question content](requirements/REQ-002-exam-and-question-content.md) | M | Configuration-driven exam/curriculum, supported question types, moderation, versioning and imports |
 | [REQ-003 Test delivery and scoring](requirements/REQ-003-test-delivery-and-scoring.md) | M | Test generation, attempt lifecycle, deterministic scoring and review |
 | [REQ-004 Previous-year and adaptive practice](requirements/REQ-004-pyq-and-adaptive-practice.md) | M | PYQ provenance/filters, non-repeat policy and adaptive selection |
-| [REQ-005 Analytics and readiness](requirements/REQ-005-analytics-and-readiness.md) | S | Performance trends, readiness score, predictions and uncertainty |
+| [REQ-005 Analytics and readiness](requirements/REQ-005-analytics-and-readiness.md) | M for readiness | Performance trends, readiness score, predictions and uncertainty |
 | [REQ-006 AI tutor and offline sync](requirements/REQ-006-ai-tutor-and-offline-sync.md) | M | Provider-neutral tutor, encrypted offline packs and recoverable synchronization |
-| [REQ-007 Learning tools and question quality](requirements/REQ-007-learning-tools-and-quality.md) | S | Bookmarks, quality analytics, notifications, leaderboard and gamification controls |
+| [REQ-007 Learning tools and question quality](requirements/REQ-007-learning-tools-and-quality.md) | M for quality | Bookmarks, quality analytics, notifications, leaderboard and gamification controls |
 | [REQ-008 Security, authorization and audit](requirements/REQ-008-security-authorization-and-audit.md) | M | Scoped permissions, row isolation, sensitive action audit and abuse controls |
 | [REQ-009 Platform quality and operations](requirements/REQ-009-platform-quality-and-operations.md) | M | Measurable service, accessibility, privacy, recovery and observability requirements |
 | [REQ-010 Extensibility backlog](requirements/REQ-010-extensibility-backlog.md) | F | Future exam capabilities and deferred product areas |

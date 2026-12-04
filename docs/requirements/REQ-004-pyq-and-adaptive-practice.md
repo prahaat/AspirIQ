@@ -24,6 +24,6 @@ Recovery: Generated test snapshots are immutable and can be retrieved after inte
 
 Out of scope: Official rank/percentile claims based only on practice data.  
 Open questions: Licensed PYQ sources, year coverage, adaptive weighting, mastery threshold, and fallback policy — Product/Content Owner unassigned; blocking.  
-Design: `../02-system-architecture-and-data.md`.  
+Design: `../02-system-architecture-and-data.md`; `../05-learning-engine-design.md`.  
 Test map: `../testing/test-map.md`.
 

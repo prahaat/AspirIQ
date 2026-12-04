@@ -29,6 +29,6 @@ Recovery: A tested backup/restore and rollback/forward plan is required before p
 
 Out of scope: Production launch until business targets, owners, privacy duties, release workflow, and recovery evidence are approved.  
 Open questions: Peak workload, RTO/RPO approval, device/browser matrix, accessibility test owner, cold-start budget, log/audit retention, deployment host and on-call — Product/Technical Owners unassigned; blocking.  
-Design: `../01-product-and-requirements.md`; `../02-system-architecture-and-data.md`; `../pipeline/workflows.md`.  
+Design: `../01-product-and-requirements.md`; `../02-system-architecture-and-data.md`; `../04-experience-design.md`; `../06-offline-and-operations.md`; `../pipeline/workflows.md`.  
 Test map: `../testing/test-map.md`.
 

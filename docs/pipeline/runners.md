@@ -1,6 +1,6 @@
 # Self-hosted Runner Evidence
 
-**Status:** GitHub reports registered runners online. `main` has an empty bootstrap commit, and the documentation/brand-assets seed and initial CI/Doc workflows are being proposed in a PR. These workflows currently use GitHub-hosted runners; no application build or test commands exist yet. Full provisioning/toolchain evidence required by the engineering standard has not been supplied.
+**Status:** GitHub reports registered runners online. The documentation/brand-assets baseline and initial CI/Doc workflows have been merged. These workflows use GitHub-hosted runners; no application build or test commands exist yet. Full provisioning/toolchain evidence required by the engineering standard has not been supplied.
 
 **Checked:** 2026-12-04  
 **Repository:** `prahaat/AspirIQ`  

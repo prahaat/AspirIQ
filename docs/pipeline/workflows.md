@@ -1,13 +1,13 @@
 # CI/CD Workflow Registry
 
-**Status:** Initial CI and Doc workflows are proposed in the design baseline PR, not yet merged or verified on `main`. No application source, manifests, or executable application test commands are present. Repository variables/secrets and self-hosted runners are configured, but the initial workflows run on GitHub-hosted runners.
+**Status:** Initial CI and Doc workflows were merged in PR #1; their `main` runs passed. No application source, manifests, or executable application test commands are present. Repository variables/secrets and self-hosted runners are configured, but the initial workflows run on GitHub-hosted runners.
 
 **User-confirmed pipeline choices:** GitHub Actions on GitHub; secret scan enabled; GitHub-hosted machines first; route order and class places should be GitHub repository variables; `aspiriq` label prefix; production approver `prahaat`; run-order gate, bundling, and machine care requested; web/APK builds disabled until commands exist; no deploy target yet; staging and production desired; one-time hosted deploy permission was granted but has no effect without a deploy target. The user confirmed the updated `pc1` runner mapping and that unmatched server/WSL routes, gate/deploy labels, the deploy route, and missing machine-care variables do not block a PR; no changes to those settings are requested for PR setup.
 
 | Canonical workflow | Expected GitHub Actions file | Status | Reason / required next action |
 |---|---|---|---|
-| CI | `.github/workflows/ci.yml` | Proposed; [PR smoke run passed](https://github.com/prahaat/AspirIQ/actions/runs/47374864053) | PR, `main` push and manual; `CI result` requires documentation-checker unit tests and a pinned Gitleaks history scan. Application tests, build, dependency/license scan and SAST remain unconfigured. |
-| Doc | `.github/workflows/doc.yml` | Proposed; [PR smoke run passed](https://github.com/prahaat/AspirIQ/actions/runs/47374864146) | PR, `main` push and manual; checks tracked Markdown files for relative inline links. |
+| CI | `.github/workflows/ci.yml` | Merged; [main run passed](https://github.com/prahaat/AspirIQ/actions/runs/47375235986) | PR, `main` push and manual; `CI result` requires documentation-checker unit tests and a pinned Gitleaks history scan. Application tests, build, dependency/license scan and SAST remain unconfigured. |
+| Doc | `.github/workflows/doc.yml` | Merged; [main run passed](https://github.com/prahaat/AspirIQ/actions/runs/47375235539) | PR, `main` push and manual; checks tracked Markdown files for relative inline links. |
 | Build APK | `.github/workflows/build-apk.yml` | Not Applicable for now | No Android project or APK command exists. |
 | Build AAB | `.github/workflows/build-aab.yml` | Not Applicable for now | No Android project or AAB command exists; required when Play-distributed Android source exists. |
 | Build IPA | `.github/workflows/build-ipa.yml` | Not Applicable for now | No iOS project or signed IPA command exists; required when device-test distribution exists. |
