@@ -1,20 +1,24 @@
 # CI/CD Workflow Registry
 
-**Status:** Not configured. `main` has an empty bootstrap commit; the design documentation and brand assets are being proposed in a PR. No application source, manifests, or executable test commands are present. The attached `pkbds-cicd-pipeline-setup` skill has been used for intake and settings inspection; no pipeline workflow or deployment has been created. Repository variables/secrets and self-hosted runners are configured.
+**Status:** Initial CI and Doc workflows are proposed in the design baseline PR, not yet merged or verified on `main`. No application source, manifests, or executable application test commands are present. Repository variables/secrets and self-hosted runners are configured, but the initial workflows run on GitHub-hosted runners.
 
 **User-confirmed pipeline choices:** GitHub Actions on GitHub; secret scan enabled; GitHub-hosted machines first; route order and class places should be GitHub repository variables; `aspiriq` label prefix; production approver `prahaat`; run-order gate, bundling, and machine care requested; web/APK builds disabled until commands exist; no deploy target yet; staging and production desired; one-time hosted deploy permission was granted but has no effect without a deploy target. The user confirmed the updated `pc1` runner mapping and that unmatched server/WSL routes, gate/deploy labels, the deploy route, and missing machine-care variables do not block a PR; no changes to those settings are requested for PR setup.
 
 | Canonical workflow | Expected GitHub Actions file | Status | Reason / required next action |
 |---|---|---|---|
-| CI | `.github/workflows/ci.yml` | Blocked / not configured | Empty repository; manifests and unit-test commands are not present. Secret scan was requested; dependency/license scan and SAST are also required before release. |
-| Doc | `.github/workflows/doc.yml` | Blocked / not configured | Required by Engineering Standard; the attached skill does not generate this workflow. |
+| CI | `.github/workflows/ci.yml` | Proposed; PR execution must be verified | PR, `main` push and manual; `CI result` requires documentation-checker unit tests and a pinned Gitleaks history scan. Application tests, build, dependency/license scan and SAST remain unconfigured. |
+| Doc | `.github/workflows/doc.yml` | Proposed; PR execution must be verified | PR, `main` push and manual; checks tracked Markdown files for relative inline links. |
 | Build APK | `.github/workflows/build-apk.yml` | Not Applicable for now | No Android project or APK command exists. |
 | Build AAB | `.github/workflows/build-aab.yml` | Not Applicable for now | No Android project or AAB command exists; required when Play-distributed Android source exists. |
 | Build IPA | `.github/workflows/build-ipa.yml` | Not Applicable for now | No iOS project or signed IPA command exists; required when device-test distribution exists. |
 | Build XCArchive | `.github/workflows/build-xcarchive.yml` | Not Applicable for now | No iOS project or archive/signing command exists; required for App Store Connect distribution. |
 | Deploy | `.github/workflows/deploy.yml` | Not Applicable for now | No deployment target or command was supplied. Production must remain manual and approval-gated. |
 
-The attached skill additionally treats `.github/workflows/build-web.yml` and `.github/workflows/route.yml` as mandatory governance workflows. Their status is **blocked/not generated** until a branch, source parts, and commands exist. An optional preview workflow remains off.
+The attached skill's routing, gate, bundle, and machine-care components are not yet configured or verified. The initial CI uses the skill's pinned-secret-scan and PR/default-branch/manual trigger concepts, but deliberately uses GitHub-hosted runners only; no untrusted PR code or runner-read token is sent to self-hosted machines. The `Doc` workflow is added separately to meet the engineering standard's documentation-check requirement. The initial checks do not claim to implement the complete skill.
+
+The Doc checker validates relative inline links and image paths, including URL-encoded paths, in tracked Markdown outside fenced code blocks. It does not validate anchors, reference-style links, external URLs, Markdown rendering, or generated documentation. Errors are printed in the job log; there is no generated documentation artifact to retain. Both workflows run on all PRs and `main` pushes, including docs-only changes, so their checks are not stranded by path filters. Workflows request read-only contents permission and checkout does not persist credentials. The repository has no application tests; `CI result` is not evidence that application quality or release gates passed. Required-check and branch-protection settings are not configured by this PR.
+
+The secret scan checks the history reachable from the checkout's `HEAD`. The two entries in `.gitleaksignore` are exact fingerprints for example idempotency UUIDs in the original API documentation commit, not credentials; they do not suppress a whole file or rule.
 
 ## GitHub settings and runner verification
 
@@ -28,7 +32,7 @@ The attached skill additionally treats `.github/workflows/build-web.yml` and `.g
 - The user said not to address the previously reported deployment route for the PR setup. No deployment target or deploy workflow is being configured, so deployment routing is outside the current scope.
 - `CARE_PLACES` and `PLACE_LOCK` were not found. The user confirmed these are not blockers for CI or PR; no changes are requested for this setup.
 
-The pipeline skill's expected workflow files (`ci.yml`, `build-web.yml`, `build-apk.yml`, `deploy.yml`, `route.yml`) and capability report remain ungenerated until project manifests and actual commands are available. The skill does not implement the standards-required `Doc`, `Build AAB`, `Build IPA`, or `Build XCArchive` workflows; this gap must be resolved before claiming full standards compliance or promoting a mobile release. Workflow owners, triggers, runner classes, status-check names, artifact retention, and approvals remain unassigned/unverified; Technical Owner assignment is required.
+The skill's routing and optional gate/bundle/care functionality, along with build and deployment jobs, are not part of this bootstrap. The standards-required mobile workflows become applicable when the corresponding source and release targets exist. Workflow owners, branch protection, runner provisioning evidence, and approvals remain unassigned/unverified; Technical Owner assignment is required. PR Provenance and its required status are also not configured.
 
 ## Unresolved setup inputs
 

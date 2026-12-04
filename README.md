@@ -8,7 +8,7 @@ Not available yet. Do not infer install or run commands from the planned stack. 
 
 ## Test
 
-No test suite exists yet. The planned critical-journey acceptance-to-test map is [`docs/testing/test-map.md`](docs/testing/test-map.md).
+No application test suite exists yet. Run the documentation checker tests with `python -m unittest discover -s pipeline -p 'test_*.py'`. The planned critical-journey acceptance-to-test map is [`docs/testing/test-map.md`](docs/testing/test-map.md).
 
 ## Find your way
 
@@ -23,5 +23,5 @@ No test suite exists yet. The planned critical-journey acceptance-to-test map is
 
 ## Pipeline
 
-Not configured. See the workflow registry for current blockers. Production deployment is not available.
+The CI and Doc workflows are proposed in the initial documentation PR. See the workflow registry for their scope and unverified settings. Production deployment is not available.
 

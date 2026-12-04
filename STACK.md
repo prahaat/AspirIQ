@@ -1,6 +1,6 @@
 # AspirIQ Stack
 
-**Status:** Pre-implementation. This file records the user-selected target stack, not a verified toolchain. The documentation-only repository has no manifests, lockfiles, scripts, workflows, or runnable test commands. It is not ready for feature implementation or a passing CI claim.
+**Status:** Pre-implementation. This file records the user-selected target stack, not a verified application toolchain. The documentation baseline has no application manifests, lockfiles, or runnable application test commands. The proposed CI and Doc workflows validate only the documentation checker and repository secret scan. Application release gates are not yet in place.
 
 ## Planned components
 
