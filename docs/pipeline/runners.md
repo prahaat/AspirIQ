@@ -1,6 +1,6 @@
 # Self-hosted Runner Evidence
 
-**Status:** GitHub reports registered runners online. The documentation/brand-assets baseline and initial CI/Doc workflows have been merged. These workflows use GitHub-hosted runners; no application build or test commands exist yet. Full provisioning/toolchain evidence required by the engineering standard has not been supplied.
+**Status:** GitHub reports registered runners online. The documentation/brand-assets baseline and initial CI/Doc workflows have been merged; an API foundation job is proposed. These workflows use GitHub-hosted runners. Full provisioning/toolchain and smoke-test evidence required by the engineering standard has not been supplied; the user directed development to proceed and stated the runners are correctly set up, without providing an exception record.
 
 **Checked:** 2026-12-04  
 **Repository:** `prahaat/AspirIQ`  
@@ -22,7 +22,7 @@ The user also confirmed that missing `CARE_PLACES` and `PLACE_LOCK` settings do 
 - Confirmation that WSL Docker works before allowing database/container jobs there.
 - Runner service recovery/reprovision procedure, workspace cleanup, and credential-exposure response.
 - A successful pipeline smoke run showing the resolver's `Choose places` output for every class.
-- Application workflows and a successful routing smoke run before runner routing can be exercised.
+- A successful routing smoke run before self-hosted runner routing can be verified.
 - If gate or deployment workflows are added in a later scope, revisit the required runner labels and deployment target then.
 
 Do not record registration tokens, `RUNNERS_READ_TOKEN` contents, SSH keys, passwords, or other secret values here.

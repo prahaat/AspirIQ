@@ -1,6 +1,8 @@
 # Critical Journey Test Map
 
-All entries are planned. Test paths and test commands do not exist yet; this map must be updated alongside tests and acceptance criteria.
+All critical-journey entries below are planned; their test paths and commands do not exist yet. Update this map alongside those tests and acceptance criteria.
+
+The API foundation has focused liveness, safe error envelope, port-validation and generated-OpenAPI tests in `apps/api/test/api.test.mjs`. They do not satisfy any of the critical-journey acceptance criteria below.
 
 | Requirement / AC | Planned evidence | Current status |
 |---|---|---|

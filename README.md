@@ -1,14 +1,23 @@
 # AspirIQ
 
-AspirIQ is planned as a competitive examination preparation platform, beginning with NEET. This repository is currently at the **design-only** stage: it contains product and engineering documentation plus supplied brand assets, but no application code, package manifests, or executable test commands.
+AspirIQ is a competitive examination preparation platform planned to begin with NEET. The repository contains design documentation and an initial API foundation only; exam, identity, test, mobile and web features are not implemented.
 
 ## Run locally
 
-Not available yet. Do not infer install or run commands from the planned stack. See [`STACK.md`](STACK.md); this section must be updated after manifests, pinned tool versions, and verified commands are committed.
+With Node.js 24.16.0 and npm, run the following from the repository root:
+
+```powershell
+Set-Location apps\api
+npm ci
+npm run build
+npm start
+```
+
+The process listens on port 3000 by default; `PORT` accepts an integer from 1 to 65535. Liveness is available at `http://localhost:3000/api/v1/health/live`; generated OpenAPI is at `http://localhost:3000/api/docs`. Liveness does not check dependencies or signify production readiness.
 
 ## Test
 
-No application test suite exists yet. Run the documentation checker tests with `python -m unittest discover -s pipeline -p 'test_*.py'`. The planned critical-journey acceptance-to-test map is [`docs/testing/test-map.md`](docs/testing/test-map.md).
+From `apps\api`, run `npm run format:check`, `npm run lint`, `npm run build`, then `npm test`. From the repository root, run `python -m unittest discover -s pipeline -p 'test_*.py'` for the documentation checker. The planned critical-journey acceptance-to-test map is [`docs/testing/test-map.md`](docs/testing/test-map.md).
 
 ## Find your way
 
@@ -26,5 +35,5 @@ No application test suite exists yet. Run the documentation checker tests with `
 
 ## Pipeline
 
-CI and Doc workflows run on PRs and `main`. See the workflow registry for their scope and remaining gaps. Production deployment is not available.
+CI and Doc workflows run on PRs and `main`. See the workflow registry for their scope and remaining gaps. Runner provisioning evidence and a distinct Backup Owner remain unverified; this foundation is not approved for production deployment.
 
