@@ -48,6 +48,7 @@ Roles are not interchangeable with user types. A user may hold more than one rol
 - Performance, readiness, and question-quality metrics.
 - AI tutor integration through a provider-neutral interface.
 - Mobile offline test packs and synchronization as an architectural requirement; release acceptance criteria must include offline end-to-end testing.
+- Standalone mobile practice without a hosted AspirIQ server: local question bank, answers, scoring and attempt history; optional encrypted Google Drive or OneDrive backup/sync. Content collection uses approved default sources and user-added sources; review is required by default, with an explicit opt-in to use clearly labeled unverified questions in practice tests.
 - Admin web workflows, API documentation, monitoring, audit, backup, and deployment automation.
 
 **Not part of this initial scope**
@@ -63,7 +64,7 @@ Roles are not interchangeable with user types. A user may hold more than one rol
 3. Adding a new executable question type, scoring algorithm, or client interaction capability requires a reviewed software capability/plugin release. Metadata alone cannot safely create new executable behavior.
 4. Published question and test versions are immutable. Corrections create new versions; existing attempts retain the versions they saw.
 5. Scores are deterministic from the stored test snapshot, response snapshot, and scoring-rule version. Analytics and predictions may be recomputed and are labeled with model/version and calculation time.
-6. Mobile is not trusted with answer keys. Offline packs contain only the authorized question payload; scoring occurs after authenticated sync or through a separately reviewed, constrained offline scoring design.
+6. Server-managed exams do not trust clients with answer keys; their offline packs omit keys and require server scoring. In the separate standalone practice mode, keys and scoring are local and results are explicitly unofficial: device owners can extract or alter them. Standalone results cannot be accepted as authoritative competitive results. Security review and content licensing are required before release.
 7. Legal basis, data residency, retention periods, child/guardian consent obligations, and exam-content licensing must be resolved for each launch jurisdiction before production.
 
 ### 1.6 Product release sequence
@@ -164,6 +165,8 @@ They are design baselines, not approved service commitments. Their measurable ac
 **Main flow:** App verifies pack/version and license/expiry → stores encrypted payload locally → student takes or resumes under offline policy → app journals versioned operations with unique IDs → on connectivity, app uploads operations in batches → server validates entitlement, signature/version, attempt policy, and idempotency → server returns accepted/rejected/conflict status per operation → app retains unsynced work until acknowledged.  
 **Alternates/errors:** Expired/revoked pack is blocked according to policy; retrying the same operation does not duplicate it; invalid operations are quarantined for user/support resolution; local data is not deleted before a durable server acknowledgement.  
 **Postconditions:** Sync status is inspectable; server-side attempt state is authoritative after reconciliation.
+
+**Standalone alternative:** Without an AspirIQ server or account, the student uses eligible, licensed content in encrypted local storage, takes the test and receives an unofficial local result. Optional encrypted cloud backup is independent of test-taking. Internet collection and the review-by-default or unverified opt-in follow the requirements in [offline design](06-offline-and-operations.md); local results are not authoritative server results.
 
 ### UC-05 — Review performance and readiness
 

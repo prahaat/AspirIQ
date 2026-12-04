@@ -26,6 +26,9 @@ The API foundation has focused liveness, safe error envelope, port-validation an
 | REQ-006 AC-1 AI failure cannot block scoring; output validated | Provider-adapter tests for timeout/malformed response; safety/evaluation set | Not implemented |
 | REQ-006 AC-2 encrypted local journal survives termination and retains unacknowledged work | Encrypted SQLite tests; device lifecycle/network interruption E2E | Not implemented |
 | REQ-006 AC-3 operation retry is idempotent; changed payload/device/revision conflicts are visible | Sync unit/DB idempotency tests; cross-device API negative test; mobile conflict UX test | Not implemented |
+| REQ-006 AC-4 standalone offline attempt and unofficial result survive restart | Encrypted local storage, scoring and device offline/restart E2E; leaderboard isolation | Not implemented |
+| REQ-006 AC-5 optional encrypted drive backup preserves data on failure or conflict | Provider adapter, key recovery, interrupted backup and conflict-resolution device tests | Not implemented |
+| REQ-006 AC-6 licensed source collection defaults to review; opt-in permits labeled unverified practice questions | Source rights/provenance, default review gate, opt-in and disable, labels/result isolation, scheduler/network failure and malicious-source tests | Not implemented |
 | REQ-007 AC-1 bookmark ownership is enforced | API/RLS negative tests and student E2E | Not implemented |
 | REQ-007 AC-2 quality metrics include denominators/window | Unit aggregation tests; admin API contract | Not implemented |
 | REQ-007 AC-3 recommendation does not auto-change content | Unit policy tests; admin API negative test | Not implemented |
@@ -39,5 +42,5 @@ The API foundation has focused liveness, safe error envelope, port-validation an
 | REQ-009 AC-3 recovery target verified | Staging backup restore and runbook exercise | Not implemented |
 | REQ-009 AC-4 accessibility journey verified | Keyboard/screen-reader checks and supported mobile device tests | Not implemented |
 
-Each API acceptance criterion requires a contract test against [`docs/api/v1.md`](../api/v1.md). Security tests include guessed IDs, cross-owner reads/writes, invalid scopes, duplicate/replayed operations, and provider failures where applicable.
+Each applicable API acceptance criterion requires a contract test against [`docs/api/v1.md`](../api/v1.md); standalone-only behavior also requires device tests without an API. Security tests include guessed IDs, cross-owner reads/writes, invalid scopes, duplicate/replayed operations, and provider failures where applicable.
 
