@@ -57,7 +57,6 @@ jobs:
       run:
         working-directory: apps/api
     env:
-      DATABASE_URL: postgresql://127.0.0.1:${{ job.services.postgres.ports[5432] }}/aspiriq_test_ci
       PGUSER: aspiriq_test
       PGPASSWORD: local-test-only
     steps:
@@ -69,10 +68,14 @@ jobs:
           node-version: 24.16.0
       - run: npm ci
       - name: Apply migrations and verify replay
+        env:
+          DATABASE_URL: postgresql://127.0.0.1:${{ job.services.postgres.ports[5432] }}/aspiriq_test_ci
         run: |
           npm run db:migrate
           npm run db:migrate
       - run: npm run test:db
+        env:
+          DATABASE_URL: postgresql://127.0.0.1:${{ job.services.postgres.ports[5432] }}/aspiriq_test_ci
 
   policy:
     name: Documentation checker tests
