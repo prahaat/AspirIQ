@@ -1,0 +1,88 @@
+name: Route jobs
+
+on:
+  workflow_call:
+    inputs:
+      route_order:
+        description: Optional ordered list of places for a manual CI run.
+        type: string
+        required: false
+        default: ""
+    outputs:
+      github_ok:
+        value: ${{ jobs.probe.outputs.passed }}
+      check_on:
+        value: ${{ jobs.resolve.outputs.check_on }}
+      check_place:
+        value: ${{ jobs.resolve.outputs.check_place }}
+      database_on:
+        value: ${{ jobs.resolve.outputs.database_on }}
+      database_place:
+        value: ${{ jobs.resolve.outputs.database_place }}
+      android_on:
+        value: ${{ jobs.resolve.outputs.android_on }}
+      android_place:
+        value: ${{ jobs.resolve.outputs.android_place }}
+      gate_on:
+        value: ${{ jobs.resolve.outputs.gate_on }}
+      gate_place:
+        value: ${{ jobs.resolve.outputs.gate_place }}
+      bundles:
+        value: ${{ jobs.resolve.outputs.bundles }}
+      bundled_classes:
+        value: ${{ jobs.resolve.outputs.bundled_classes }}
+    secrets:
+      RUNNERS_READ_TOKEN:
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    name: Check GitHub-hosted runner availability
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    continue-on-error: true
+    outputs:
+      passed: ${{ steps.mark.outputs.passed }}
+    steps:
+      - id: mark
+        run: echo "passed=yes" >> "$GITHUB_OUTPUT"
+
+  resolve:
+    name: Choose places
+    needs: probe
+    if: ${{ !cancelled() }}
+    timeout-minutes: 5
+    runs-on: ${{ needs.probe.outputs.passed == 'yes' && 'ubuntu-latest' || (vars.POOL_LABEL != '' && fromJSON(format('["self-hosted","{0}","Linux"]', vars.POOL_LABEL)) || 'ubuntu-latest') }}
+    outputs:
+      check_on: ${{ steps.pick.outputs.check_on }}
+      check_place: ${{ steps.pick.outputs.check_place }}
+      database_on: ${{ steps.pick.outputs.database_on }}
+      database_place: ${{ steps.pick.outputs.database_place }}
+      android_on: ${{ steps.pick.outputs.android_on }}
+      android_place: ${{ steps.pick.outputs.android_place }}
+      gate_on: ${{ steps.pick.outputs.gate_on }}
+      gate_place: ${{ steps.pick.outputs.gate_place }}
+      bundles: ${{ steps.pick.outputs.bundles }}
+      bundled_classes: ${{ steps.pick.outputs.bundled_classes }}
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - id: pick
+        env:
+          PROBE_RESULT: ${{ needs.probe.outputs.passed == 'yes' && 'success' || 'failure' }}
+          REPO: ${{ github.repository }}
+          RUNNERS_READ_TOKEN: ${{ secrets.RUNNERS_READ_TOKEN }}
+          ROUTE_ORDER: ${{ inputs.route_order || vars.ROUTE_ORDER }}
+          POOL_LABEL: ${{ vars.POOL_LABEL }}
+          PLACE_TAGS: ${{ vars.PLACE_TAGS }}
+          ROUTE_PLACES_CHECK: ${{ vars.ROUTE_PLACES_CHECK }}
+          ROUTE_PLACES_DATABASE: ${{ vars.ROUTE_PLACES_DATABASE }}
+          ROUTE_PLACES_ANDROID: ${{ vars.ROUTE_PLACES_ANDROID }}
+          GATE_PLACES: ${{ vars.GATE_PLACES }}
+          GATE_LABEL: ${{ vars.GATE_LABEL }}
+          BUNDLE_PLACES: ${{ vars.BUNDLE_PLACES }}
+        run: python3 scripts/resolve-runner.py

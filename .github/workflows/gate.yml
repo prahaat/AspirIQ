@@ -1,0 +1,27 @@
+name: Run-order gate
+
+on:
+  workflow_call:
+    inputs:
+      gate_on:
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  wait:
+    name: Wait for older runs (run-order gate)
+    runs-on: ${{ fromJSON(inputs.gate_on) }}
+    timeout-minutes: 70
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - name: Wait for older runs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GATE_PLACES: ${{ vars.GATE_PLACES }}
+        run: python3 scripts/run_order_gate.py

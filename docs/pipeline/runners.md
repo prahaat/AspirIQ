@@ -1,6 +1,6 @@
 # Self-hosted Runner Evidence
 
-**Status:** GitHub reports registered runners online. CI/Doc and the API foundation job have been merged; a PostgreSQL service job is proposed. These workflows use GitHub-hosted runners. Full provisioning/toolchain and smoke-test evidence required by the engineering standard has not been supplied; the user directed development to proceed and stated the runners are correctly set up, without providing an exception record.
+**Status:** GitHub reports registered runners online. The current change proposes routing CI, Doc, and APK builds to configured self-hosted runners when eligible. Full provisioning/toolchain and smoke-test evidence required by the engineering standard has not been supplied.
 
 **Checked:** 2026-12-04  
 **Repository:** `prahaat/AspirIQ`  
@@ -12,7 +12,7 @@
 | Windows PC (`don-pc-aspiriq`) | `aspiriq-pool`, `aspiriq-pc1`, `Windows` | Matches `PLACE_TAGS.pc1=aspiriq-pc1` |
 | WSL/Linux (`don-pc-wsl-aspiriq`) | `aspiriq-pool`, `aspiriq-pc1wsl`, `Linux` | Matches configured `pc1wsl` place |
 
-Neither online runner has the configured `aspiriq-gate` or `aspiriq-deploy` label. `GATE_PLACES` includes `server1,pc1wsl`. `ROUTE_PLACES_DEPLOY` was absent from the current variable listing, though an earlier snapshot recorded a value; its current route is unconfirmed. The user confirmed these settings do not block PR setup and asked that they not be addressed for this scope. No deploy target or deployment workflow is being configured.
+Neither online runner has the configured `aspiriq-gate` or `aspiriq-deploy` label. `GATE_PLACES` includes `server1,pc1wsl`. The user will provision a separate gate runner later; until then the gate is skipped. No deploy target or deployment workflow is being configured.
 
 The user also confirmed that missing `CARE_PLACES` and `PLACE_LOCK` settings do not block CI or PR. The `pc1` label mismatch reported in the earlier check has been corrected; current GitHub runner labels and `PLACE_TAGS` align.
 

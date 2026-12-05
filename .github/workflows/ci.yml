@@ -5,61 +5,65 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      route_order:
+        description: Optional ordered list of configured places to test.
+        type: string
+        required: false
+        default: ""
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
+  route:
+    uses: ./.github/workflows/route.yml
+    with:
+      route_order: ${{ github.event_name == 'workflow_dispatch' && inputs.route_order || '' }}
+    secrets:
+      RUNNERS_READ_TOKEN: ${{ secrets.RUNNERS_READ_TOKEN }}
+
+  gate:
+    needs: route
+    if: ${{ !cancelled() && needs.route.result == 'success' && needs.route.outputs.gate_place != 'none' && needs.route.outputs.gate_place != '' }}
+    uses: ./.github/workflows/gate.yml
+    with:
+      gate_on: ${{ needs.route.outputs.gate_on }}
+
   api:
     name: API foundation checks
-    runs-on: ubuntu-latest
+    needs: [route, gate]
+    if: ${{ !cancelled() && needs.route.result == 'success' && (needs.gate.result == 'success' || needs.gate.result == 'skipped') && needs.route.outputs.check_place != 'none' && !contains(needs.route.outputs.bundled_classes, '"check"') }}
+    runs-on: ${{ fromJSON(needs.route.outputs.check_on) }}
     timeout-minutes: 15
-    defaults:
-      run:
-        working-directory: apps/api
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
           persist-credentials: false
-      - uses: actions/setup-node@6044e13b5dc448c55e2357c09f80417699197238 # v6.2.0
-        with:
-          node-version: 24.16.0
-      - run: npm ci
-      - run: npm run format:check
-      - run: npm run lint
-      - run: npm run build
-      - run: npm test
-      - run: npm audit --omit=dev --audit-level=high
+      - uses: ./.github/actions/check-api
 
   mobile:
     name: Mobile foundation checks
-    runs-on: ubuntu-latest
+    needs: [route, gate]
+    if: ${{ !cancelled() && needs.route.result == 'success' && (needs.gate.result == 'success' || needs.gate.result == 'skipped') && needs.route.outputs.check_place != 'none' && !contains(needs.route.outputs.bundled_classes, '"check"') }}
+    runs-on: ${{ fromJSON(needs.route.outputs.check_on) }}
     timeout-minutes: 15
-    defaults:
-      run:
-        working-directory: apps/mobile
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
           persist-credentials: false
-      - uses: actions/setup-node@6044e13b5dc448c55e2357c09f80417699197238 # v6.2.0
-        with:
-          node-version: 24.16.0
-      - run: npm ci
-      - run: npm run format:check
-      - run: npm run lint
-      - run: npm run typecheck
-      - run: npx expo install --check
-      - run: npx expo export --platform android
-      - run: npm audit --omit=dev --audit-level=high
+      - uses: ./.github/actions/check-mobile
 
   database:
     name: PostgreSQL migration and integration tests
-    runs-on: ubuntu-latest
+    needs: [route, gate]
+    if: ${{ !cancelled() && needs.route.result == 'success' && (needs.gate.result == 'success' || needs.gate.result == 'skipped') && needs.route.outputs.database_place != 'none' && !contains(needs.route.outputs.bundled_classes, '"database"') }}
+    runs-on: ${{ fromJSON(needs.route.outputs.database_on) }}
     timeout-minutes: 15
     services:
       postgres:
@@ -75,79 +79,149 @@ jobs:
           --health-interval 5s
           --health-timeout 5s
           --health-retries 12
-    defaults:
-      run:
-        working-directory: apps/api
-    env:
-      PGUSER: aspiriq_test
-      PGPASSWORD: local-test-only
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
           persist-credentials: false
-      - uses: actions/setup-node@6044e13b5dc448c55e2357c09f80417699197238 # v6.2.0
+      - uses: ./.github/actions/check-database
         with:
-          node-version: 24.16.0
-      - run: npm ci
-      - name: Apply migrations and verify replay
-        env:
-          DATABASE_URL: postgresql://127.0.0.1:${{ job.services.postgres.ports[5432] }}/aspiriq_test_ci
-        run: |
-          npm run db:migrate
-          npm run db:migrate
-      - run: npm run test:db
-        env:
-          DATABASE_URL: postgresql://127.0.0.1:${{ job.services.postgres.ports[5432] }}/aspiriq_test_ci
+          database-url: postgresql://127.0.0.1:${{ job.services.postgres.ports['5432'] }}/aspiriq_test_ci
 
   policy:
     name: Documentation checker tests
-    runs-on: ubuntu-latest
+    needs: [route, gate]
+    if: ${{ !cancelled() && needs.route.result == 'success' && (needs.gate.result == 'success' || needs.gate.result == 'skipped') && needs.route.outputs.check_place != 'none' && !contains(needs.route.outputs.bundled_classes, '"check"') }}
+    runs-on: ${{ fromJSON(needs.route.outputs.check_on) }}
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
           persist-credentials: false
-      - name: Test documentation checker
-        run: python3 -m unittest discover -s pipeline -p 'test_*.py'
+      - uses: ./.github/actions/check-policy
 
   security:
     name: Secret scan
-    runs-on: ubuntu-latest
+    needs: [route, gate]
+    if: ${{ !cancelled() && needs.route.result == 'success' && (needs.gate.result == 'success' || needs.gate.result == 'skipped') && needs.route.outputs.check_place != 'none' && !contains(needs.route.outputs.bundled_classes, '"check"') }}
+    runs-on: ${{ fromJSON(needs.route.outputs.check_on) }}
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
           fetch-depth: 0
           persist-credentials: false
-      - name: Install pinned Gitleaks
+      - uses: ./.github/actions/check-security
+
+  bundle:
+    name: Bundle on ${{ matrix.bundle.place }}
+    needs: [route, gate]
+    if: ${{ !cancelled() && needs.route.result == 'success' && (needs.gate.result == 'success' || needs.gate.result == 'skipped') && needs.route.outputs.bundles != '[]' && needs.route.outputs.bundles != '' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        bundle: ${{ fromJSON(needs.route.outputs.bundles) }}
+    runs-on: ${{ matrix.bundle.runs_on }}
+    timeout-minutes: 90
+    concurrency:
+      group: bundle-${{ matrix.bundle.place }}
+      cancel-in-progress: false
+    services:
+      postgres:
+        image: ${{ contains(matrix.bundle.tasks, 'database') && 'postgres:17-alpine@sha256:f9cf3e1f0066f0eb0c48707d864f0ac5941e9ff454a072077d97a4d278d07d73' || '' }}
+        env:
+          POSTGRES_USER: aspiriq_test
+          POSTGRES_PASSWORD: local-test-only
+          POSTGRES_DB: aspiriq_test_ci
+        ports:
+          - 5432/tcp
+        options: >-
+          --health-cmd "pg_isready -U aspiriq_test -d aspiriq_test_ci"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - id: api
+        if: ${{ contains(matrix.bundle.tasks, 'api') }}
+        continue-on-error: true
+        uses: ./.github/actions/check-api
+      - id: mobile
+        if: ${{ always() && contains(matrix.bundle.tasks, 'mobile') }}
+        continue-on-error: true
+        uses: ./.github/actions/check-mobile
+      - id: policy
+        if: ${{ always() && contains(matrix.bundle.tasks, 'policy') }}
+        continue-on-error: true
+        uses: ./.github/actions/check-policy
+      - id: security
+        if: ${{ always() && contains(matrix.bundle.tasks, 'security') }}
+        continue-on-error: true
+        uses: ./.github/actions/check-security
+      - id: database
+        if: ${{ always() && contains(matrix.bundle.tasks, 'database') }}
+        continue-on-error: true
+        uses: ./.github/actions/check-database
+        with:
+          database-url: postgresql://127.0.0.1:${{ job.services.postgres.ports['5432'] }}/aspiriq_test_ci
+      - name: Require all bundled checks to succeed
+        if: ${{ always() }}
+        env:
+          OUTCOMES: ${{ toJSON(steps.*.outcome) }}
         shell: bash
         run: |
-          set -euo pipefail
-          archive="$RUNNER_TEMP/gitleaks.tar.gz"
-          curl --fail --location --retry 3 \
-            https://github.com/gitleaks/gitleaks/releases/download/v8.24.3/gitleaks_8.24.3_linux_x64.tar.gz \
-            --output "$archive"
-          echo "9991e0b2903da4c8f6122b5c3186448b927a5da4deef1fe45271c3793f4ee29c  $archive" | sha256sum --check
-          tar -xzf "$archive" -C "$RUNNER_TEMP" gitleaks
-      - name: Scan repository history
-        run: '"$RUNNER_TEMP/gitleaks" git --redact --no-banner --log-opts HEAD .'
+          if [[ "$OUTCOMES" == *'"failure"'* ]] || [[ "$OUTCOMES" == *'"cancelled"'* ]]; then
+            echo "::error::A bundled check failed or was cancelled."
+            exit 1
+          fi
 
   ci-result:
     name: CI result
-    needs: [api, mobile, database, policy, security]
+    needs: [route, gate, api, mobile, database, policy, security, bundle]
     if: ${{ always() }}
-    runs-on: ubuntu-latest
+    runs-on: ${{ needs.route.outputs.github_ok == 'yes' && 'ubuntu-latest' || (vars.POOL_LABEL != '' && fromJSON(format('["self-hosted","{0}","Linux"]', vars.POOL_LABEL)) || 'ubuntu-latest') }}
     timeout-minutes: 5
     steps:
       - name: Require all CI jobs to succeed
         env:
-          POLICY_RESULT: ${{ needs.policy.result }}
-          SECURITY_RESULT: ${{ needs.security.result }}
+          ROUTE_RESULT: ${{ needs.route.result }}
+          GATE_RESULT: ${{ needs.gate.result }}
+          CHECK_PLACE: ${{ needs.route.outputs.check_place }}
+          DATABASE_PLACE: ${{ needs.route.outputs.database_place }}
+          BUNDLED: ${{ needs.route.outputs.bundled_classes }}
           API_RESULT: ${{ needs.api.result }}
           MOBILE_RESULT: ${{ needs.mobile.result }}
           DATABASE_RESULT: ${{ needs.database.result }}
+          POLICY_RESULT: ${{ needs.policy.result }}
+          SECURITY_RESULT: ${{ needs.security.result }}
+          BUNDLE_RESULT: ${{ needs.bundle.result }}
         run: |
-          if [ "$API_RESULT" != success ] || [ "$MOBILE_RESULT" != success ] || [ "$DATABASE_RESULT" != success ] || [ "$POLICY_RESULT" != success ] || [ "$SECURITY_RESULT" != success ]; then
-            echo "::error::Required CI jobs did not all succeed."
+          set -euo pipefail
+          if [ "$ROUTE_RESULT" != success ] || { [ "$GATE_RESULT" != success ] && [ "$GATE_RESULT" != skipped ]; } || [ -z "$CHECK_PLACE" ] || [ "$CHECK_PLACE" = none ] || [ -z "$DATABASE_PLACE" ] || [ "$DATABASE_PLACE" = none ]; then
+            echo "::error::Routing, gate, or a required runner was unavailable."
             exit 1
+          fi
+          if [[ "$BUNDLED" == *'"check"'* ]]; then
+            if [ "$BUNDLE_RESULT" != success ]; then
+              echo "::error::Bundled checks failed."
+              exit 1
+            fi
+          else
+            if [ "$API_RESULT" != success ] || [ "$MOBILE_RESULT" != success ] || [ "$POLICY_RESULT" != success ] || [ "$SECURITY_RESULT" != success ]; then
+              echo "::error::A required check failed or was skipped."
+              exit 1
+            fi
+          fi
+          if [[ "$BUNDLED" == *'"database"'* ]]; then
+            if [ "$BUNDLE_RESULT" != success ]; then
+              echo "::error::Bundled database tests failed."
+              exit 1
+            fi
+          else
+            if [ "$DATABASE_RESULT" != success ]; then
+              echo "::error::Database tests failed or were skipped."
+              exit 1
+            fi
           fi
