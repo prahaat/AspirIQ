@@ -23,8 +23,9 @@
     "android": "expo run:android",
     "ios": "expo run:ios",
     "typecheck": "tsc --noEmit",
-    "lint": "eslint App.tsx index.ts",
-    "format:check": "prettier --check App.tsx index.ts app.json package.json tsconfig.json eslint.config.mjs"
+    "lint": "eslint App.tsx index.ts src",
+    "format:check": "prettier --check App.tsx index.ts app.json package.json tsconfig.json eslint.config.mjs src",
+    "test": "node --test src/practice/*.test.mjs"
   },
   "private": true,
   "engines": {

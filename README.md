@@ -25,7 +25,7 @@ To build a preview APK on demand, open GitHub **Actions**, select **Build Androi
 
 From `apps\api`, run `npm run format:check`, `npm run lint`, `npm run build`, then `npm test`. From the repository root, run `python -m unittest discover -s pipeline -p 'test_*.py'` for the documentation checker. The planned critical-journey acceptance-to-test map is [`docs/testing/test-map.md`](docs/testing/test-map.md).
 
-From `apps\mobile`, run `npm run format:check`, `npm run lint`, `npm run typecheck`, `npx expo install --check`, and `npx expo export --platform android`. This validates the preview bundle, not exam or offline requirements.
+From `apps\mobile`, run `npm run format:check`, `npm run lint`, `npm run typecheck`, `npm test`, `npx expo install --check`, and `npx expo export --platform android`. The unit tests cover the standalone content eligibility policy; they do not establish that exam-taking or offline storage is implemented.
 
 The first PostgreSQL migration establishes exam, version and curriculum-node storage only; it does not expose catalog APIs or an authorized publishing flow. Against an isolated disposable PostgreSQL database named `aspiriq_test_*`, set `DATABASE_URL` and, if needed, `PGUSER`/`PGPASSWORD` in the environment, then run `npm run db:migrate` and `npm run test:db` from `apps\api`. Do not use a production database for tests. Never commit credentials.
 

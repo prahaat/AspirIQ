@@ -20,6 +20,9 @@ runs:
       run: npm run typecheck
     - shell: bash
       working-directory: apps/mobile
+      run: npm test
+    - shell: bash
+      working-directory: apps/mobile
       run: npx expo install --check
     - shell: bash
       working-directory: apps/mobile
