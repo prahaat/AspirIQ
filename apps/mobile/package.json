@@ -4,6 +4,10 @@
   "main": "index.ts",
   "dependencies": {
     "expo": "58.1.1",
+    "expo-crypto": "58.0.9",
+    "expo-file-system": "58.0.16",
+    "expo-secure-store": "58.0.3",
+    "expo-sqlite": "58.0.18",
     "expo-status-bar": "58.0.5",
     "expo-system-ui": "58.0.7",
     "react": "19.3.0",
@@ -25,7 +29,7 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint App.tsx index.ts src",
     "format:check": "prettier --check App.tsx index.ts app.json package.json tsconfig.json eslint.config.mjs src",
-    "test": "node --test src/practice/*.test.mjs"
+    "test": "node --test src/practice/*.test.mjs src/storage/*.test.mjs"
   },
   "private": true,
   "engines": {
