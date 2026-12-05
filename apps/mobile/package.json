@@ -29,7 +29,7 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint App.tsx index.ts src",
     "format:check": "prettier --check App.tsx index.ts app.json package.json tsconfig.json eslint.config.mjs src",
-    "test": "node --test src/practice/*.test.mjs src/storage/*.test.mjs"
+    "test": "node --test src/importing/*.test.mjs src/practice/*.test.mjs src/storage/*.test.mjs"
   },
   "private": true,
   "engines": {
