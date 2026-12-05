@@ -1,0 +1,21 @@
+{
+  "expo": {
+    "name": "AspirIQ Preview",
+    "slug": "aspiriq-preview",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "supportsTablet": true
+    },
+    "android": {
+      "package": "com.pkbdigitalsolutions.aspiriq.preview",
+      "adaptiveIcon": {
+        "backgroundColor": "#FFFFFF",
+        "foregroundImage": "./assets/icon.png"
+      },
+      "predictiveBackGestureEnabled": false
+    }
+  }
+}
