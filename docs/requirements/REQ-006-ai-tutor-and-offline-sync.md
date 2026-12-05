@@ -31,7 +31,7 @@ Recovery: Sync is idempotent; app data is not deleted before durable acknowledge
 Out of scope: Unreviewed AI answer-key changes, autonomous actions, and model-generated content publication.  
 Open questions: Approved AI provider/model, allowed context fields, provider retention, prompt/evaluation set, local encryption library, pack expiry, default source licenses, backup key recovery, and standalone threat model — AI/Security/Product Owners unassigned; blocking.
 
-Standalone local scoring is requested but not implemented or security-approved. Server-managed offline authoritative results remain blocked by the answer-key protection constraint.
+Standalone local scoring has an experimental, pure single-choice implementation, but it is not connected to practice or persistence and is not security-approved. Server-managed offline authoritative results remain blocked by the answer-key protection constraint.
 
 Design: `../api/v1.md`; `../02-system-architecture-and-data.md`; `../05-learning-engine-design.md`; `../06-offline-and-operations.md`.  
 Test map: `../testing/test-map.md`.

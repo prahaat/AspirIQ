@@ -1,6 +1,6 @@
 # Learning and Intelligence Engine Design
 
-**Deliverables:** 20–24. **Status:** Proposed; formulas and thresholds are examples pending approval and validation. No scoring, prediction, AI provider, or automated moderation is implemented. [API contracts](api/v1.md), [domain events](api/events.md), and the [data design](02-system-architecture-and-data.md) remain authoritative.
+**Deliverables:** 20–24. **Status:** Proposed; formulas and thresholds are examples pending approval and validation. An experimental pure scorer exists for unofficial standalone single-choice practice; it is not connected to the app or authoritative results. Server scoring, prediction, AI providers, and automated moderation are not implemented. [API contracts](api/v1.md), [domain events](api/events.md), and the [data design](02-system-architecture-and-data.md) remain authoritative.
 
 ## 20. Analytics design
 
