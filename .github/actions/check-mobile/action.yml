@@ -1,0 +1,29 @@
+name: Mobile foundation checks
+description: Run the mobile checks used by both individual and bundled CI jobs.
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@6044e13b5dc448c55e2357c09f80417699197238 # v6.2.0
+      with:
+        node-version: 24.16.0
+    - shell: bash
+      working-directory: apps/mobile
+      run: npm ci
+    - shell: bash
+      working-directory: apps/mobile
+      run: npm run format:check
+    - shell: bash
+      working-directory: apps/mobile
+      run: npm run lint
+    - shell: bash
+      working-directory: apps/mobile
+      run: npm run typecheck
+    - shell: bash
+      working-directory: apps/mobile
+      run: npx expo install --check
+    - shell: bash
+      working-directory: apps/mobile
+      run: npx expo export --platform android
+    - shell: bash
+      working-directory: apps/mobile
+      run: npm audit --omit=dev --audit-level=high

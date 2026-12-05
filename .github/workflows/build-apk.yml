@@ -8,15 +8,30 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
   group: preview-apk-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
+  route:
+    uses: ./.github/workflows/route.yml
+    secrets:
+      RUNNERS_READ_TOKEN: ${{ secrets.RUNNERS_READ_TOKEN }}
+
+  gate:
+    needs: route
+    if: ${{ !cancelled() && needs.route.result == 'success' && needs.route.outputs.gate_place != 'none' && needs.route.outputs.gate_place != '' }}
+    uses: ./.github/workflows/gate.yml
+    with:
+      gate_on: ${{ needs.route.outputs.gate_on }}
+
   apk:
     name: Debug-signed preview APK
-    runs-on: ubuntu-latest
+    needs: [route, gate]
+    if: ${{ !cancelled() && needs.route.result == 'success' && (needs.gate.result == 'success' || needs.gate.result == 'skipped') && needs.route.outputs.android_place != 'none' && needs.route.outputs.android_place != '' }}
+    runs-on: ${{ fromJSON(needs.route.outputs.android_on) }}
     timeout-minutes: 45
     defaults:
       run:
@@ -33,15 +48,45 @@ jobs:
           distribution: temurin
           java-version: "17"
       - run: npm ci
+        if: runner.os == 'Linux'
       - name: Generate Android project
+        if: runner.os == 'Linux'
         run: npx expo prebuild --platform android --no-install
+      - name: Check Maven Central connectivity
+        if: runner.os == 'Linux'
+        run: |
+          curl --fail --location --retry 2 --head \
+            https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-stdlib/2.3.0/kotlin-stdlib-2.3.0.pom
       - name: Build bundled preview
+        if: runner.os == 'Linux'
         working-directory: apps/mobile/android
-        run: ./gradlew :app:assembleRelease --no-daemon -Pexpo.android.cmakeObjectPathMax=240
+        run: ./gradlew :app:assembleRelease --no-daemon --info -Pexpo.android.cmakeObjectPathMax=240
+      - name: Build bundled preview (Windows)
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: .\scripts\build-preview-apk.ps1
       - name: Upload preview APK
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: aspiriq-android-preview-debug-signed
-          path: apps/mobile/android/app/build/outputs/apk/release/app-release.apk
+          path: ${{ runner.os == 'Windows' && 'apps/mobile/build/aspiriq-preview.apk' || 'apps/mobile/android/app/build/outputs/apk/release/app-release.apk' }}
           if-no-files-found: error
           retention-days: 7
+
+  apk-result:
+    name: APK workflow result
+    needs: [route, gate, apk]
+    if: ${{ always() }}
+    runs-on: ${{ needs.route.outputs.github_ok == 'yes' && 'ubuntu-latest' || (vars.POOL_LABEL != '' && fromJSON(format('["self-hosted","{0}","Linux"]', vars.POOL_LABEL)) || 'ubuntu-latest') }}
+    timeout-minutes: 5
+    steps:
+      - name: Require APK build and upload
+        env:
+          ROUTE_RESULT: ${{ needs.route.result }}
+          GATE_RESULT: ${{ needs.gate.result }}
+          APK_RESULT: ${{ needs.apk.result }}
+        run: |
+          if [ "$ROUTE_RESULT" != success ] || { [ "$GATE_RESULT" != success ] && [ "$GATE_RESULT" != skipped ]; } || [ "$APK_RESULT" != success ]; then
+            echo "::error::The preview APK workflow did not complete successfully."
+            exit 1
+          fi
