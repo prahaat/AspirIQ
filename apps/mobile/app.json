@@ -13,7 +13,7 @@
       "package": "com.pkbdigitalsolutions.aspiriq.preview",
       "adaptiveIcon": {
         "backgroundColor": "#FFFFFF",
-        "foregroundImage": "./assets/icon.png"
+        "foregroundImage": "./assets/adaptive-icon.png"
       },
       "predictiveBackGestureEnabled": false
     }
