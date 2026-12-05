@@ -1,0 +1,33 @@
+{
+  "name": "@aspiriq/mobile",
+  "version": "0.1.0",
+  "main": "index.ts",
+  "dependencies": {
+    "expo": "58.1.1",
+    "expo-status-bar": "58.0.5",
+    "expo-system-ui": "58.0.7",
+    "react": "19.3.0",
+    "react-native": "0.88.1",
+    "react-native-safe-area-context": "5.11.1"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@types/react": "19.3.3",
+    "eslint": "10.16.0",
+    "prettier": "3.10.2",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.74.0"
+  },
+  "scripts": {
+    "start": "expo start",
+    "android": "expo run:android",
+    "ios": "expo run:ios",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint App.tsx index.ts",
+    "format:check": "prettier --check App.tsx index.ts app.json package.json tsconfig.json eslint.config.mjs"
+  },
+  "private": true,
+  "engines": {
+    "node": ">=24 <25"
+  }
+}

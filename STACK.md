@@ -8,7 +8,7 @@
 |---|---|---|
 | Web | Next.js, TypeScript, Tailwind CSS, TanStack Query, Zustand | Not selected/verified |
 | API | Node.js 24.16.0, NestJS 12.6.3, TypeScript 6.0.3 | `npm ci`; `npm run build`; `npm start`; `npm test` from `apps/api` |
-| Mobile | React Native, Expo, TypeScript | Not selected/verified |
+| Mobile | Expo 58.1.1, React Native 0.88.1, React 19.3.0, TypeScript 6.0.3 | `npm ci`; `npm start`; `npm run format:check`; `npm run lint`; `npm run typecheck`; `npx expo export --platform android` from `apps/mobile` |
 | Data/services | PostgreSQL 17 (tested), `pg` 8.23.1, `node-pg-migrate` 9.0.1; Redis, S3-compatible storage, OpenSearch planned | `npm run db:migrate`; `npm run test:db` against an isolated `aspiriq_test_*` database |
 
 ## Required before the first normal merge
@@ -23,4 +23,6 @@
 API formatting uses Prettier (`npm run format:check`), lint uses ESLint (`npm run lint`), and the Node test runner enforces at least 80% aggregate executed-JavaScript line coverage across loaded `dist` files. This is **not** changed-source-line coverage and does not establish QUALITY-1 compliance; source-mapped changed-line measurement remains required. CI runs a production dependency audit at high severity; license scanning, SAST, comprehensive application tests and release checks remain unconfigured. TypeScript 6 is used instead of the latest major because the selected NestJS Swagger version declares TypeScript 5/6 peer compatibility.
 
 SQL migrations are forward-only, applied in order with the migration tool's history and advisory lock. Each migration runs in its own transaction. `DATABASE_URL` is supplied out of band to a dedicated migration role; production TLS, credentials and access must be approved before deployment. Tests reject database names outside `aspiriq_test_*` and use temporary records. Never edit an applied migration; ship a new forward correction. For this initial additive schema, rolling back the application leaves the unused tables in place; removing data or schema requires an approved backup and reviewed forward migration.
+
+The mobile dependency audit reports three moderate findings in Expo's fingerprint/minimatch dependency chain; no compatible non-breaking npm audit fix was offered. The high-severity audit gate passes, but the findings require reassessment before release.
 
