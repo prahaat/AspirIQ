@@ -8,19 +8,55 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
   group: doc-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
+  route:
+    uses: ./.github/workflows/route.yml
+    secrets:
+      RUNNERS_READ_TOKEN: ${{ secrets.RUNNERS_READ_TOKEN }}
+
+  gate:
+    needs: route
+    if: ${{ !cancelled() && needs.route.result == 'success' && needs.route.outputs.gate_place != 'none' && needs.route.outputs.gate_place != '' }}
+    uses: ./.github/workflows/gate.yml
+    with:
+      gate_on: ${{ needs.route.outputs.gate_on }}
+
   links:
     name: Documentation links
-    runs-on: ubuntu-latest
+    needs: [route, gate]
+    if: ${{ !cancelled() && needs.route.result == 'success' && (needs.gate.result == 'success' || needs.gate.result == 'skipped') && needs.route.outputs.check_place != 'none' && needs.route.outputs.check_place != '' }}
+    runs-on: ${{ fromJSON(needs.route.outputs.check_on) }}
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
           persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.13"
       - name: Check relative Markdown links
-        run: python3 pipeline/check_docs.py
+        run: python pipeline/check_docs.py
+
+  doc-result:
+    name: Doc workflow result
+    needs: [route, gate, links]
+    if: ${{ always() }}
+    runs-on: ${{ needs.route.outputs.github_ok == 'yes' && 'ubuntu-latest' || (vars.POOL_LABEL != '' && fromJSON(format('["self-hosted","{0}","Linux"]', vars.POOL_LABEL)) || 'ubuntu-latest') }}
+    timeout-minutes: 5
+    steps:
+      - name: Require documentation check
+        env:
+          ROUTE_RESULT: ${{ needs.route.result }}
+          GATE_RESULT: ${{ needs.gate.result }}
+          LINKS_RESULT: ${{ needs.links.result }}
+        run: |
+          if [ "$ROUTE_RESULT" != success ] || { [ "$GATE_RESULT" != success ] && [ "$GATE_RESULT" != skipped ]; } || [ "$LINKS_RESULT" != success ]; then
+            echo "::error::The documentation workflow did not complete successfully."
+            exit 1
+          fi

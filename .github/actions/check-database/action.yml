@@ -1,0 +1,25 @@
+name: PostgreSQL integration tests
+description: Run migrations and integration tests against the job's PostgreSQL service.
+inputs:
+  database-url:
+    required: true
+    description: PostgreSQL connection URL.
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@6044e13b5dc448c55e2357c09f80417699197238 # v6.2.0
+      with:
+        node-version: 24.16.0
+    - shell: bash
+      working-directory: apps/api
+      run: npm ci
+    - shell: bash
+      working-directory: apps/api
+      env:
+        DATABASE_URL: ${{ inputs.database-url }}
+        PGUSER: aspiriq_test
+        PGPASSWORD: local-test-only
+      run: |
+        npm run db:migrate
+        npm run db:migrate
+        npm run test:db

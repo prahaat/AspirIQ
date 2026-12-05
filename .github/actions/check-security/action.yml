@@ -1,0 +1,33 @@
+name: Secret scan
+description: Install the pinned platform-specific Gitleaks binary and scan history.
+runs:
+  using: composite
+  steps:
+    - name: Install Gitleaks (Linux)
+      if: runner.os == 'Linux'
+      shell: bash
+      run: |
+        set -euo pipefail
+        archive="$RUNNER_TEMP/gitleaks.tar.gz"
+        curl --fail --location --retry 3 \
+          https://github.com/gitleaks/gitleaks/releases/download/v8.24.3/gitleaks_8.24.3_linux_x64.tar.gz \
+          --output "$archive"
+        echo "9991e0b2903da4c8f6122b5c3186448b927a5da4deef1fe45271c3793f4ee29c  $archive" | sha256sum --check
+        tar -xzf "$archive" -C "$RUNNER_TEMP" gitleaks
+    - name: Scan history (Linux)
+      if: runner.os == 'Linux'
+      shell: bash
+      run: '"$RUNNER_TEMP/gitleaks" git --redact --no-banner --log-opts HEAD .'
+    - name: Install and run Gitleaks (Windows)
+      if: runner.os == 'Windows'
+      shell: powershell
+      run: |
+        $ErrorActionPreference = 'Stop'
+        $archive = Join-Path $env:RUNNER_TEMP 'gitleaks.zip'
+        Invoke-WebRequest -Uri 'https://github.com/gitleaks/gitleaks/releases/download/v8.24.3/gitleaks_8.24.3_windows_x64.zip' -OutFile $archive
+        if ((Get-FileHash -Algorithm SHA256 $archive).Hash -ne '3f1a35578631dbfe633cc5b49e6c906e55ff14a4bfd7336a10fb27fe33b6dcd2') {
+          throw 'Gitleaks archive checksum did not match.'
+        }
+        Expand-Archive -Path $archive -DestinationPath $env:RUNNER_TEMP -Force
+        & (Join-Path $env:RUNNER_TEMP 'gitleaks.exe') git --redact --no-banner --log-opts HEAD .
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
