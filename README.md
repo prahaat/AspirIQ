@@ -19,6 +19,8 @@ For the mobile preview, run `npm ci` and `npm start` from `apps\mobile`. Android
 
 The Android preview APK workflow builds a bundled APK using Expo's generated debug signing key and retains the artifact for seven days. It does not need Metro to run, but is for internal testing only, not production or Play distribution. On Windows with Node.js 24, Java 17 and the Android SDK installed, run `.\scripts\build-preview-apk.ps1` from `apps\mobile`. It builds from an isolated short path to avoid native-tool path limits and writes `apps\mobile\build\aspiriq-preview.apk`.
 
+To build a preview APK on demand, open GitHub **Actions**, select **Build Android preview APK**, choose **Run workflow**, and select the branch to build. After the run succeeds, download `aspiriq-android-preview-debug-signed` from that run's artifacts within seven days. The manual trigger becomes available once the workflow is on the default branch.
+
 ## Test
 
 From `apps\api`, run `npm run format:check`, `npm run lint`, `npm run build`, then `npm test`. From the repository root, run `python -m unittest discover -s pipeline -p 'test_*.py'` for the documentation checker. The planned critical-journey acceptance-to-test map is [`docs/testing/test-map.md`](docs/testing/test-map.md).
