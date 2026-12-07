@@ -1,7 +1,8 @@
 # REQ-007 — Learning Tools and Question Quality
 
 **Status:** Proposed  
-**Priority:** Must for question quality analytics; other learning tools require Product release-scope approval  
+**Priority:** Must for bookmarks in Iteration 2; subsequent for question intelligence in Iteration 8 and notifications in Iteration 9
+
 **Actor:** Student; content administrator  
 **Reason:** Students need organized revision resources, while administrators need evidence to improve question quality.
 

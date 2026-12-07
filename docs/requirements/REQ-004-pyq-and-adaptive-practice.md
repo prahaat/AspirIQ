@@ -1,7 +1,8 @@
 # REQ-004 — Previous-Year and Adaptive Practice
 
 **Status:** Proposed  
-**Priority:** Must  
+**Priority:** Must for PYQs in Iteration 3; subsequent for adaptive selection in Iteration 6
+
 **Actor:** Student; content administrator  
 **Reason:** Students need attributable PYQ practice and adaptive question selection that targets learning gaps.
 

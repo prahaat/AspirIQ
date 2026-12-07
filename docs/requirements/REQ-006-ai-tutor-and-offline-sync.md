@@ -1,7 +1,8 @@
 # REQ-006 — AI Tutor and Offline Sync
 
 **Status:** Proposed  
-**Priority:** Must  
+**Priority:** Subsequent (AI tutor in Iteration 5; offline sync in Iteration 7); source-collection AC-6 is not yet sequenced
+
 **Actor:** Student; AI provider; mobile client  
 **Reason:** Students need explanations and the ability to practice when internet access is unreliable.
 
