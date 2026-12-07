@@ -32,7 +32,7 @@ import {
   type StandaloneTestSnapshot,
 } from "./scoring";
 
-type Screen = "home" | "question" | "result";
+type Screen = "home" | "test-selection" | "question" | "result";
 
 const palette = {
   light: {
@@ -115,6 +115,10 @@ export default function StandalonePracticeApp() {
   const [loadAttempt, setLoadAttempt] = useState(0);
   const [screen, setScreen] = useState<Screen>("home");
   const [allowUnverified, setAllowUnverified] = useState(false);
+  const [availableQuestions, setAvailableQuestions] = useState({
+    total: 0,
+    reviewed: 0,
+  });
   const [questions, setQuestions] = useState<LocalPracticeQuestion[]>([]);
   const [snapshot, setSnapshot] = useState<StandaloneTestSnapshot | null>(null);
   const [responses, setResponses] = useState<Record<string, string | null>>({});
@@ -147,11 +151,38 @@ export default function StandalonePracticeApp() {
     };
   }, [loadAttempt]);
 
+  function openTestSelection() {
+    if (!database) return;
+    setActionError(null);
+    try {
+      const localQuestions = loadLocalPracticeQuestions(database);
+      setAvailableQuestions({
+        total: localQuestions.length,
+        reviewed: localQuestions.filter(
+          (question) =>
+            question.reviewStatus === "approved" &&
+            question.rights === "permitted",
+        ).length,
+      });
+      setScreen("test-selection");
+    } catch (error) {
+      setActionError(errorMessage(error));
+    }
+  }
+
   function startPractice() {
     if (!database) return;
     setActionError(null);
     try {
       const availableQuestions = loadLocalPracticeQuestions(database);
+      setAvailableQuestions({
+        total: availableQuestions.length,
+        reviewed: availableQuestions.filter(
+          (question) =>
+            question.reviewStatus === "approved" &&
+            question.rights === "permitted",
+        ).length,
+      });
       const nextSnapshot = createLocalPracticeSnapshot(
         availableQuestions,
         allowUnverified,
@@ -269,10 +300,19 @@ export default function StandalonePracticeApp() {
           ) : screen === "home" ? (
             <HomeScreen
               colors={colors}
+              onBrowse={openTestSelection}
+              history={history}
+              actionError={actionError}
+              disabled={!database}
+            />
+          ) : screen === "test-selection" ? (
+            <TestSelectionScreen
+              colors={colors}
+              availableQuestions={availableQuestions}
               allowUnverified={allowUnverified}
               onToggleUnverified={setAllowUnverified}
               onStart={startPractice}
-              history={history}
+              onBack={() => setScreen("home")}
               actionError={actionError}
               disabled={!database}
             />
@@ -319,36 +359,55 @@ export default function StandalonePracticeApp() {
 
 function HomeScreen({
   colors,
-  allowUnverified,
-  onToggleUnverified,
-  onStart,
+  onBrowse,
   history,
   actionError,
   disabled,
 }: {
   colors: (typeof palette)["light"];
-  allowUnverified: boolean;
-  onToggleUnverified: (value: boolean) => void;
-  onStart: () => void;
+  onBrowse: () => void;
   history: readonly PracticeHistoryItem[];
   actionError: string | null;
   disabled: boolean;
 }) {
+  const attempts = history.length;
+  const correct = history.reduce((sum, item) => sum + item.correctCount, 0);
+  const answered = history.reduce(
+    (sum, item) => sum + item.correctCount + item.incorrectCount,
+    0,
+  );
+  const accuracy =
+    answered === 0 ? "—" : `${Math.round((correct / answered) * 100)}%`;
+
   return (
     <>
       <Text style={[styles.eyebrow, { color: colors.accent }]}>
-        OFFLINE PRACTICE · PREVIEW
+        STUDENT DASHBOARD · LOCAL PREVIEW
       </Text>
       <Text
         accessibilityRole="header"
         style={[styles.title, { color: colors.text }]}
       >
-        Practice with sample questions.
+        Your preparation, at a glance.
       </Text>
       <Text style={[styles.body, { color: colors.muted }]}>
-        Works without an account or internet. Results are saved on this device
-        and are unofficial; they are not exam-accurate or competitive results.
+        This standalone preview works offline. Your history stays on this
+        device; scores are unofficial and not exam-accurate.
       </Text>
+
+      <View style={styles.statsGrid}>
+        <DashboardStat
+          label="Attempts"
+          value={String(attempts)}
+          colors={colors}
+        />
+        <DashboardStat
+          label="Answered"
+          value={String(answered)}
+          colors={colors}
+        />
+        <DashboardStat label="Accuracy" value={accuracy} colors={colors} />
+      </View>
 
       <View
         style={[
@@ -360,34 +419,15 @@ function HomeScreen({
           accessibilityRole="header"
           style={[styles.cardTitle, { color: colors.text }]}
         >
-          Sample content only
+          Continue your preparation
         </Text>
         <Text style={[styles.body, { color: colors.muted }]}>
-          The included synthetic examples are pending review and excluded by
-          default. Turn on the option below only if you want to practice with
-          unverified examples.
+          Browse the available practice content. Sample questions are synthetic
+          and pending review; they are excluded unless you explicitly opt in.
         </Text>
-        <View style={styles.switchRow}>
-          <View style={styles.switchLabel}>
-            <Text style={[styles.optionTitle, { color: colors.text }]}>
-              Include unverified examples
-            </Text>
-            <Text style={[styles.caption, { color: colors.muted }]}>
-              Every included question and the result will be labeled unverified.
-            </Text>
-          </View>
-          <Switch
-            accessibilityLabel="Include unverified synthetic examples"
-            accessibilityRole="switch"
-            accessibilityState={{ checked: allowUnverified }}
-            value={allowUnverified}
-            onValueChange={onToggleUnverified}
-            trackColor={{ true: colors.accent, false: colors.border }}
-          />
-        </View>
         <ActionButton
-          label="Start practice"
-          onPress={onStart}
+          label="Choose a test"
+          onPress={onBrowse}
           colors={colors}
           disabled={disabled}
         />
@@ -412,7 +452,7 @@ function HomeScreen({
         </Text>
         {history.length === 0 ? (
           <Text style={[styles.body, { color: colors.muted }]}>
-            Completed attempts will appear here.
+            Complete a practice attempt to start building your local history.
           </Text>
         ) : (
           history.map((attempt) => (
@@ -436,6 +476,131 @@ function HomeScreen({
           ))
         )}
       </View>
+    </>
+  );
+}
+
+function DashboardStat({
+  label,
+  value,
+  colors,
+}: {
+  label: string;
+  value: string;
+  colors: (typeof palette)["light"];
+}) {
+  return (
+    <View
+      style={[
+        styles.statCard,
+        { backgroundColor: colors.surface, borderColor: colors.border },
+      ]}
+    >
+      <Text style={[styles.statValue, { color: colors.text }]}>{value}</Text>
+      <Text style={[styles.caption, { color: colors.muted }]}>{label}</Text>
+    </View>
+  );
+}
+
+function TestSelectionScreen({
+  colors,
+  availableQuestions,
+  allowUnverified,
+  onToggleUnverified,
+  onStart,
+  onBack,
+  actionError,
+  disabled,
+}: {
+  colors: (typeof palette)["light"];
+  availableQuestions: { total: number; reviewed: number };
+  allowUnverified: boolean;
+  onToggleUnverified: (value: boolean) => void;
+  onStart: () => void;
+  onBack: () => void;
+  actionError: string | null;
+  disabled: boolean;
+}) {
+  const eligibleCount = allowUnverified
+    ? availableQuestions.total
+    : availableQuestions.reviewed;
+
+  return (
+    <>
+      <Text style={[styles.eyebrow, { color: colors.accent }]}>
+        PRACTICE · TEST SELECTION
+      </Text>
+      <Text
+        accessibilityRole="header"
+        style={[styles.title, { color: colors.text }]}
+      >
+        Choose your practice.
+      </Text>
+      <Text style={[styles.body, { color: colors.muted }]}>
+        Full mock and subject tests will appear when reviewed NEET questions and
+        exam configuration are available.
+      </Text>
+
+      <View
+        style={[
+          styles.card,
+          { backgroundColor: colors.surface, borderColor: colors.border },
+        ]}
+      >
+        <Text
+          accessibilityRole="header"
+          style={[styles.cardTitle, { color: colors.text }]}
+        >
+          Sample practice
+        </Text>
+        <Text style={[styles.body, { color: colors.muted }]}>
+          {availableQuestions.total} synthetic questions · untimed · saved
+          locally
+        </Text>
+        <Text style={[styles.caption, { color: colors.warning }]}>
+          These examples are pending review and are not official NEET content.
+        </Text>
+        <View style={styles.switchRow}>
+          <View style={styles.switchLabel}>
+            <Text style={[styles.optionTitle, { color: colors.text }]}>
+              Include unverified examples
+            </Text>
+            <Text style={[styles.caption, { color: colors.muted }]}>
+              Required to use the current sample set.
+            </Text>
+          </View>
+          <Switch
+            accessibilityLabel="Include unverified synthetic examples"
+            accessibilityRole="switch"
+            accessibilityState={{ checked: allowUnverified }}
+            value={allowUnverified}
+            onValueChange={onToggleUnverified}
+            trackColor={{ true: colors.accent, false: colors.border }}
+          />
+        </View>
+        <Text style={[styles.caption, { color: colors.muted }]}>
+          {eligibleCount} question{eligibleCount === 1 ? "" : "s"} available
+          with the current setting.
+        </Text>
+        <ActionButton
+          label="Start sample test"
+          onPress={onStart}
+          colors={colors}
+          disabled={disabled || eligibleCount === 0}
+        />
+        {actionError ? (
+          <Text style={[styles.error, { color: colors.danger }]}>
+            {actionError}
+          </Text>
+        ) : null}
+      </View>
+
+      <ActionButton
+        label="Back to dashboard"
+        onPress={onBack}
+        colors={colors}
+        secondary
+      />
     </>
   );
 }
@@ -581,6 +746,12 @@ function ResultScreen({
   const snapshotById = new Map(
     snapshot.questions.map((question) => [question.id, question]),
   );
+  const accuracy =
+    result.accuracy === null
+      ? "—"
+      : `${Math.round(
+          (result.accuracy.correct / result.accuracy.answered) * 100,
+        )}%`;
 
   return (
     <>
@@ -596,6 +767,9 @@ function ResultScreen({
       <Text style={[styles.body, { color: colors.muted }]}>
         {result.correctCount} correct · {result.incorrectCount} incorrect ·{" "}
         {result.skippedCount} skipped
+      </Text>
+      <Text style={[styles.body, { color: colors.muted }]}>
+        Accuracy: {accuracy}
       </Text>
       <Text style={[styles.caption, { color: colors.warning }]}>
         {result.containsUnverified
@@ -659,6 +833,15 @@ const styles = StyleSheet.create({
   content: { flexGrow: 1, paddingHorizontal: 24, paddingVertical: 24 },
   centered: { alignItems: "center", gap: 12, paddingVertical: 48 },
   brand: { flexDirection: "row", alignItems: "center", marginBottom: 36 },
+  statsGrid: { flexDirection: "row", gap: 10, marginTop: 20 },
+  statCard: {
+    borderRadius: 16,
+    borderWidth: 1,
+    flex: 1,
+    paddingHorizontal: 12,
+    paddingVertical: 16,
+  },
+  statValue: { fontSize: 24, fontWeight: "700" },
   logo: { width: 56, height: 56, borderRadius: 14, marginRight: 14 },
   name: { fontSize: 24, fontWeight: "700" },
   tagline: { fontSize: 14, marginTop: 2 },
