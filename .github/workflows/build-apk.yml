@@ -2,8 +2,20 @@ name: Build Android preview APK
 
 on:
   pull_request:
+    paths:
+      - "apps/mobile/**"
+      - ".github/workflows/build-apk.yml"
+      - ".github/workflows/route.yml"
+      - ".github/workflows/gate.yml"
+      - "scripts/resolve-runner.py"
   push:
     branches: [main]
+    paths:
+      - "apps/mobile/**"
+      - ".github/workflows/build-apk.yml"
+      - ".github/workflows/route.yml"
+      - ".github/workflows/gate.yml"
+      - "scripts/resolve-runner.py"
   workflow_dispatch:
 
 permissions:

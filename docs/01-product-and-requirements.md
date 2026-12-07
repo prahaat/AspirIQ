@@ -73,28 +73,28 @@ The product scope below is phased. The recommended first public release is limit
 
 This sequence adopts the supplied development strategy. **Priority P0 is the foundation prerequisite; the recommended first public release combines Iterations 1–3.** Iterations 4–9 follow that release; Iterations 10–15 are future scope. P0–P15 determine delivery order. The M/S/F requirement labels below describe whether scope is required for the first public release, subsequent releases, or future backlog; broad requirements are staged by acceptance criteria when they span iterations.
 
-| Priority | Iteration / target | Backlog scope | Requirement mapping |
-|---|---|---|---|
-| P0 | Iteration 0 — Foundation Sprint (2-week target) | NestJS/PostgreSQL, Redis and Docker; authentication and RBAC foundations; Next.js design/theme/routing; mobile navigation and auth-screen foundations; CI/CD, environments and monitoring. Foundation work alone provides no student access. | REQ-001, REQ-008, REQ-009 |
-| P1 | Iteration 1 — MVP Alpha | Register/login/forgot password; student dashboard with name/basic statistics; NEET exam, subject, topic and chapter configuration; single-correct MCQs; full mock and subject tests; score/accuracy results; admin exam and question CRUD. | REQ-001, REQ-002, REQ-003, REQ-005 |
-| P2 | Iteration 2 — MVP Beta | Timer/auto-submit, question palette, mark for review and bookmarks; multi-correct, assertion-reason and numerical questions; subject/topic analysis; CSV, Excel and JSON question imports. | REQ-002, REQ-003, REQ-005 (basic breakdown; acceptance criteria to add), REQ-007 |
-| P3 | Iteration 3 — Version 1.0 | PYQs with year/subject/topic filters; wrong-question and revision modes; result review with explanation, correct answer and notes. | REQ-002, REQ-003, REQ-004 (PYQ); add acceptance criteria for wrong-question/revision modes and student notes |
-| P4 | Iteration 4 — Version 1.5 | Accuracy/score/chapter/subject trends; identify weak subjects/topics/chapters; basic readiness and improvement trend. | REQ-005 |
-| P5 | Iteration 5 — Version 2.0 | AI tutor: post-test weak areas, suggested topics and improvement guidance, with approved-provider, safety and evaluation controls. | REQ-006 AC-1; add acceptance criteria for post-test coaching before implementation |
-| P6 | Iteration 6 — Version 2.5 | Adaptive mock tests using attempt history, accuracy and time; weak-area tests; strict non-repeat and wrong-question-priority policies. | REQ-003, REQ-004 AC-2–3 |
-| P7 | Iteration 7 — Version 3.0 | Download tests/PYQs; offline attempts/results; background synchronization and conflict recovery. | REQ-006 AC-2–5 |
-| P8 | Iteration 8 — Version 3.5 | Question correct/incorrect/skip/time analytics; identify poor/easy/hard questions; admin review/retirement recommendations. | REQ-007 AC-2–3 |
-| P9 | Iteration 9 — Version 4.0 | Global/state/district leaderboards; XP, levels, badges, streaks; test/study reminders. Define privacy and eligibility rules before launch. | REQ-007 AC-4; create acceptance criteria for leaderboards and gamification |
-| P10 | Iteration 10 — Future | Discussion forum and doubt resolution. | REQ-010 |
-| P11 | Iteration 11 — Future | Parent and mentor dashboards. | REQ-010 |
-| P12 | Iteration 12 — Future | Institute portal and coaching management. | REQ-010 |
-| P13 | Iteration 13 — Future | Multi-tenant schools. | REQ-010 |
-| P14 | Iteration 14 — Future | Spaced-repetition engine. | REQ-010 |
-| P15 | Iteration 15 — Future | AI study planner. | REQ-010 |
+| Priority | Iteration / target | Backlog scope | Requirement mapping | Status |
+|---|---|---|---|---|
+| P0 | Iteration 0 — Foundation Sprint (2-week target) | NestJS/PostgreSQL, Redis and Docker; authentication and RBAC foundations; Next.js design/theme/routing; mobile navigation and auth-screen foundations; CI/CD, environments and monitoring. Foundation work alone provides no student access. | REQ-001, REQ-008, REQ-009 | In progress — API/PostgreSQL, mobile shell and CI exist; Redis/Docker, web, authentication/RBAC, and monitoring/environment evidence remain outstanding. |
+| P1 | Iteration 1 — MVP Alpha | Register/login/forgot password; student dashboard with name/basic statistics; NEET exam, subject, topic and chapter configuration; single-correct MCQs; full mock and subject tests; score/accuracy results; admin exam and question CRUD. | REQ-001, REQ-002, REQ-003, REQ-005 | Partial preview — local dashboard/test/result flow uses synthetic questions; real authentication, NEET content, full/subject tests and admin tools remain pending. |
+| P2 | Iteration 2 — MVP Beta | Timer/auto-submit, question palette, mark for review and bookmarks; multi-correct, assertion-reason and numerical questions; subject/topic analysis; CSV, Excel and JSON question imports. | REQ-002, REQ-003, REQ-005 (basic breakdown; acceptance criteria to add), REQ-007 | Not started. |
+| P3 | Iteration 3 — Version 1.0 | PYQs with year/subject/topic filters; wrong-question and revision modes; result review with explanation, correct answer and notes. | REQ-002, REQ-003, REQ-004 (PYQ); add acceptance criteria for wrong-question/revision modes and student notes | Not started. |
+| P4 | Iteration 4 — Version 1.5 | Accuracy/score/chapter/subject trends; identify weak subjects/topics/chapters; basic readiness and improvement trend. | REQ-005 | Not started. |
+| P5 | Iteration 5 — Version 2.0 | AI tutor: post-test weak areas, suggested topics and improvement guidance, with approved-provider, safety and evaluation controls. | REQ-006 AC-1; add acceptance criteria for post-test coaching before implementation | Not started. |
+| P6 | Iteration 6 — Version 2.5 | Adaptive mock tests using attempt history, accuracy and time; weak-area tests; strict non-repeat and wrong-question-priority policies. | REQ-003, REQ-004 AC-2–3 | Not started. |
+| P7 | Iteration 7 — Version 3.0 | Download tests/PYQs; offline attempts/results; background synchronization and conflict recovery. | REQ-006 AC-2–5 | Prototype only — standalone offline practice is not Iteration 7 delivery. |
+| P8 | Iteration 8 — Version 3.5 | Question correct/incorrect/skip/time analytics; identify poor/easy/hard questions; admin review/retirement recommendations. | REQ-007 AC-2–3 | Not started. |
+| P9 | Iteration 9 — Version 4.0 | Global/state/district leaderboards; XP, levels, badges, streaks; test/study reminders. Define privacy and eligibility rules before launch. | REQ-007 AC-4; create acceptance criteria for leaderboards and gamification | Not started. |
+| P10 | Iteration 10 — Future | Discussion forum and doubt resolution. | REQ-010 | Not started. |
+| P11 | Iteration 11 — Future | Parent and mentor dashboards. | REQ-010 | Not started. |
+| P12 | Iteration 12 — Future | Institute portal and coaching management. | REQ-010 | Not started. |
+| P13 | Iteration 13 — Future | Multi-tenant schools. | REQ-010 | Not started. |
+| P14 | Iteration 14 — Future | Spaced-repetition engine. | REQ-010 | Not started. |
+| P15 | Iteration 15 — Future | AI study planner. | REQ-010 | Not started. |
 
-Iteration 0 is only partially established: the API/PostgreSQL foundation, mobile shell and CI exist; Redis/Docker, web, authentication/RBAC implementation, and monitoring/environment evidence remain incomplete. The mobile offline work is a prototype, not completion of Iteration 7. Iteration 7's source-collection behavior (REQ-006 AC-6) is not sequenced in the supplied strategy and remains deferred until assigned.
+Iteration 0 remains incomplete: the API/PostgreSQL foundation, mobile shell and CI exist; Redis/Docker, web, authentication/RBAC, and monitoring/environment evidence remain outstanding. Production authentication is explicitly disabled until its provider, launch jurisdictions, and security policy are approved. Iteration 7's source-collection behavior (REQ-006 AC-6) remains deferred until assigned.
 
-**Specification alignment before implementation:** Iteration 1 lists registration, login and forgot password, while REQ-001 currently specifies OTP/OAuth and explicitly excludes password login. Confirm the authentication model and update REQ-001/API contracts before building it. The first public-release target is Iterations 1–3; later AI, adaptive, offline, analytics and engagement iterations must not be pulled into that launch by broad requirement labels alone.
+The selected authentication model is password-based with a provider-neutral email adapter; the delivery vendor, launch jurisdictions, and security policy remain TBD. Do not enable production authentication until these are approved. The first public-release target remains Iterations 1–3; later features must not be pulled into that launch by broad requirement labels alone.
 
 ## 2. Software Requirements Specification
 
