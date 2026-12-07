@@ -1,6 +1,6 @@
 # REQ-001 — Identity and Sessions
 
-**Status:** In progress — password model selected; user flows and production policy remain pending
+**Status:** In progress — password hash and identity/RBAC schema foundation only; user flows remain pending
 **Priority:** Must  
 **Actor:** Student; provider-neutral email delivery adapter
 **Reason:** Students need secure, recoverable access to their own exam preparation data.
