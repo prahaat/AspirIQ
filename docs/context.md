@@ -2,7 +2,7 @@
 
 **Product:** AspirIQ — Learn. Practice. Achieve.  
 **Publisher:** PKB Digital Solutions  
-**Project state:** Initial API foundation with liveness and OpenAPI only; product features remain unimplemented.  
+**Project state:** API foundation with liveness, PostgreSQL readiness, and OpenAPI; product APIs remain unimplemented.
 **Standards:** PKB Digital Solutions Engineering Standard 1.6 and Architecture Handbook 1.6, pinned at commit [`2a1fe94b3d116a482f2fc835d2f2c149db7d2f66`](https://github.com/prahaat/pkb-digital-solutions-engineering-standards/tree/2a1fe94b3d116a482f2fc835d2f2c149db7d2f66).
 
 ## Product and users
@@ -14,9 +14,9 @@ AspirIQ is planned as web, mobile, API, and worker components for student exam p
 | Component/system | State |
 |---|---|
 | Next.js web application | Planned; no source or build command yet |
-| NestJS REST API and workers | Liveness/OpenAPI foundation exists; workers and product APIs are not implemented |
+| NestJS REST API and workers | Liveness, PostgreSQL readiness, and OpenAPI exist; workers and product APIs are not implemented |
 | Expo/React Native mobile application | Early preview shell only; exam, storage, sync and account features are not implemented |
-| PostgreSQL | Initial exam catalog SQL migration and isolated integration tests; no runtime connection, authorized publishing or production environment yet |
+| PostgreSQL | Exam catalog and identity/RBAC migrations, isolated integration tests, and a bounded runtime readiness probe exist; catalog persistence, authorized publishing, and production environment remain unimplemented |
 | Redis, private S3-compatible storage, OpenSearch | Planned; exact managed services and environments not selected |
 | OAuth, email/SMS OTP, push, AI providers | Planned adapters; providers and data-processing terms not selected |
 
