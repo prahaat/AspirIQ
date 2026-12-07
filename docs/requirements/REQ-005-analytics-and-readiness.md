@@ -1,9 +1,12 @@
 # REQ-005 — Analytics and Readiness
 
 **Status:** Proposed  
-**Priority:** Must for readiness predictor; other analytics release scope requires Product approval  
+**Priority:** Must for basic dashboard statistics (Iteration 1) and test breakdowns (Iteration 2); subsequent for analytics and readiness (Iteration 4)
+
 **Actor:** Student  
 **Reason:** Students need understandable evidence about progress, weaknesses, and exam readiness.
+
+Iterations 1–2 require a dashboard with the student's name/basic statistics and subject/topic test breakdowns; define exact fields, calculation rules and empty states in acceptance criteria before implementation. The acceptance criteria below cover the Iteration 4 analytics/readiness scope.
 
 ## Acceptance
 

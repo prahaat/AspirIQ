@@ -41,13 +41,15 @@ Roles are not interchangeable with user types. A user may hold more than one rol
 
 **Initial product scope**
 
+The product scope below is phased. The recommended first public release is limited to Iterations 1–3 in section 1.6; later capabilities are not first-release commitments. Offline architecture may be designed earlier, but student-facing offline downloads and synchronization are sequenced for Iteration 7.
+
 - Student account lifecycle, session/device management, and exam selection.
 - Data-driven exam/curriculum configuration and question-bank workflows.
 - Fixed and adaptive test templates, test attempts, response capture, scoring, and review.
 - Previous-year questions and papers as searchable, attributable question content.
 - Performance, readiness, and question-quality metrics.
 - AI tutor integration through a provider-neutral interface.
-- Mobile offline test packs and synchronization as an architectural requirement; release acceptance criteria must include offline end-to-end testing.
+- Mobile offline test packs and synchronization as an architectural requirement; when the student-facing offline experience is released in Iteration 7, acceptance must include offline end-to-end testing.
 - Standalone mobile practice without a hosted AspirIQ server: local question bank, answers, scoring and attempt history; optional encrypted Google Drive or OneDrive backup/sync. Content collection uses approved default sources and user-added sources; review is required by default, with an explicit opt-in to use clearly labeled unverified questions in practice tests.
 - Admin web workflows, API documentation, monitoring, audit, backup, and deployment automation.
 
@@ -67,15 +69,32 @@ Roles are not interchangeable with user types. A user may hold more than one rol
 6. Server-managed exams do not trust clients with answer keys; their offline packs omit keys and require server scoring. In the separate standalone practice mode, keys and scoring are local and results are explicitly unofficial: device owners can extract or alter them. Standalone results cannot be accepted as authoritative competitive results. Security review and content licensing are required before release.
 7. Legal basis, data residency, retention periods, child/guardian consent obligations, and exam-content licensing must be resolved for each launch jurisdiction before production.
 
-### 1.6 Product release sequence
+### 1.6 Prioritized delivery backlog
 
-| Phase | Exit outcome |
-|---|---|
-| Foundation | Identity, exam/curriculum configuration, question versioning, admin authorization, CI, audit, observability |
-| Practice | Test templates/generation, online attempt lifecycle, scoring, result review, PYQ filters |
-| Insight | Topic/subject analytics, readiness v1, revision recommendations, quality dashboards |
-| Offline and AI | Encrypted mobile packs, resilient synchronization, provider-neutral tutor, safety/evaluation gates |
-| Scale and expansion | Capacity validated; additional exams configured; selected modules extracted only when operational evidence warrants it |
+This sequence adopts the supplied development strategy. **Priority P0 is the foundation prerequisite; the recommended first public release combines Iterations 1–3.** Iterations 4–9 follow that release; Iterations 10–15 are future scope. P0–P15 determine delivery order. The M/S/F requirement labels below describe whether scope is required for the first public release, subsequent releases, or future backlog; broad requirements are staged by acceptance criteria when they span iterations.
+
+| Priority | Iteration / target | Backlog scope | Requirement mapping |
+|---|---|---|---|
+| P0 | Iteration 0 — Foundation Sprint (2-week target) | NestJS/PostgreSQL, Redis and Docker; authentication and RBAC foundations; Next.js design/theme/routing; mobile navigation and auth-screen foundations; CI/CD, environments and monitoring. Foundation work alone provides no student access. | REQ-001, REQ-008, REQ-009 |
+| P1 | Iteration 1 — MVP Alpha | Register/login/forgot password; student dashboard with name/basic statistics; NEET exam, subject, topic and chapter configuration; single-correct MCQs; full mock and subject tests; score/accuracy results; admin exam and question CRUD. | REQ-001, REQ-002, REQ-003, REQ-005 |
+| P2 | Iteration 2 — MVP Beta | Timer/auto-submit, question palette, mark for review and bookmarks; multi-correct, assertion-reason and numerical questions; subject/topic analysis; CSV, Excel and JSON question imports. | REQ-002, REQ-003, REQ-005 (basic breakdown; acceptance criteria to add), REQ-007 |
+| P3 | Iteration 3 — Version 1.0 | PYQs with year/subject/topic filters; wrong-question and revision modes; result review with explanation, correct answer and notes. | REQ-002, REQ-003, REQ-004 (PYQ); add acceptance criteria for wrong-question/revision modes and student notes |
+| P4 | Iteration 4 — Version 1.5 | Accuracy/score/chapter/subject trends; identify weak subjects/topics/chapters; basic readiness and improvement trend. | REQ-005 |
+| P5 | Iteration 5 — Version 2.0 | AI tutor: post-test weak areas, suggested topics and improvement guidance, with approved-provider, safety and evaluation controls. | REQ-006 AC-1; add acceptance criteria for post-test coaching before implementation |
+| P6 | Iteration 6 — Version 2.5 | Adaptive mock tests using attempt history, accuracy and time; weak-area tests; strict non-repeat and wrong-question-priority policies. | REQ-003, REQ-004 AC-2–3 |
+| P7 | Iteration 7 — Version 3.0 | Download tests/PYQs; offline attempts/results; background synchronization and conflict recovery. | REQ-006 AC-2–5 |
+| P8 | Iteration 8 — Version 3.5 | Question correct/incorrect/skip/time analytics; identify poor/easy/hard questions; admin review/retirement recommendations. | REQ-007 AC-2–3 |
+| P9 | Iteration 9 — Version 4.0 | Global/state/district leaderboards; XP, levels, badges, streaks; test/study reminders. Define privacy and eligibility rules before launch. | REQ-007 AC-4; create acceptance criteria for leaderboards and gamification |
+| P10 | Iteration 10 — Future | Discussion forum and doubt resolution. | REQ-010 |
+| P11 | Iteration 11 — Future | Parent and mentor dashboards. | REQ-010 |
+| P12 | Iteration 12 — Future | Institute portal and coaching management. | REQ-010 |
+| P13 | Iteration 13 — Future | Multi-tenant schools. | REQ-010 |
+| P14 | Iteration 14 — Future | Spaced-repetition engine. | REQ-010 |
+| P15 | Iteration 15 — Future | AI study planner. | REQ-010 |
+
+Iteration 0 is only partially established: the API/PostgreSQL foundation, mobile shell and CI exist; Redis/Docker, web, authentication/RBAC implementation, and monitoring/environment evidence remain incomplete. The mobile offline work is a prototype, not completion of Iteration 7. Iteration 7's source-collection behavior (REQ-006 AC-6) is not sequenced in the supplied strategy and remains deferred until assigned.
+
+**Specification alignment before implementation:** Iteration 1 lists registration, login and forgot password, while REQ-001 currently specifies OTP/OAuth and explicitly excludes password login. Confirm the authentication model and update REQ-001/API contracts before building it. The first public-release target is Iterations 1–3; later AI, adaptive, offline, analytics and engagement iterations must not be pulled into that launch by broad requirement labels alone.
 
 ## 2. Software Requirements Specification
 
@@ -95,17 +114,17 @@ Clients are a responsive Next.js web application (student and admin surfaces) an
 
 ### 2.3 Functional requirements
 
-The stable `REQ-###` files are the requirement source of truth. Priority is **M** = release-critical, **S** = subsequent release, **F** = future backlog. Acceptance criteria, actors, scope, failure cases, accessibility, data retention, and test evidence are maintained in each file.
+The stable `REQ-###` files are the requirement source of truth. Priority is **M** = required for the first public release (Iterations 1–3) or a cross-cutting release gate, **S** = subsequent release (Iterations 4–9), and **F** = future backlog (Iterations 10–15). The delivery sequence in section 1.6 splits requirements that span multiple iterations; defer acceptance criteria outside the selected release scope.
 
 | Requirement | Priority | Coverage |
 |---|---:|---|
 | [REQ-001 Identity and sessions](requirements/REQ-001-identity-and-sessions.md) | M | Verified OTP/OAuth, device sessions, profile and exam preference |
 | [REQ-002 Exam and question content](requirements/REQ-002-exam-and-question-content.md) | M | Configuration-driven exam/curriculum, supported question types, moderation, versioning and imports |
 | [REQ-003 Test delivery and scoring](requirements/REQ-003-test-delivery-and-scoring.md) | M | Test generation, attempt lifecycle, deterministic scoring and review |
-| [REQ-004 Previous-year and adaptive practice](requirements/REQ-004-pyq-and-adaptive-practice.md) | M | PYQ provenance/filters, non-repeat policy and adaptive selection |
-| [REQ-005 Analytics and readiness](requirements/REQ-005-analytics-and-readiness.md) | M for readiness | Performance trends, readiness score, predictions and uncertainty |
-| [REQ-006 AI tutor and offline sync](requirements/REQ-006-ai-tutor-and-offline-sync.md) | M | Provider-neutral tutor, encrypted offline packs and recoverable synchronization |
-| [REQ-007 Learning tools and question quality](requirements/REQ-007-learning-tools-and-quality.md) | M for quality | Bookmarks, quality analytics, notifications, leaderboard and gamification controls |
+| [REQ-004 Previous-year and adaptive practice](requirements/REQ-004-pyq-and-adaptive-practice.md) | M for PYQs (Iteration 3); S for adaptive tests (Iteration 6) | PYQ provenance/filters, non-repeat policy and adaptive selection |
+| [REQ-005 Analytics and readiness](requirements/REQ-005-analytics-and-readiness.md) | M for basic dashboard statistics (Iteration 1) and test breakdowns (Iteration 2; acceptance criteria to add); S for analytics/readiness (Iteration 4) | Basic statistics, performance trends, readiness score, predictions and uncertainty |
+| [REQ-006 AI tutor and offline sync](requirements/REQ-006-ai-tutor-and-offline-sync.md) | S (AI tutor Iteration 5; offline sync Iteration 7) | Provider-neutral tutor, encrypted offline packs and recoverable synchronization |
+| [REQ-007 Learning tools and question quality](requirements/REQ-007-learning-tools-and-quality.md) | M for bookmarks (Iteration 2); S for question intelligence (Iteration 8) and notifications (Iteration 9) | Bookmarks, quality analytics, notifications; leaderboard/gamification acceptance criteria remain to be added |
 | [REQ-008 Security, authorization and audit](requirements/REQ-008-security-authorization-and-audit.md) | M | Scoped permissions, row isolation, sensitive action audit and abuse controls |
 | [REQ-009 Platform quality and operations](requirements/REQ-009-platform-quality-and-operations.md) | M | Measurable service, accessibility, privacy, recovery and observability requirements |
 | [REQ-010 Extensibility backlog](requirements/REQ-010-extensibility-backlog.md) | F | Future exam capabilities and deferred product areas |
