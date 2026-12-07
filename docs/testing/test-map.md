@@ -38,7 +38,7 @@ The API foundation has focused liveness, safe error envelope, port-validation an
 | REQ-008 AC-3 privileged action is audited | Integration test asserts audit event and no sensitive values | Not implemented |
 | REQ-008 AC-4 answer key withheld until allowed review | API contract and serialization/security tests | Not implemented |
 | REQ-009 AC-1 SLO/load targets met on representative data | Automated performance workload with p95/p99, throughput and error budgets | Not implemented |
-| REQ-009 AC-2 failure alerts and correlation path | Observability integration test; alert/runbook exercise | Not implemented |
+| REQ-009 AC-2 failure alerts and correlation path | Observability integration test; alert/runbook exercise | Partial — API liveness/readiness and generic error correlation IDs exist; owned alerting and runbook exercise remain unimplemented |
 | REQ-009 AC-3 recovery target verified | Staging backup restore and runbook exercise | Not implemented |
 | REQ-009 AC-4 accessibility journey verified | Keyboard/screen-reader checks and supported mobile device tests | Not implemented |
 
