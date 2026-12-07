@@ -4,7 +4,7 @@ import * as SecureStore from "expo-secure-store";
 import * as SQLite from "expo-sqlite";
 import { Platform } from "react-native";
 import { createStorageOpener } from "./bootstrap";
-import { importSyntheticQuestions } from "./syntheticQuestions";
+import { ensureSyntheticQuestions } from "./syntheticQuestions";
 
 const DATABASE_NAME = "standalone-practice.db";
 const KEY_NAME = "standalone-practice-key-v1";
@@ -40,5 +40,5 @@ export const openStandaloneStorage = createStorageOpener({
 
 export async function importSyntheticQuestionsIntoStandaloneStorage(): Promise<void> {
   const database = await openStandaloneStorage();
-  importSyntheticQuestions(database);
+  ensureSyntheticQuestions(database);
 }

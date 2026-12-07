@@ -1,6 +1,6 @@
 # AspirIQ
 
-AspirIQ is a competitive examination preparation platform planned to begin with NEET. The repository contains design documentation, an initial API foundation and an early Expo mobile preview. Exam, identity, test, standalone storage and web features are not implemented.
+AspirIQ is a competitive examination preparation platform planned to begin with NEET. The repository contains design documentation, an initial API foundation and an early Expo mobile preview with a limited offline practice flow for synthetic examples. Identity, server-managed exams and tests, real content collection, web, and production features are not implemented.
 
 ## Run locally
 
@@ -15,7 +15,7 @@ npm start
 
 The process listens on port 3000 by default; `PORT` accepts an integer from 1 to 65535. Liveness is available at `http://localhost:3000/api/v1/health/live`; generated OpenAPI is at `http://localhost:3000/api/docs`. Liveness does not check dependencies or signify production readiness.
 
-For the mobile preview, run `npm ci` and `npm start` from `apps\mobile`. Android and iOS development require the corresponding Expo-compatible tools and device or emulator. The preview has no test-taking or data storage and is not production-ready.
+For the mobile preview, run `npm ci` and `npm start` from `apps\mobile`. Android and iOS development require the corresponding Expo-compatible tools and device or emulator. The app can run offline with two synthetic questions. They are pending review and excluded unless the user explicitly opts in; attempts are stored locally and results are unofficial. Offline practice requires a rebuilt native app with SQLCipher; Expo Go does not include SQLCipher. This preview is not exam-accurate or production-ready. Device recovery, backup behavior and security still require verification.
 
 The Android preview APK workflow builds a bundled APK using Expo's generated debug signing key and retains the artifact for seven days. It does not need Metro to run, but is for internal testing only, not production or Play distribution. On Windows with Node.js 24, Java 17 and the Android SDK installed, run `.\scripts\build-preview-apk.ps1` from `apps\mobile`. It builds from an isolated short path to avoid native-tool path limits and writes `apps\mobile\build\aspiriq-preview.apk`.
 
@@ -25,7 +25,7 @@ To build a preview APK on demand, open GitHub **Actions**, select **Build Androi
 
 From `apps\api`, run `npm run format:check`, `npm run lint`, `npm run build`, then `npm test`. From the repository root, run `python -m unittest discover -s pipeline -p 'test_*.py'` for the documentation checker. The planned critical-journey acceptance-to-test map is [`docs/testing/test-map.md`](docs/testing/test-map.md).
 
-From `apps\mobile`, run `npm run format:check`, `npm run lint`, `npm run typecheck`, `npm test`, `npx expo install --check`, and `npx expo export --platform android`. The unit tests cover the standalone content eligibility policy; they do not establish that exam-taking or offline storage is implemented.
+From `apps\mobile`, run `npm run format:check`, `npm run lint`, `npm run typecheck`, `npm test`, `npx expo install --check`, and `npx expo export --platform android`. Unit tests cover eligibility, scoring, synthetic content loading and attempt persistence using test SQLite databases; they do not verify native encryption, device recovery, accessibility or full exam-taking acceptance.
 
 The first PostgreSQL migration establishes exam, version and curriculum-node storage only; it does not expose catalog APIs or an authorized publishing flow. Against an isolated disposable PostgreSQL database named `aspiriq_test_*`, set `DATABASE_URL` and, if needed, `PGUSER`/`PGPASSWORD` in the environment, then run `npm run db:migrate` and `npm run test:db` from `apps\api`. Do not use a production database for tests. Never commit credentials.
 

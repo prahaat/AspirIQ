@@ -6,7 +6,10 @@ import {
   createStandaloneTestSnapshot,
   scoreStandaloneAttempt,
 } from "../practice/scoring.ts";
-import { importSyntheticQuestions } from "./syntheticQuestions.ts";
+import {
+  ensureSyntheticQuestions,
+  importSyntheticQuestions,
+} from "./syntheticQuestions.ts";
 
 function openTestDatabase(failOnAnswer = false) {
   const sqlite = new DatabaseSync(":memory:");
@@ -119,6 +122,21 @@ test("re-import rejects duplicates without changing existing data", () => {
     assert.deepEqual(
       sqlite.prepare("SELECT * FROM synthetic_questions ORDER BY id").all(),
       before,
+    );
+  } finally {
+    sqlite.close();
+  }
+});
+
+test("ensure imports synthetic questions only once", () => {
+  const { sqlite, db } = openTestDatabase();
+  try {
+    ensureSyntheticQuestions(db);
+    ensureSyntheticQuestions(db);
+    assert.equal(
+      sqlite.prepare("SELECT count(*) AS count FROM synthetic_questions").get()
+        .count,
+      2,
     );
   } finally {
     sqlite.close();

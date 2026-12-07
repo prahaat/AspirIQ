@@ -121,3 +121,11 @@ export function importSyntheticQuestions(database: QuestionDatabase): void {
     throw error;
   }
 }
+
+export function ensureSyntheticQuestions(database: QuestionDatabase): void {
+  const existing = database.getFirstSync<{ name: string }>(
+    "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'synthetic_questions'",
+  );
+  if (existing) return;
+  importSyntheticQuestions(database);
+}
