@@ -4,6 +4,21 @@ AspirIQ is a competitive examination preparation platform planned to begin with 
 
 ## Run locally
 
+### Docker Compose development environment
+
+With Docker Compose v2 installed, run the following from the repository root:
+
+```powershell
+Copy-Item .env.example .env
+docker compose up --build -d
+docker compose exec api npm run db:migrate
+Invoke-RestMethod http://localhost:3000/api/v1/health/live
+```
+
+PostgreSQL and Redis data persist in named local volumes. Ports are bound to loopback only. The sample credentials are for local development and must not be reused outside this stack. Redis is provisioned and passed to the API as `REDIS_URL`, but the API does not use Redis yet. `docker compose down` stops the services without deleting data; `docker compose down -v` deletes the local database and Redis volumes.
+
+### Run the API on the host
+
 With Node.js 24.16.0 and npm, run the following from the repository root:
 
 ```powershell
@@ -27,7 +42,7 @@ From `apps\api`, run `npm run format:check`, `npm run lint`, `npm run build`, th
 
 From `apps\mobile`, run `npm run format:check`, `npm run lint`, `npm run typecheck`, `npm test`, `npx expo install --check`, and `npx expo export --platform android`. Unit tests cover eligibility, scoring, synthetic content loading and attempt persistence using test SQLite databases; they do not verify native encryption, device recovery, accessibility or full exam-taking acceptance.
 
-The first PostgreSQL migration establishes exam, version and curriculum-node storage only; it does not expose catalog APIs or an authorized publishing flow. Against an isolated disposable PostgreSQL database named `aspiriq_test_*`, set `DATABASE_URL` and, if needed, `PGUSER`/`PGPASSWORD` in the environment, then run `npm run db:migrate` and `npm run test:db` from `apps\api`. Do not use a production database for tests. Never commit credentials.
+Migrations `0001` and `0002` establish exam/catalog and identity/session/RBAC schemas only; they do not expose catalog or authentication APIs or enforce authorization. Against an isolated disposable PostgreSQL database named `aspiriq_test_*`, set `DATABASE_URL` and, if needed, `PGUSER`/`PGPASSWORD` in the environment, then run `npm run db:migrate` and `npm run test:db` from `apps\api`. Do not use a production database for tests. Never commit credentials.
 
 ## Find your way
 
