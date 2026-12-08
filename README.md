@@ -54,6 +54,8 @@ Migrations `0001`–`0003` establish exam/catalog, identity/session/RBAC and dra
 
 The internal repository now checks active, exam-scoped author grants for draft writes. This is not end-to-end authorization: its actor must come from a future trusted authentication layer, and permissions are not provisioned automatically.
 
+Migration `0004` adds an internal email-verification challenge foundation. It does not implement registration, email delivery, authentication endpoints, rate limits or sessions; production authentication remains disabled.
+
 ## Find your way
 
 - Product requirements: [`docs/01-product-and-requirements.md`](docs/01-product-and-requirements.md)

@@ -70,8 +70,9 @@ test("RBAC assignments enforce valid and non-duplicate scopes", async () => {
     "INSERT INTO app_user (id, display_name) VALUES ($1, 'RBAC test')",
     [userId],
   );
-  await client.query("INSERT INTO role (id, code) VALUES ($1, 'student')", [
+  await client.query("INSERT INTO role (id, code) VALUES ($1, $2)", [
     roleId,
+    `test_${roleId}`,
   ]);
   await client.query(
     "INSERT INTO user_role (user_id, role_id) VALUES ($1, $2)",
