@@ -197,7 +197,7 @@ export default function PracticeDemo() {
     const question = currentQuestion;
     if (!question) return;
 
-    if (question.type === "single-choice") {
+    if (question.type !== "multi-correct") {
       setResponses((previous) => ({
         ...previous,
         [question.id]: checked ? optionId : null,
@@ -360,10 +360,20 @@ export default function PracticeDemo() {
                 </span>
               )}
             </legend>
+            {currentQuestion.type === "assertion-reason" && (
+              <div className="assertion-reason-content">
+                <p>
+                  <strong>Assertion:</strong> {currentQuestion.assertion}
+                </p>
+                <p>
+                  <strong>Reason:</strong> {currentQuestion.reason}
+                </p>
+              </div>
+            )}
             <div className="answer-list">
               {currentQuestion.options.map((option) => {
                 const checked =
-                  currentQuestion.type === "single-choice"
+                  currentQuestion.type !== "multi-correct"
                     ? currentAnswer === option.id
                     : Array.isArray(currentAnswer) &&
                       currentAnswer.includes(option.id);
@@ -600,6 +610,16 @@ export default function PracticeDemo() {
                     Question {index + 1} · {question.subject}
                   </h2>
                   <p>{question.prompt}</p>
+                  {question.type === "assertion-reason" && (
+                    <div className="assertion-reason-content">
+                      <p>
+                        <strong>Assertion:</strong> {question.assertion}
+                      </p>
+                      <p>
+                        <strong>Reason:</strong> {question.reason}
+                      </p>
+                    </div>
+                  )}
                   <p className={outcome.correct ? "result-correct" : "result-muted"}>
                     {outcome.correct
                       ? "Correct"

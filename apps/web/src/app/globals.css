@@ -584,6 +584,20 @@ input:focus-visible {
   font-weight: 500;
 }
 
+.assertion-reason-content {
+  display: grid;
+  gap: 0.55rem;
+  margin-block: 0.9rem;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: 0.65rem;
+  background: var(--surface-soft);
+}
+
+.assertion-reason-content p {
+  margin: 0;
+}
+
 .answer-list {
   display: grid;
   gap: 0.7rem;

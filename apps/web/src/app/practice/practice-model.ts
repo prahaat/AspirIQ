@@ -12,12 +12,22 @@ export interface SingleChoiceQuestion extends PracticeQuestionBase {
   answerId: string;
 }
 
+export interface AssertionReasonQuestion extends PracticeQuestionBase {
+  type: "assertion-reason";
+  assertion: string;
+  reason: string;
+  answerId: string;
+}
+
 export interface MultiCorrectQuestion extends PracticeQuestionBase {
   type: "multi-correct";
   answerIds: readonly string[];
 }
 
-export type PracticeQuestion = SingleChoiceQuestion | MultiCorrectQuestion;
+export type PracticeQuestion =
+  | SingleChoiceQuestion
+  | AssertionReasonQuestion
+  | MultiCorrectQuestion;
 export type PracticeResponse = string | readonly string[] | null;
 
 export interface PracticeOutcome {
@@ -105,6 +115,34 @@ export const SAMPLE_QUESTIONS: readonly PracticeQuestion[] = [
     ],
     answerId: "c",
   },
+  {
+    id: "sample-physics-sound-vacuum",
+    type: "assertion-reason",
+    subject: "Physics",
+    prompt: "Select the relationship that best explains these statements.",
+    assertion:
+      "Sound cannot travel through a vacuum.",
+    reason: "Sound requires a material medium to propagate.",
+    options: [
+      {
+        id: "a",
+        text: "Both are true, and the Reason correctly explains the Assertion.",
+      },
+      {
+        id: "b",
+        text: "Both are true, but the Reason does not explain the Assertion.",
+      },
+      {
+        id: "c",
+        text: "The Assertion is true, but the Reason is false.",
+      },
+      {
+        id: "d",
+        text: "The Assertion is false, but the Reason is true.",
+      },
+    ],
+    answerId: "a",
+  },
 ];
 
 export function getPracticeQuestions(
@@ -140,7 +178,9 @@ export function scoreSamplePractice(
 
     const optionIds = new Set(question.options.map((option) => option.id));
     const answerIds =
-      question.type === "single-choice" ? [question.answerId] : question.answerIds;
+      question.type === "multi-correct"
+        ? question.answerIds
+        : [question.answerId];
     const answerIdSet = new Set(answerIds);
     const minimumAnswers = question.type === "multi-correct" ? 2 : 1;
     if (
@@ -148,14 +188,16 @@ export function scoreSamplePractice(
       optionIds.size !== question.options.length ||
       answerIds.length < minimumAnswers ||
       answerIdSet.size !== answerIds.length ||
-      answerIds.some((answerId) => !optionIds.has(answerId))
+      answerIds.some((answerId) => !optionIds.has(answerId)) ||
+      (question.type === "assertion-reason" &&
+        (!question.assertion.trim() || !question.reason.trim()))
     ) {
       throw new Error(`Invalid options or answer for question ${question.id}`);
     }
 
     const response = responses[question.id] ?? null;
     let selectedOptionIds: readonly string[];
-    if (question.type === "single-choice") {
+    if (question.type !== "multi-correct") {
       if (response !== null && typeof response !== "string") {
         throw new Error(`Invalid response for question ${question.id}`);
       }

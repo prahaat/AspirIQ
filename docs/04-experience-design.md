@@ -86,5 +86,6 @@ ADMIN QUESTION QUALITY
 - The synthetic web preview's one-minute-per-question countdown is local-only and auto-submits its sample when time expires. It is not a published test policy or a server-enforced deadline.
 - The synthetic web preview keeps question bookmarks in client memory across in-app navigation only; they clear on refresh and do not implement account ownership or server authorization.
 - The web sample's multi-correct example uses exact-match scoring with no partial credit; this is a preview-only rule, not a published scoring policy or registered production capability.
+- The web sample's assertion-reason example displays separate Assertion and Reason statements and uses ordinary single-choice scoring; this preview does not implement a production capability.
 - Define localized strings, pluralization, right-to-left layouts when a locale is supported, time zones for display, and UTC for storage. Never infer a user's result from missing or stale data.
 - Student and admin screens must pass WCAG 2.2 AA web checks and platform screen-reader/scalable-text tests on the approved device matrix. Native SQL encryption, offline results, typography, iconography, final branding, legal copy, and retention policies remain approval-dependent.
