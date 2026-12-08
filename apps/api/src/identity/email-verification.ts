@@ -1,0 +1,146 @@
+import { createHash, randomBytes } from "node:crypto";
+import type { Pool } from "pg";
+import { withTransaction } from "../platform/transaction";
+
+const TOKEN_BYTES = 32;
+const MAX_LIFETIME_SECONDS = 86_400;
+
+export class VerificationUnavailableError extends Error {
+  constructor() {
+    super("Email verification is unavailable or invalid");
+    this.name = "VerificationUnavailableError";
+  }
+}
+
+function hashToken(token: string): Buffer {
+  return createHash("sha256").update(token, "ascii").digest();
+}
+
+export class EmailVerification {
+  private readonly pool: Pool;
+
+  constructor(pool: Pool) {
+    this.pool = pool;
+  }
+
+  async issue(
+    userId: string,
+    identityId: string,
+    lifetimeSeconds: number,
+  ): Promise<{ token: string; email: string }> {
+    if (
+      !Number.isSafeInteger(lifetimeSeconds) ||
+      lifetimeSeconds < 1 ||
+      lifetimeSeconds > MAX_LIFETIME_SECONDS
+    ) {
+      throw new TypeError("Verification lifetime must be 1 to 86400 seconds");
+    }
+    const token = randomBytes(TOKEN_BYTES).toString("base64url");
+    const tokenHash = hashToken(token);
+    return withTransaction(this.pool, async (client) => {
+      const identity = await client.query<{ email: string }>(
+        `SELECT i.email
+         FROM user_identity i JOIN app_user u ON u.id = i.user_id
+         JOIN password_credential pc ON pc.user_id = u.id
+         WHERE i.id = $1 AND u.id = $2 AND u.status = 'pending_verification'
+           AND i.provider = 'password' AND i.email IS NOT NULL AND i.verified_at IS NULL
+         FOR UPDATE OF i, u FOR SHARE OF pc`,
+        [identityId, userId],
+      );
+      const row = identity.rows[0];
+      if (!row) throw new VerificationUnavailableError();
+      await client.query(
+        `INSERT INTO email_verification_challenge
+           (identity_id, email_snapshot, token_hash, expires_at)
+         VALUES ($1, $2, $3, clock_timestamp() + $4 * interval '1 second')`,
+        [identityId, row.email, tokenHash, lifetimeSeconds],
+      );
+      return { token, email: row.email };
+    });
+  }
+
+  async verify(token: string): Promise<void> {
+    if (
+      typeof token !== "string" ||
+      !/^[A-Za-z0-9_-]{43}$/.test(token) ||
+      Buffer.from(token, "base64url").toString("base64url") !== token
+    ) {
+      throw new VerificationUnavailableError();
+    }
+    const tokenHash = hashToken(token);
+    await withTransaction(this.pool, async (client) => {
+      const challenge = await client.query<{
+        id: string;
+        identity_id: string;
+        user_id: string;
+        email_snapshot: string;
+      }>(
+        `SELECT c.id, c.identity_id, i.user_id, c.email_snapshot
+         FROM email_verification_challenge c
+         JOIN user_identity i ON i.id = c.identity_id
+         JOIN app_user u ON u.id = i.user_id
+         JOIN password_credential pc ON pc.user_id = u.id
+         WHERE c.token_hash = $1
+         FOR UPDATE OF c, i, u FOR SHARE OF pc`,
+        [tokenHash],
+      );
+      const row = challenge.rows[0];
+      if (!row) throw new VerificationUnavailableError();
+
+      const consumed = await client.query(
+        `UPDATE email_verification_challenge SET consumed_at = clock_timestamp()
+         WHERE id = $1 AND consumed_at IS NULL AND expires_at > clock_timestamp()
+         RETURNING id`,
+        [row.id],
+      );
+      if (consumed.rowCount !== 1) throw new VerificationUnavailableError();
+
+      const identity = await client.query(
+        `UPDATE user_identity SET verified_at = clock_timestamp()
+         WHERE id = $1 AND user_id = $2 AND provider = 'password'
+           AND email = $3 AND verified_at IS NULL
+         RETURNING id`,
+        [row.identity_id, row.user_id, row.email_snapshot],
+      );
+      if (identity.rowCount !== 1) throw new VerificationUnavailableError();
+
+      const user = await client.query(
+        `UPDATE app_user SET status = 'active', email_verified_at = clock_timestamp(),
+          updated_at = clock_timestamp()
+         WHERE id = $1 AND status = 'pending_verification'
+         RETURNING id`,
+        [row.user_id],
+      );
+      if (user.rowCount !== 1) throw new VerificationUnavailableError();
+
+      const role = await client.query<{ id: string }>(
+        "SELECT id FROM role WHERE code = 'student' FOR SHARE",
+      );
+      const roleId = role.rows[0]?.id;
+      if (!roleId) throw new Error("Student role is not provisioned");
+      const existingRoles = await client.query<{
+        role_id: string;
+        scope_type: string;
+        scope_id: string | null;
+      }>(
+        "SELECT role_id, scope_type, scope_id FROM user_role WHERE user_id = $1 FOR UPDATE",
+        [row.user_id],
+      );
+      if (
+        existingRoles.rows.some(
+          (assignment) =>
+            assignment.role_id !== roleId ||
+            assignment.scope_type !== "global" ||
+            assignment.scope_id !== null,
+        )
+      ) {
+        throw new Error("Pending account has unapproved role assignments");
+      }
+      await client.query(
+        `INSERT INTO user_role (user_id, role_id, scope_type)
+         VALUES ($1, $2, 'global') ON CONFLICT DO NOTHING`,
+        [row.user_id, roleId],
+      );
+    });
+  }
+}

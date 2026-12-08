@@ -1,4 +1,5 @@
-import type { Pool, PoolClient } from "pg";
+import type { Pool } from "pg";
+import { withTransaction } from "../platform/transaction";
 import {
   type SingleChoiceAnswerKey,
   type SingleChoiceContent,
@@ -39,36 +40,6 @@ export class QuestionDraftRepository {
     this.pool = pool;
   }
 
-  private async transaction<T>(
-    work: (client: PoolClient) => Promise<T>,
-  ): Promise<T> {
-    const client = await this.pool.connect();
-    let discard = true;
-    try {
-      await client.query("BEGIN");
-      discard = false;
-      try {
-        const result = await work(client);
-        await client.query("COMMIT");
-        return result;
-      } catch (error) {
-        try {
-          await client.query("ROLLBACK");
-        } catch (rollbackError) {
-          discard = true;
-          throw new AggregateError(
-            [error, rollbackError],
-            "Question draft transaction and rollback failed",
-            { cause: rollbackError },
-          );
-        }
-        throw error;
-      }
-    } finally {
-      client.release(discard);
-    }
-  }
-
   async create(
     actorId: string,
     input: CreateQuestionDraft,
@@ -82,7 +53,7 @@ export class QuestionDraftRepository {
     const answerKey = JSON.stringify({
       correctOptionId: input.answerKey.correctOptionId,
     });
-    return this.transaction(async (client) => {
+    return withTransaction(this.pool, async (client) => {
       await requireQuestionAuthorAccess(client, actorId, examId);
       const question = await client.query<{ id: string }>(
         "INSERT INTO question (exam_id, stable_code) VALUES ($1, $2) RETURNING id",
@@ -125,7 +96,7 @@ export class QuestionDraftRepository {
     const answerKey = JSON.stringify({
       correctOptionId: draft.answerKey.correctOptionId,
     });
-    return this.transaction(async (client) => {
+    return withTransaction(this.pool, async (client) => {
       const target = await client.query<{ exam_id: string }>(
         `SELECT q.exam_id
          FROM question_version v JOIN question q ON q.id = v.question_id
