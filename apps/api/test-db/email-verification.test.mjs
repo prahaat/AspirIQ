@@ -63,6 +63,10 @@ before(async () => {
 after(async () => {
   try {
     await pool.query(
+      "DELETE FROM auth_session WHERE user_id = ANY($1::uuid[])",
+      [users],
+    );
+    await pool.query(
       "DELETE FROM email_verification_challenge WHERE identity_id IN (SELECT id FROM user_identity WHERE user_id = ANY($1::uuid[]))",
       [users],
     );
@@ -247,6 +251,109 @@ test("authentication rechecks database changes made during password verification
       [originalHash, issued.userId],
     );
   }
+});
+
+test("session creation locks the account and stores distinct hashed refresh credentials", async () => {
+  const email = `${randomUUID()}@example.test`;
+  const issued = await registration.createPending({ email }, 300);
+  users.push(issued.userId);
+  await verification.verify(issued.token, details);
+
+  const lockingAuthentication = new PasswordAuthentication({
+    query: (...args) => pool.query(...args),
+    async connect() {
+      const client = await pool.connect();
+      return {
+        async query(sql, params) {
+          if (sql.includes("INSERT INTO auth_session")) {
+            for (const [table, column, id] of [
+              ["app_user", "id", issued.userId],
+              ["user_identity", "user_id", issued.userId],
+              ["password_credential", "user_id", issued.userId],
+            ]) {
+              await assert.rejects(
+                pool.query(
+                  `SELECT ${column} FROM ${table} WHERE ${column} = $1 FOR UPDATE NOWAIT`,
+                  [id],
+                ),
+                { code: "55P03" },
+              );
+            }
+          }
+          return client.query(sql, params);
+        },
+        release: (...args) => client.release(...args),
+      };
+    },
+  });
+  const first = await lockingAuthentication.createSession(
+    email,
+    details.password,
+    300,
+  );
+  const second = await authentication.createSession(
+    email,
+    details.password,
+    300,
+  );
+  assert.notEqual(first.refreshToken, second.refreshToken);
+  assert.notEqual(first.sessionId, second.sessionId);
+  assert.equal(first.userId, issued.userId);
+  assert.ok(first.expiresAt.getTime() > Date.now());
+  const saved = await pool.query(
+    "SELECT refresh_hash, family_id, revoked_at FROM auth_session WHERE id = $1",
+    [first.sessionId],
+  );
+  assert.equal(
+    saved.rows[0].refresh_hash,
+    createHash("sha256").update(first.refreshToken, "ascii").digest("hex"),
+  );
+  assert.ok(saved.rows[0].family_id);
+  assert.equal(saved.rows[0].revoked_at, null);
+});
+
+test("a credential or account changed before the session transaction is rejected", async () => {
+  const email = `${randomUUID()}@example.test`;
+  const issued = await registration.createPending({ email }, 300);
+  users.push(issued.userId);
+  await verification.verify(issued.token, details);
+  const original = await pool.query(
+    "SELECT password_hash FROM password_credential WHERE user_id = $1",
+    [issued.userId],
+  );
+  const replacementHash = await hashPassword("new password");
+  for (const change of [
+    () =>
+      pool.query(
+        "UPDATE password_credential SET password_hash = $1 WHERE user_id = $2",
+        [replacementHash, issued.userId],
+      ),
+    () =>
+      pool.query("UPDATE app_user SET status = 'disabled' WHERE id = $1", [
+        issued.userId,
+      ]),
+  ]) {
+    const racingAuthentication = new PasswordAuthentication({
+      query: (...args) => pool.query(...args),
+      async connect() {
+        await change();
+        return pool.connect();
+      },
+    });
+    await assert.rejects(
+      racingAuthentication.createSession(email, details.password, 300),
+      AuthenticationFailedError,
+    );
+    await pool.query(
+      "UPDATE password_credential SET password_hash = $1 WHERE user_id = $2",
+      [original.rows[0].password_hash, issued.userId],
+    );
+  }
+  const sessions = await pool.query(
+    "SELECT id FROM auth_session WHERE user_id = $1",
+    [issued.userId],
+  );
+  assert.equal(sessions.rowCount, 0);
 });
 
 test("case-insensitive duplicate registration leaves no orphan account", async () => {
