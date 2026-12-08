@@ -576,6 +576,14 @@ input:focus-visible {
   line-height: 1.4;
 }
 
+.question-instruction {
+  display: block;
+  margin-top: 0.4rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
 .answer-list {
   display: grid;
   gap: 0.7rem;
