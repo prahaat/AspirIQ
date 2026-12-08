@@ -12,8 +12,9 @@ test("subject selection returns only matching synthetic questions", () => {
 
   assert.equal(biologyQuestions.length, 2);
   assert.ok(biologyQuestions.every((question) => question.subject === "Biology"));
+  assert.equal(getPracticeQuestions("Physics").length, 2);
   assert.equal(getPracticeQuestions("Chemistry").length, 2);
-  assert.equal(getPracticeQuestions("All subjects").length, 5);
+  assert.equal(getPracticeQuestions("All subjects").length, 6);
 });
 
 test("scoring counts skipped answers separately from accuracy", () => {
@@ -88,6 +89,29 @@ test("empty multi-select responses are skipped and duplicate options are rejecte
   );
   assert.throws(
     () => scoreSamplePractice([{ ...question, answerIds: ["a"] }], {}),
+    /Invalid options or answer/,
+  );
+});
+
+test("assertion-reason samples validate statements and use single-choice scoring", () => {
+  const question = SAMPLE_QUESTIONS.find(
+    (item) => item.type === "assertion-reason",
+  );
+  assert.ok(question);
+
+  const correct = scoreSamplePractice([question], {
+    [question.id]: question.answerId,
+  });
+  assert.equal(correct.correctCount, 1);
+  assert.equal(correct.answeredCount, 1);
+
+  const incorrect = scoreSamplePractice([question], {
+    [question.id]: "b",
+  });
+  assert.equal(incorrect.correctCount, 0);
+
+  assert.throws(
+    () => scoreSamplePractice([{ ...question, assertion: " " }], {}),
     /Invalid options or answer/,
   );
 });
