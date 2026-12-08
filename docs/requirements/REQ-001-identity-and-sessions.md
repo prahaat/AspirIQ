@@ -1,6 +1,6 @@
 # REQ-001 — Identity and Sessions
 
-**Status:** In progress — internal pending registration, email verification and password-check foundations; safe public registration, delivery, sessions and user flows remain pending
+**Status:** In progress — internal pending registration, email verification, password checking and initial session creation; safe public registration, delivery, session lifecycle and user flows remain pending
 **Priority:** Must  
 **Actor:** Student; provider-neutral email delivery adapter
 **Reason:** Students need secure, recoverable access to their own exam preparation data.

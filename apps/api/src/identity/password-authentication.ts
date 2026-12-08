@@ -1,6 +1,30 @@
+import { createHash, randomBytes, randomUUID } from "node:crypto";
 import type { Pool } from "pg";
+import { withTransaction } from "../platform/transaction";
 import { normalizeEmail } from "./identity-input";
 import { MAX_PASSWORD_BYTES, verifyPasswordWithDummy } from "./password";
+
+const MAX_SESSION_LIFETIME_SECONDS = 2_592_000;
+const CURRENT_ACCOUNT_QUERY = `SELECT u.id FROM user_identity i JOIN app_user u ON u.id = i.user_id
+  JOIN password_credential pc ON pc.user_id = u.id
+  WHERE u.id = $1 AND i.id = $2 AND lower(i.email) = lower($3)
+    AND i.provider = 'password' AND i.verified_at IS NOT NULL
+    AND u.status = 'active' AND u.email_verified_at IS NOT NULL
+    AND pc.password_hash = $4`;
+
+interface VerifiedCredentials {
+  user_id: string;
+  identity_id: string;
+  password_hash: string;
+  email: string;
+}
+
+export interface CreatedSession {
+  sessionId: string;
+  userId: string;
+  refreshToken: string;
+  expiresAt: Date;
+}
 
 export class AuthenticationFailedError extends Error {
   constructor() {
@@ -17,6 +41,69 @@ export class PasswordAuthentication {
   }
 
   async authenticate(emailAddress: string, password: string): Promise<string> {
+    const candidate = await this.verifyCredentials(emailAddress, password);
+    const current = await this.pool.query(
+      CURRENT_ACCOUNT_QUERY,
+      this.candidateParameters(candidate),
+    );
+    if (current.rowCount !== 1) throw new AuthenticationFailedError();
+    return candidate.user_id;
+  }
+
+  async createSession(
+    emailAddress: string,
+    password: string,
+    lifetimeSeconds: number,
+  ): Promise<CreatedSession> {
+    if (
+      !Number.isSafeInteger(lifetimeSeconds) ||
+      lifetimeSeconds < 1 ||
+      lifetimeSeconds > MAX_SESSION_LIFETIME_SECONDS
+    ) {
+      throw new TypeError("Session lifetime must be 1 to 2592000 seconds");
+    }
+    const candidate = await this.verifyCredentials(emailAddress, password);
+    return withTransaction(this.pool, async (client) => {
+      const current = await client.query(
+        `${CURRENT_ACCOUNT_QUERY} FOR SHARE OF u, i, pc`,
+        this.candidateParameters(candidate),
+      );
+      if (current.rowCount !== 1) throw new AuthenticationFailedError();
+
+      const refreshToken = randomBytes(32).toString("base64url");
+      const refreshHash = createHash("sha256")
+        .update(refreshToken, "ascii")
+        .digest("hex");
+      const session = await client.query<{ id: string; expires_at: Date }>(
+        `INSERT INTO auth_session (user_id, refresh_hash, family_id, expires_at)
+         VALUES ($1, $2, $3, clock_timestamp() + $4 * interval '1 second')
+         RETURNING id, expires_at`,
+        [candidate.user_id, refreshHash, randomUUID(), lifetimeSeconds],
+      );
+      const row = session.rows[0];
+      if (!row) throw new Error("Session insert returned no row");
+      return {
+        sessionId: row.id,
+        userId: candidate.user_id,
+        refreshToken,
+        expiresAt: row.expires_at,
+      };
+    });
+  }
+
+  private candidateParameters(candidate: VerifiedCredentials): string[] {
+    return [
+      candidate.user_id,
+      candidate.identity_id,
+      candidate.email,
+      candidate.password_hash,
+    ];
+  }
+
+  private async verifyCredentials(
+    emailAddress: string,
+    password: string,
+  ): Promise<VerifiedCredentials> {
     const email = normalizeEmail(emailAddress);
     if (
       typeof password !== "string" ||
@@ -49,21 +136,6 @@ export class PasswordAuthentication {
       throw new AuthenticationFailedError();
     }
 
-    const current = await this.pool.query(
-      `SELECT u.id FROM user_identity i JOIN app_user u ON u.id = i.user_id
-       JOIN password_credential pc ON pc.user_id = u.id
-       WHERE u.id = $1 AND i.id = $2 AND lower(i.email) = lower($3)
-         AND i.provider = 'password' AND i.verified_at IS NOT NULL
-         AND u.status = 'active' AND u.email_verified_at IS NOT NULL
-         AND pc.password_hash = $4`,
-      [
-        candidate.user_id,
-        candidate.identity_id,
-        email,
-        candidate.password_hash,
-      ],
-    );
-    if (current.rowCount !== 1) throw new AuthenticationFailedError();
-    return candidate.user_id;
+    return { ...candidate, email };
   }
 }
