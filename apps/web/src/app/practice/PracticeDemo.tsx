@@ -15,6 +15,7 @@ import {
   type PracticeSubject,
 } from "./practice-model";
 import { formatPracticeTime, getRemainingSeconds } from "./practice-timer";
+import { SAMPLE_NOTE_MAX_LENGTH } from "../preview-notes";
 import { usePreviewSession } from "../preview-session";
 
 type Screen = "setup" | "questions" | "review" | "result";
@@ -121,11 +122,46 @@ function BreakdownMetrics({ breakdown }: { breakdown: PracticeBreakdownMetrics }
   );
 }
 
+function SampleNoteEditor({ question }: { question: PracticeQuestion }) {
+  const { sampleNotes, setSampleNote, deleteSampleNote } = usePreviewSession();
+  const inputId = `sample-note-${question.id}`;
+  const note = sampleNotes.get(question.id) ?? "";
+
+  return (
+    <div className="sample-note-editor">
+      <label htmlFor={inputId}>Your note</label>
+      <textarea
+        aria-describedby={`${inputId}-limit`}
+        aria-label={`Your note: ${question.subject} — ${question.prompt}`}
+        id={inputId}
+        maxLength={SAMPLE_NOTE_MAX_LENGTH}
+        onChange={(event) => setSampleNote(question.id, event.currentTarget.value)}
+        rows={3}
+        value={note}
+      />
+      <span className="supporting-note" id={`${inputId}-limit`}>
+        {note.length} / {SAMPLE_NOTE_MAX_LENGTH} characters
+      </span>
+      {sampleNotes.has(question.id) && (
+        <button
+          aria-label={`Remove note for ${question.subject}: ${question.prompt}`}
+          className="text-button"
+          onClick={() => deleteSampleNote(question.id)}
+          type="button"
+        >
+          Remove note
+        </button>
+      )}
+    </div>
+  );
+}
+
 export default function PracticeDemo() {
   const {
     recordSampleAttempt,
     bookmarkedQuestionIds,
     toggleSampleBookmark,
+    sampleNotes,
   } = usePreviewSession();
   const [selection, setSelection] = useState<Selection>("All subjects");
   const [screen, setScreen] = useState<Screen>("setup");
@@ -144,6 +180,9 @@ export default function PracticeDemo() {
   const submissionStarted = useRef(false);
   const bookmarkedQuestions = SAMPLE_QUESTIONS.filter((question) =>
     bookmarkedQuestionIds.has(question.id),
+  );
+  const notedQuestions = SAMPLE_QUESTIONS.filter((question) =>
+    sampleNotes.has(question.id),
   );
 
   function startPractice(
@@ -341,6 +380,40 @@ export default function PracticeDemo() {
                 ))}
               </ol>
             </>
+          )}
+        </section>
+
+        <section aria-labelledby="sample-notes-title" className="practice-panel">
+          <h2 id="sample-notes-title">Sample notes in this tab</h2>
+          <p className="supporting-note">
+            Notes update as you type and remain only in this app session.
+            Refreshing or closing the page clears them. An empty note stays
+            listed until removed.
+          </p>
+          {notedQuestions.length === 0 ? (
+            <p className="supporting-note">
+              No notes yet. Add one to a sample question after submitting.
+            </p>
+          ) : (
+            <ol className="sample-notes-list">
+              {notedQuestions.map((question) => (
+                <li className="sample-notes-item" key={question.id}>
+                  <h3>{question.subject} · {question.topic}</h3>
+                  <p>{question.prompt}</p>
+                  {question.type === "assertion-reason" && (
+                    <p>Assertion: {question.assertion}</p>
+                  )}
+                  <SampleNoteEditor question={question} />
+                  <button
+                    className="button button-secondary"
+                    onClick={() => startPractice([question])}
+                    type="button"
+                  >
+                    Practice this sample
+                  </button>
+                </li>
+              ))}
+            </ol>
           )}
         </section>
 
@@ -716,6 +789,10 @@ export default function PracticeDemo() {
           </ul>
         </section>
         <section aria-label="Answer review" className="practice-panel">
+          <p className="supporting-note">
+            Notes update as you type and stay in this app session only. They
+            are cleared on refresh and are not sent to a server.
+          </p>
           <ol className="result-list">
             {questions.map((question, index) => {
               const outcome = result.outcomes[index];
@@ -765,6 +842,7 @@ export default function PracticeDemo() {
                       : correctOptions.map((option) => option.text).join(", ")}
                   </p>
                   <p><strong>Sample explanation:</strong> {question.explanation}</p>
+                  <SampleNoteEditor question={question} />
                 </li>
               );
             })}
