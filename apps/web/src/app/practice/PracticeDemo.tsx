@@ -15,12 +15,64 @@ import { usePreviewSession } from "../preview-session";
 type Screen = "setup" | "questions" | "review" | "result";
 type Selection = PracticeSubject | "All subjects";
 
+type QuestionPaletteProps = {
+  questions: readonly PracticeQuestion[];
+  responses: Readonly<Record<string, string | null>>;
+  reviewedQuestionIds: ReadonlySet<string>;
+  currentQuestionId: string | undefined;
+  onSelect: (index: number) => void;
+};
+
 const selections: readonly Selection[] = [
   "All subjects",
   "Physics",
   "Chemistry",
   "Biology",
 ];
+
+function QuestionPalette({
+  questions,
+  responses,
+  reviewedQuestionIds,
+  currentQuestionId,
+  onSelect,
+}: QuestionPaletteProps) {
+  return (
+    <nav aria-label="Question palette">
+      <ol className="question-palette">
+        {questions.map((question, index) => {
+          const answered = Boolean(responses[question.id]);
+          const markedForReview = reviewedQuestionIds.has(question.id);
+          const status = [
+            answered ? "Answered" : "Not answered",
+            ...(markedForReview ? ["Marked for review"] : []),
+          ].join(", ");
+          const current = question.id === currentQuestionId;
+
+          return (
+            <li key={question.id}>
+              <button
+                aria-current={current ? "step" : undefined}
+                aria-label={`Question ${index + 1}, ${question.subject}, ${status}`}
+                className={`question-palette-item${current ? " question-palette-item-current" : ""}${markedForReview ? " question-palette-item-marked" : ""}`}
+                onClick={() => onSelect(index)}
+                type="button"
+              >
+                <span>Question {index + 1}</span>
+                <span className="question-palette-status">
+                  {answered ? "Answered" : "Not answered"}
+                </span>
+                {markedForReview && (
+                  <span className="question-palette-review">For review</span>
+                )}
+              </button>
+            </li>
+          );
+        })}
+      </ol>
+    </nav>
+  );
+}
 
 export default function PracticeDemo() {
   const { recordSampleAttempt } = usePreviewSession();
@@ -30,6 +82,9 @@ export default function PracticeDemo() {
   const [responses, setResponses] = useState<
     Readonly<Record<string, string | null>>
   >({});
+  const [reviewedQuestionIds, setReviewedQuestionIds] = useState<
+    ReadonlySet<string>
+  >(() => new Set());
   const [currentIndex, setCurrentIndex] = useState(0);
   const [result, setResult] = useState<PracticeResult | null>(null);
 
@@ -39,6 +94,7 @@ export default function PracticeDemo() {
     setResponses(
       Object.fromEntries(selectedQuestions.map((question) => [question.id, null])),
     );
+    setReviewedQuestionIds(new Set());
     setCurrentIndex(0);
     setResult(null);
     setScreen("questions");
@@ -132,6 +188,13 @@ export default function PracticeDemo() {
         </section>
 
         <section className="practice-panel">
+          <QuestionPalette
+            currentQuestionId={currentQuestion.id}
+            onSelect={setCurrentIndex}
+            questions={questions}
+            responses={responses}
+            reviewedQuestionIds={reviewedQuestionIds}
+          />
           <fieldset className="question-fieldset">
             <legend>{currentQuestion.prompt}</legend>
             <div className="answer-list">
@@ -157,6 +220,27 @@ export default function PracticeDemo() {
               ))}
             </div>
           </fieldset>
+
+          <button
+            aria-pressed={reviewedQuestionIds.has(currentQuestion.id)}
+            className="button button-secondary"
+            onClick={() =>
+              setReviewedQuestionIds((previous) => {
+                const next = new Set(previous);
+                if (next.has(currentQuestion.id)) {
+                  next.delete(currentQuestion.id);
+                } else {
+                  next.add(currentQuestion.id);
+                }
+                return next;
+              })
+            }
+            type="button"
+          >
+            {reviewedQuestionIds.has(currentQuestion.id)
+              ? "Remove review mark"
+              : "Mark for review"}
+          </button>
 
           <div className="practice-controls">
             <button
@@ -205,14 +289,26 @@ export default function PracticeDemo() {
           <p className="eyebrow">SYNTHETIC SAMPLE · UNOFFICIAL</p>
           <h1 id="review-title">Review your answers</h1>
           <p className="lead">
-            {answeredCount} of {questions.length} answered. You can return to
-            any question before submitting.
+            {answeredCount} of {questions.length} answered;{" "}
+            {reviewedQuestionIds.size} marked for review. You can return to any
+            question before submitting.
           </p>
         </section>
         <section aria-label="Question review" className="practice-panel">
+          <QuestionPalette
+            currentQuestionId={questions[currentIndex]?.id}
+            onSelect={(index) => {
+              setCurrentIndex(index);
+              setScreen("questions");
+            }}
+            questions={questions}
+            responses={responses}
+            reviewedQuestionIds={reviewedQuestionIds}
+          />
           <ol className="review-list">
             {questions.map((question, index) => {
               const answered = Boolean(responses[question.id]);
+              const markedForReview = reviewedQuestionIds.has(question.id);
               return (
                 <li key={question.id}>
                   <button
@@ -228,6 +324,7 @@ export default function PracticeDemo() {
                     </span>
                     <span className="review-status">
                       {answered ? "Answered" : "Not answered"}
+                      {markedForReview ? " · Marked for review" : ""}
                     </span>
                   </button>
                 </li>
@@ -331,6 +428,7 @@ export default function PracticeDemo() {
               setScreen("setup");
               setResponses({});
               setQuestions([]);
+              setReviewedQuestionIds(new Set());
               setResult(null);
             }}
             type="button"

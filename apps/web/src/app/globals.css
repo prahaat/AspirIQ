@@ -457,6 +457,53 @@ input:focus-visible {
   accent-color: var(--brand);
 }
 
+.question-palette {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(5.5rem, 1fr));
+  gap: 0.55rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.question-palette-item {
+  display: flex;
+  width: 100%;
+  min-height: 4rem;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 0.1rem;
+  padding: 0.55rem 0.65rem;
+  border: 1px solid var(--border);
+  border-radius: 0.65rem;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.78rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.question-palette-item-current {
+  border-color: var(--brand);
+  background: var(--surface-soft);
+  box-shadow: inset 0 0 0 1px var(--brand);
+}
+
+.question-palette-item-marked {
+  border-style: dashed;
+}
+
+.question-palette-status {
+  color: var(--muted);
+}
+
+.question-palette-review {
+  color: var(--planned-text);
+  font-weight: 750;
+}
+
 .question-fieldset {
   min-width: 0;
   margin: 0;
