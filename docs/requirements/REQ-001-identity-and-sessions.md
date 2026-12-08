@@ -1,6 +1,6 @@
 # REQ-001 — Identity and Sessions
 
-**Status:** In progress — password hashing, identity/RBAC schema and internal email-verification challenge foundation; registration, delivery and user flows remain pending
+**Status:** In progress — internal pending password registration and email-verification challenge foundations; safe public registration, delivery and user flows remain pending
 **Priority:** Must  
 **Actor:** Student; provider-neutral email delivery adapter
 **Reason:** Students need secure, recoverable access to their own exam preparation data.
@@ -23,7 +23,7 @@ Accessibility: Sign-in, validation, failure, and recovery flows must work with k
 Recovery: Password reset delivery uses a provider-neutral adapter. Refresh is rotated; replay revokes the token family; retries do not duplicate sessions.
 
 Out of scope: Production authentication until the provider, jurisdictions, and security policy are explicitly approved; social login and account linking.
-Open questions: Email provider, allowed jurisdictions, password policy, recovery/rate-limit policy, retention and exact lifetimes — Product/Security Owner unassigned; blocking production use.
+Open questions: Email provider and address policy, prevention of registration pre-hijacking and recovery of unverified accounts, allowed jurisdictions, password policy, recovery/rate-limit policy, retention and exact lifetimes — Product/Security Owner unassigned; blocking production use.
 Design: `../api/v1.md`; `../02-system-architecture-and-data.md`.  
 Test map: `../testing/test-map.md`.
 
