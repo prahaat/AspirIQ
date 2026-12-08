@@ -4,6 +4,10 @@ import {
   type SingleChoiceContent,
   validateSingleChoiceQuestion,
 } from "./single-choice";
+import {
+  QuestionDraftAccessError,
+  requireQuestionAuthorAccess,
+} from "./question-author-access";
 
 interface DraftContent {
   content: SingleChoiceContent;
@@ -13,7 +17,6 @@ interface DraftContent {
 export interface CreateQuestionDraft extends DraftContent {
   examId: string;
   stableCode: string;
-  authorId: string;
 }
 
 export interface QuestionDraftReceipt {
@@ -66,9 +69,12 @@ export class QuestionDraftRepository {
     }
   }
 
-  async create(input: CreateQuestionDraft): Promise<QuestionDraftReceipt> {
+  async create(
+    actorId: string,
+    input: CreateQuestionDraft,
+  ): Promise<QuestionDraftReceipt> {
     validateSingleChoiceQuestion(input.content, input.answerKey);
-    const { examId, stableCode, authorId } = input;
+    const { examId, stableCode } = input;
     const stem = input.content.stem;
     const options = JSON.stringify(
       input.content.options.map(({ id, text }) => ({ id, text })),
@@ -77,6 +83,7 @@ export class QuestionDraftRepository {
       correctOptionId: input.answerKey.correctOptionId,
     });
     return this.transaction(async (client) => {
+      await requireQuestionAuthorAccess(client, actorId, examId);
       const question = await client.query<{ id: string }>(
         "INSERT INTO question (exam_id, stable_code) VALUES ($1, $2) RETURNING id",
         [examId, stableCode],
@@ -89,7 +96,7 @@ export class QuestionDraftRepository {
           (question_id, version, type_id, stem, options_json, created_by)
          VALUES ($1, 1, 'single-choice', $2, $3::jsonb, $4)
          RETURNING id, revision`,
-        [questionId, stem, options, authorId],
+        [questionId, stem, options, actorId],
       );
       const row = version.rows[0];
       if (!row) throw new Error("Question version insert returned no ID");
@@ -102,6 +109,7 @@ export class QuestionDraftRepository {
   }
 
   async update(
+    actorId: string,
     versionId: string,
     expectedRevision: number,
     draft: DraftContent,
@@ -118,6 +126,24 @@ export class QuestionDraftRepository {
       correctOptionId: draft.answerKey.correctOptionId,
     });
     return this.transaction(async (client) => {
+      const target = await client.query<{ exam_id: string }>(
+        `SELECT q.exam_id
+         FROM question_version v JOIN question q ON q.id = v.question_id
+         WHERE v.id = $1 AND v.status = 'draft' AND v.type_id = 'single-choice'`,
+        [versionId],
+      );
+      const examId = target.rows[0]?.exam_id;
+      if (!examId) throw new QuestionDraftAccessError();
+      await requireQuestionAuthorAccess(client, actorId, examId);
+      const lockedTarget = await client.query(
+        `SELECT 1
+         FROM question_version v JOIN question q ON q.id = v.question_id
+         WHERE v.id = $1 AND q.exam_id = $2
+           AND v.status = 'draft' AND v.type_id = 'single-choice'
+         FOR UPDATE OF v FOR SHARE OF q`,
+        [versionId, examId],
+      );
+      if (lockedTarget.rowCount !== 1) throw new QuestionDraftAccessError();
       const version = await client.query<{
         question_id: string;
         revision: number;
