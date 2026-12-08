@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   getPracticeQuestions,
+  getSampleRetryQuestions,
   hasPracticeResponse,
   SAMPLE_QUESTIONS,
   scoreSamplePractice,
@@ -620,6 +621,7 @@ export default function PracticeDemo() {
   }
 
   if (screen === "result" && result) {
+    const retry = getSampleRetryQuestions(questions, result);
     return (
       <div className="page-stack page-narrow">
         <section aria-labelledby="result-title" className="page-intro">
@@ -652,6 +654,32 @@ export default function PracticeDemo() {
             <p className="metric-label">Skipped</p>
             <p className="metric-value">{result.skippedCount}</p>
           </article>
+        </section>
+        <section aria-labelledby="retry-title" className="practice-panel">
+          <h2 id="retry-title">Practise again</h2>
+          <p className="supporting-note">
+            Each retry is a fresh timed local sample; previous answers are not
+            carried over and this result is replaced. Incorrect and skipped
+            questions are kept separate.
+          </p>
+          <div className="practice-controls">
+            <button
+              className="button button-secondary"
+              disabled={retry.incorrect.length === 0}
+              onClick={() => startPractice(retry.incorrect)}
+              type="button"
+            >
+              Retry incorrect ({retry.incorrect.length})
+            </button>
+            <button
+              className="button button-secondary"
+              disabled={retry.skipped.length === 0}
+              onClick={() => startPractice(retry.skipped)}
+              type="button"
+            >
+              Retry skipped ({retry.skipped.length})
+            </button>
+          </div>
         </section>
         <section aria-labelledby="subject-breakdown-title" className="practice-panel">
           <h2 id="subject-breakdown-title">This sample by subject</h2>
@@ -730,16 +758,13 @@ export default function PracticeDemo() {
                         ? `Your answer: ${selectedOptions.map((option) => option.text).join(", ")}`
                         : "Skipped"}
                   </p>
-                  {!outcome.correct && (
-                    <p className="result-correct">
-                      Sample answer:{" "}
-                      {question.type === "numerical"
-                        ? `${question.answerValue} ${question.unit}`
-                        : correctOptions
-                            .map((option) => option.text)
-                            .join(", ")}
-                    </p>
-                  )}
+                  <p className="result-correct">
+                    Sample answer:{" "}
+                    {question.type === "numerical"
+                      ? `${question.answerValue} ${question.unit}`
+                      : correctOptions.map((option) => option.text).join(", ")}
+                  </p>
+                  <p><strong>Sample explanation:</strong> {question.explanation}</p>
                 </li>
               );
             })}
