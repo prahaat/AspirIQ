@@ -13,7 +13,7 @@ The API foundation has focused liveness, safe error envelope, port-validation an
 | REQ-002 AC-2 question payload, taxonomy, rights, type, and capability are validated | Unit schema/registry tests; admin API negative contract test | Not implemented |
 | REQ-002 AC-3 invalid import commits no partial rows | Unit validation; disposable-DB transaction integration | Not implemented |
 | REQ-002 AC-4 publish preserves immutable versions and separation of duties | API/integration permission and stale-version tests; admin E2E | Not implemented |
-| REQ-003 AC-1 deterministic test snapshot | Unit selection rules; integration snapshot test; API contract | Not implemented for server-managed tests. The synthetic web preview has a question palette and in-memory review markers only; this does not satisfy the acceptance criterion. |
+| REQ-003 AC-1 deterministic test snapshot | Unit selection rules; integration snapshot test; API contract | Not implemented for server-managed tests. The synthetic web preview has a question palette, in-memory review markers, and a local countdown/auto-submit only; these do not satisfy the acceptance criterion or enforce a server deadline. |
 | REQ-003 AC-2 generation reports shortage without policy relaxation | Unit selection rules; API negative contract test | Not implemented |
 | REQ-003 AC-3 response retry is idempotent and stale revisions conflict | Unit rules; API/integration retry and duplicate tests | Not implemented |
 | REQ-003 AC-4 submission scores once from stored versions | Scoring unit tests; DB integration; student E2E | Not implemented for server-managed tests. Web sample-scoring unit tests cover only local synthetic preview behavior; this is unofficial and does not satisfy the acceptance criterion. |

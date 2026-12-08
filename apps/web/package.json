@@ -9,7 +9,7 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
-    "test": "node --experimental-strip-types --test src/app/practice/practice-model.test.mjs src/app/preview-summary.test.mjs"
+    "test": "node --experimental-strip-types --test src/app/practice/practice-model.test.mjs src/app/practice/practice-timer.test.mjs src/app/preview-summary.test.mjs"
   },
   "dependencies": {
     "next": "16.5.1",

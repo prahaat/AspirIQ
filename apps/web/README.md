@@ -1,6 +1,6 @@
 # AspirIQ web preview
 
-This Next.js App Router project provides the responsive web shell and a local single-choice sample-practice flow. The practice flow uses project-created synthetic questions and includes a question palette with in-memory review markers; a tab-local dashboard summary tracks completed samples until refresh. Attempts, review markers, and results are unofficial and are not persisted or sent to a server. Authentication, API-backed data, server-managed tests, and saved student data are not implemented.
+This Next.js App Router project provides the responsive web shell and a local single-choice sample-practice flow. The practice flow uses project-created synthetic questions and includes a question palette, in-memory review markers, and a one-minute-per-question countdown that locally auto-submits; a tab-local dashboard summary tracks completed samples until refresh. The preview timer is not synchronized to or enforced by a server and does not represent a published exam policy. Attempts, review markers, and results are unofficial and are not persisted or sent to a server. Authentication, API-backed data, server-managed tests, and saved student data are not implemented.
 
 ## Run locally
 

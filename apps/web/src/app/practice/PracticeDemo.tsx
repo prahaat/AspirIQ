@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   getPracticeQuestions,
   SAMPLE_QUESTIONS,
@@ -10,6 +10,7 @@ import {
   type PracticeResult,
   type PracticeSubject,
 } from "./practice-model";
+import { formatPracticeTime, getRemainingSeconds } from "./practice-timer";
 import { usePreviewSession } from "../preview-session";
 
 type Screen = "setup" | "questions" | "review" | "result";
@@ -74,6 +75,21 @@ function QuestionPalette({
   );
 }
 
+function PracticeTimer({ remainingSeconds }: { remainingSeconds: number }) {
+  return (
+    <p
+      aria-label={`Time remaining: ${formatPracticeTime(remainingSeconds)}`}
+      className="practice-timer"
+      role="timer"
+    >
+      <span>Time remaining</span>
+      <time dateTime={`PT${remainingSeconds}S`}>
+        {formatPracticeTime(remainingSeconds)}
+      </time>
+    </p>
+  );
+}
+
 export default function PracticeDemo() {
   const { recordSampleAttempt } = usePreviewSession();
   const [selection, setSelection] = useState<Selection>("All subjects");
@@ -87,9 +103,14 @@ export default function PracticeDemo() {
   >(() => new Set());
   const [currentIndex, setCurrentIndex] = useState(0);
   const [result, setResult] = useState<PracticeResult | null>(null);
+  const [deadlineMs, setDeadlineMs] = useState<number | null>(null);
+  const [remainingSeconds, setRemainingSeconds] = useState<number | null>(null);
+  const [autoSubmitted, setAutoSubmitted] = useState(false);
+  const submissionStarted = useRef(false);
 
   function startPractice() {
     const selectedQuestions = getPracticeQuestions(selection);
+    const durationSeconds = selectedQuestions.length * 60;
     setQuestions(selectedQuestions);
     setResponses(
       Object.fromEntries(selectedQuestions.map((question) => [question.id, null])),
@@ -97,19 +118,56 @@ export default function PracticeDemo() {
     setReviewedQuestionIds(new Set());
     setCurrentIndex(0);
     setResult(null);
+    setDeadlineMs(performance.now() + durationSeconds * 1000);
+    setRemainingSeconds(durationSeconds);
+    setAutoSubmitted(false);
+    submissionStarted.current = false;
     setScreen("questions");
   }
 
-  function submitPractice() {
+  const submitPractice = useCallback((timeExpired = false) => {
+    if (submissionStarted.current) return;
+
     const sampleResult = scoreSamplePractice(questions, responses);
+    submissionStarted.current = true;
     recordSampleAttempt({
       questionCount: sampleResult.outcomes.length,
       answeredCount: sampleResult.answeredCount,
       correctCount: sampleResult.correctCount,
     });
+    setAutoSubmitted(timeExpired);
+    setDeadlineMs(null);
+    setRemainingSeconds(null);
     setResult(sampleResult);
     setScreen("result");
-  }
+  }, [questions, recordSampleAttempt, responses]);
+
+  useEffect(() => {
+    if (
+      deadlineMs === null ||
+      (screen !== "questions" && screen !== "review")
+    ) {
+      return;
+    }
+
+    const deadline = deadlineMs;
+    function updateRemainingTime() {
+      setRemainingSeconds(getRemainingSeconds(deadline, performance.now()));
+    }
+
+    updateRemainingTime();
+    const intervalId = window.setInterval(updateRemainingTime, 1000);
+    return () => window.clearInterval(intervalId);
+  }, [deadlineMs, screen]);
+
+  useEffect(() => {
+    if (
+      remainingSeconds === 0 &&
+      (screen === "questions" || screen === "review")
+    ) {
+      submitPractice(true);
+    }
+  }, [remainingSeconds, screen, submitPractice]);
 
   const currentQuestion = questions[currentIndex];
   const currentAnswer = currentQuestion
@@ -185,6 +243,9 @@ export default function PracticeDemo() {
             max={questions.length}
             value={currentIndex + 1}
           />
+          {remainingSeconds !== null && (
+            <PracticeTimer remainingSeconds={remainingSeconds} />
+          )}
         </section>
 
         <section className="practice-panel">
@@ -288,6 +349,9 @@ export default function PracticeDemo() {
         <section aria-labelledby="review-title" className="page-intro">
           <p className="eyebrow">SYNTHETIC SAMPLE · UNOFFICIAL</p>
           <h1 id="review-title">Review your answers</h1>
+          {remainingSeconds !== null && (
+            <PracticeTimer remainingSeconds={remainingSeconds} />
+          )}
           <p className="lead">
             {answeredCount} of {questions.length} answered;{" "}
             {reviewedQuestionIds.size} marked for review. You can return to any
@@ -344,7 +408,7 @@ export default function PracticeDemo() {
             </button>
             <button
               className="button button-primary"
-              onClick={submitPractice}
+              onClick={() => submitPractice()}
               type="button"
             >
               Submit sample
@@ -366,6 +430,9 @@ export default function PracticeDemo() {
           <p className="eyebrow">UNOFFICIAL LOCAL RESULT</p>
           <h1 id="result-title">Sample complete</h1>
           <p className="lead">
+            {autoSubmitted
+              ? "Time expired, so the sample was submitted automatically. Unanswered questions count as skipped. "
+              : ""}
             This synthetic result stays in the current app session only and is
             not sent to a server.
           </p>
@@ -429,6 +496,9 @@ export default function PracticeDemo() {
               setResponses({});
               setQuestions([]);
               setReviewedQuestionIds(new Set());
+              setDeadlineMs(null);
+              setRemainingSeconds(null);
+              setAutoSubmitted(false);
               setResult(null);
             }}
             type="button"
