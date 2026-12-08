@@ -5,6 +5,7 @@ interface PracticeQuestionBase {
   subject: PracticeSubject;
   topic: string;
   prompt: string;
+  explanation: string;
 }
 
 interface ChoiceQuestionBase extends PracticeQuestionBase {
@@ -83,6 +84,7 @@ export const SAMPLE_QUESTIONS: readonly PracticeQuestion[] = [
     topic: "Motion and forces",
     prompt:
       "A model cart travels 12 metres in 3 seconds at a steady speed. What is its speed?",
+    explanation: "Speed is distance divided by time: 12 m ÷ 3 s = 4 m/s.",
     options: [
       { id: "a", text: "3 m/s" },
       { id: "b", text: "4 m/s" },
@@ -98,6 +100,7 @@ export const SAMPLE_QUESTIONS: readonly PracticeQuestion[] = [
     topic: "Atoms and elements",
     prompt:
       "One molecule of oxygen gas is written O₂. How many oxygen atoms does it contain?",
+    explanation: "The subscript 2 in O₂ indicates two oxygen atoms in each molecule.",
     options: [
       { id: "a", text: "One" },
       { id: "b", text: "Two" },
@@ -112,6 +115,8 @@ export const SAMPLE_QUESTIONS: readonly PracticeQuestion[] = [
     subject: "Chemistry",
     topic: "Atoms and elements",
     prompt: "Which of these are noble gases at room temperature?",
+    explanation:
+      "Helium and neon are noble gases. Nitrogen is not a noble gas, and sodium is a metal.",
     options: [
       { id: "a", text: "Helium" },
       { id: "b", text: "Nitrogen" },
@@ -127,6 +132,8 @@ export const SAMPLE_QUESTIONS: readonly PracticeQuestion[] = [
     topic: "Cell biology",
     prompt:
       "Which cell structure is the main site of photosynthesis in a plant cell?",
+    explanation:
+      "Chloroplasts contain chlorophyll and are the main site of photosynthesis in plant cells.",
     options: [
       { id: "a", text: "Chloroplast" },
       { id: "b", text: "Ribosome" },
@@ -142,6 +149,8 @@ export const SAMPLE_QUESTIONS: readonly PracticeQuestion[] = [
     topic: "Genetics",
     prompt:
       "Which molecule stores hereditary information in most living organisms?",
+    explanation:
+      "DNA stores hereditary information in most living organisms.",
     options: [
       { id: "a", text: "Cellulose" },
       { id: "b", text: "Starch" },
@@ -159,6 +168,8 @@ export const SAMPLE_QUESTIONS: readonly PracticeQuestion[] = [
     assertion:
       "Sound cannot travel through a vacuum.",
     reason: "Sound requires a material medium to propagate.",
+    explanation:
+      "Sound needs particles in a medium to transmit vibrations, so it cannot travel through a vacuum.",
     options: [
       {
         id: "a",
@@ -186,6 +197,7 @@ export const SAMPLE_QUESTIONS: readonly PracticeQuestion[] = [
     topic: "Motion and forces",
     prompt:
       "A sample object with mass 2 kg accelerates at 3 m/s². What is the net force?",
+    explanation: "Newton's second law gives force = mass × acceleration: 2 kg × 3 m/s² = 6 N.",
     answerValue: 6,
     unit: "N",
   },
@@ -205,6 +217,31 @@ export function hasPracticeResponse(
     (typeof response === "string" && response.trim().length > 0) ||
     (Array.isArray(response) && response.length > 0)
   );
+}
+
+export function getSampleRetryQuestions(
+  questions: readonly PracticeQuestion[],
+  result: PracticeResult,
+): { incorrect: readonly PracticeQuestion[]; skipped: readonly PracticeQuestion[] } {
+  if (
+    questions.length !== result.outcomes.length ||
+    questions.some((question, index) => question.id !== result.outcomes[index].questionId)
+  ) {
+    throw new Error("Sample questions do not match the result");
+  }
+
+  const incorrect: PracticeQuestion[] = [];
+  const skipped: PracticeQuestion[] = [];
+  questions.forEach((question, index) => {
+    const outcome = result.outcomes[index];
+    if (outcome.correct) return;
+    if (outcome.selectedOptionIds.length > 0 || outcome.numericResponse !== null) {
+      incorrect.push(question);
+    } else {
+      skipped.push(question);
+    }
+  });
+  return { incorrect, skipped };
 }
 
 type BreakdownCounts = Omit<PracticeBreakdownMetrics, "accuracyPercent">;
@@ -248,6 +285,9 @@ export function scoreSamplePractice(
 
     if (!question.topic.trim()) {
       throw new Error(`Invalid topic for question ${question.id}`);
+    }
+    if (!question.explanation.trim()) {
+      throw new Error(`Invalid explanation for question ${question.id}`);
     }
 
     const response = responses[question.id] ?? null;

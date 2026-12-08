@@ -4,6 +4,8 @@ This Next.js App Router project provides the responsive web shell and a local sy
 
 The result includes subject and topic breakdowns for the current sample: correct, incorrect, skipped, and accuracy over answered questions. Accuracy is unavailable for groups with no answers. Topic labels are synthetic preview metadata, and the small samples do not measure mastery. Production account-backed analysis remains unimplemented.
 
+The result shows sample answers and explanations after submission and offers separate retries for incorrect and skipped questions. Each retry starts a fresh timed sample without carrying over responses, replaces the current result, and counts as a new local attempt. Neither revision history nor explanations are production-reviewed or account-backed.
+
 ## Run locally
 
 With Node.js 24 and npm, run from this directory:

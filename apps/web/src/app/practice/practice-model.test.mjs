@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
   getPracticeQuestions,
+  getSampleRetryQuestions,
   hasPracticeResponse,
   SAMPLE_QUESTIONS,
   scoreSamplePractice,
@@ -91,6 +92,41 @@ test("identically named topics in different subjects remain separate", () => {
   assert.throws(
     () => scoreSamplePractice([{ ...physics, topic: " " }], {}),
     /Invalid topic/,
+  );
+});
+
+test("retry sets separate incorrect answers from skips across question types", () => {
+  const [physics, chemistry, multiCorrect] = SAMPLE_QUESTIONS;
+  const numeric = SAMPLE_QUESTIONS.find((item) => item.type === "numerical");
+  assert.ok(numeric);
+  const questions = [physics, chemistry, multiCorrect, numeric];
+  const result = scoreSamplePractice(questions, {
+    [physics.id]: physics.answerId,
+    [multiCorrect.id]: ["a"],
+    [numeric.id]: "0",
+  });
+
+  const retry = getSampleRetryQuestions(questions, result);
+  assert.deepEqual(retry.incorrect.map((question) => question.id), [
+    multiCorrect.id,
+    numeric.id,
+  ]);
+  assert.deepEqual(retry.skipped.map((question) => question.id), [chemistry.id]);
+
+  const allCorrect = scoreSamplePractice([physics], {
+    [physics.id]: physics.answerId,
+  });
+  assert.deepEqual(getSampleRetryQuestions([physics], allCorrect), {
+    incorrect: [],
+    skipped: [],
+  });
+  assert.throws(
+    () => getSampleRetryQuestions([chemistry], allCorrect),
+    /do not match/,
+  );
+  assert.throws(
+    () => scoreSamplePractice([{ ...physics, explanation: " " }], {}),
+    /Invalid explanation/,
   );
 });
 
