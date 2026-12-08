@@ -27,6 +27,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             </Link>
             <nav aria-label="Main navigation" className="site-nav">
               <Link href="/">Overview</Link>
+              <Link href="/practice">Sample practice</Link>
               <Link href="/preview">Preview status</Link>
             </nav>
           </div>
@@ -36,7 +37,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         </main>
         <footer className="site-footer">
           <p>
-            Preview only. Accounts, web tests, and student data are not
+            Preview only. Accounts, official exams, and saved results are not
             connected.
           </p>
         </footer>

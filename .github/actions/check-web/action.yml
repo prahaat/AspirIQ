@@ -17,4 +17,7 @@ runs:
       run: npm run typecheck
     - shell: bash
       working-directory: apps/web
+      run: npm test
+    - shell: bash
+      working-directory: apps/web
       run: npm run build

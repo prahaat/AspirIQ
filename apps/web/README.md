@@ -1,6 +1,6 @@
 # AspirIQ web preview
 
-This Next.js App Router project provides the responsive web shell, system light/dark theme tokens, and overview/preview routes. It is a UI foundation only: authentication, API-backed data, server-managed tests, and student data storage are not implemented.
+This Next.js App Router project provides the responsive web shell and a local single-choice sample-practice flow. The practice flow uses project-created synthetic questions; answers are held in browser memory and results are unofficial. Authentication, API-backed data, server-managed tests, and saved student data are not implemented.
 
 ## Run locally
 
@@ -11,12 +11,13 @@ npm ci
 npm run dev -- --port 3001
 ```
 
-Open `http://localhost:3001`. The separate `/preview` route explains which capabilities are and are not available. Do not enter real student data into a development environment.
+Open `http://localhost:3001`. Use `/practice` for the local synthetic sample and `/preview` for the feature-status summary. Do not enter real student data into a development environment.
 
 ## Validate
 
 ```powershell
 npm run lint
 npm run typecheck
+npm test
 npm run build
 ```

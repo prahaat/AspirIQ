@@ -16,7 +16,7 @@ The API foundation has focused liveness, safe error envelope, port-validation an
 | REQ-003 AC-1 deterministic test snapshot | Unit selection rules; integration snapshot test; API contract | Not implemented |
 | REQ-003 AC-2 generation reports shortage without policy relaxation | Unit selection rules; API negative contract test | Not implemented |
 | REQ-003 AC-3 response retry is idempotent and stale revisions conflict | Unit rules; API/integration retry and duplicate tests | Not implemented |
-| REQ-003 AC-4 submission scores once from stored versions | Scoring unit tests; DB integration; student E2E | Not implemented |
+| REQ-003 AC-4 submission scores once from stored versions | Scoring unit tests; DB integration; student E2E | Not implemented for server-managed tests. Web sample-scoring unit tests cover only local synthetic preview behavior; this is unofficial and does not satisfy the acceptance criterion. |
 | REQ-004 AC-1 PYQ filters preserve year/provenance | API contract and database integration tests | Not implemented |
 | REQ-004 AC-2 adaptive selection uses recorded policy | Unit policy tests; test-generation integration | Not implemented |
 | REQ-004 AC-3 non-repeat shortage is explicit | Unit selection tests; API negative contract test | Not implemented |

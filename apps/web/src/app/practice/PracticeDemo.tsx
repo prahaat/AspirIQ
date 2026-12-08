@@ -1,0 +1,355 @@
+"use client";
+
+import Link from "next/link";
+import { useState } from "react";
+import {
+  getPracticeQuestions,
+  SAMPLE_QUESTIONS,
+  scoreSamplePractice,
+  type PracticeQuestion,
+  type PracticeResult,
+  type PracticeSubject,
+} from "./practice-model";
+
+type Screen = "setup" | "questions" | "review" | "result";
+type Selection = PracticeSubject | "All subjects";
+
+const selections: readonly Selection[] = [
+  "All subjects",
+  "Physics",
+  "Chemistry",
+  "Biology",
+];
+
+export default function PracticeDemo() {
+  const [selection, setSelection] = useState<Selection>("All subjects");
+  const [screen, setScreen] = useState<Screen>("setup");
+  const [questions, setQuestions] = useState<readonly PracticeQuestion[]>([]);
+  const [responses, setResponses] = useState<
+    Readonly<Record<string, string | null>>
+  >({});
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [result, setResult] = useState<PracticeResult | null>(null);
+
+  function startPractice() {
+    const selectedQuestions = getPracticeQuestions(selection);
+    setQuestions(selectedQuestions);
+    setResponses(
+      Object.fromEntries(selectedQuestions.map((question) => [question.id, null])),
+    );
+    setCurrentIndex(0);
+    setResult(null);
+    setScreen("questions");
+  }
+
+  function submitPractice() {
+    setResult(scoreSamplePractice(questions, responses));
+    setScreen("result");
+  }
+
+  const currentQuestion = questions[currentIndex];
+  const currentAnswer = currentQuestion
+    ? (responses[currentQuestion.id] ?? null)
+    : null;
+
+  if (screen === "setup") {
+    return (
+      <div className="page-stack page-narrow">
+        <section aria-labelledby="practice-title" className="page-intro">
+          <p className="eyebrow">LOCAL SAMPLE · NOT AN EXAM</p>
+          <h1 id="practice-title">Try a short practice set</h1>
+          <p className="lead">
+            Choose a subject and answer a few project-created examples. This
+            preview does not use real NEET questions, connect to an account, or
+            save your answers.
+          </p>
+        </section>
+
+        <section aria-labelledby="subject-title" className="practice-panel">
+          <h2 id="subject-title">Choose a sample set</h2>
+          <div aria-label="Sample subject" className="choice-grid" role="group">
+            {selections.map((item) => {
+              const count = getPracticeQuestions(item).length;
+              return (
+                <button
+                  aria-pressed={selection === item}
+                  className={`choice-card${selection === item ? " choice-card-selected" : ""}`}
+                  key={item}
+                  onClick={() => setSelection(item)}
+                  type="button"
+                >
+                  <span>{item}</span>
+                  <span className="choice-count">
+                    {count} {count === 1 ? "question" : "questions"}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+          <button
+            className="button button-primary"
+            onClick={startPractice}
+            type="button"
+          >
+            Start sample
+          </button>
+          <p className="supporting-note">
+            Answers are held in page memory only. Refreshing or leaving may
+            clear them.
+          </p>
+        </section>
+
+        <Link className="text-link" href="/">
+          Back to overview
+        </Link>
+      </div>
+    );
+  }
+
+  if (screen === "questions" && currentQuestion) {
+    return (
+      <div className="page-stack page-narrow">
+        <section aria-labelledby="question-title" className="page-intro">
+          <p className="eyebrow">SYNTHETIC SAMPLE · UNOFFICIAL</p>
+          <h1 id="question-title">Question {currentIndex + 1}</h1>
+          <p className="lead">
+            {currentQuestion.subject} · {currentIndex + 1} of {questions.length}
+          </p>
+          <progress
+            aria-label="Practice progress"
+            className="practice-progress"
+            max={questions.length}
+            value={currentIndex + 1}
+          />
+        </section>
+
+        <section className="practice-panel">
+          <fieldset className="question-fieldset">
+            <legend>{currentQuestion.prompt}</legend>
+            <div className="answer-list">
+              {currentQuestion.options.map((option) => (
+                <label
+                  className={`answer-option${currentAnswer === option.id ? " answer-option-selected" : ""}`}
+                  key={option.id}
+                >
+                  <input
+                    checked={currentAnswer === option.id}
+                    name={currentQuestion.id}
+                    onChange={() =>
+                      setResponses((previous) => ({
+                        ...previous,
+                        [currentQuestion.id]: option.id,
+                      }))
+                    }
+                    type="radio"
+                    value={option.id}
+                  />
+                  <span>{option.text}</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+
+          <div className="practice-controls">
+            <button
+              className="button button-secondary"
+              disabled={currentIndex === 0}
+              onClick={() => setCurrentIndex((index) => index - 1)}
+              type="button"
+            >
+              Previous
+            </button>
+            {currentIndex < questions.length - 1 ? (
+              <button
+                className="button button-primary"
+                onClick={() => setCurrentIndex((index) => index + 1)}
+                type="button"
+              >
+                Next
+              </button>
+            ) : (
+              <button
+                className="button button-primary"
+                onClick={() => setScreen("review")}
+                type="button"
+              >
+                Review answers
+              </button>
+            )}
+          </div>
+          <button
+            className="text-button"
+            onClick={() => setScreen("review")}
+            type="button"
+          >
+            Review and submit
+          </button>
+        </section>
+      </div>
+    );
+  }
+
+  if (screen === "review") {
+    const answeredCount = Object.values(responses).filter(Boolean).length;
+    return (
+      <div className="page-stack page-narrow">
+        <section aria-labelledby="review-title" className="page-intro">
+          <p className="eyebrow">SYNTHETIC SAMPLE · UNOFFICIAL</p>
+          <h1 id="review-title">Review your answers</h1>
+          <p className="lead">
+            {answeredCount} of {questions.length} answered. You can return to
+            any question before submitting.
+          </p>
+        </section>
+        <section aria-label="Question review" className="practice-panel">
+          <ol className="review-list">
+            {questions.map((question, index) => {
+              const answered = Boolean(responses[question.id]);
+              return (
+                <li key={question.id}>
+                  <button
+                    className="review-item"
+                    onClick={() => {
+                      setCurrentIndex(index);
+                      setScreen("questions");
+                    }}
+                    type="button"
+                  >
+                    <span>
+                      Question {index + 1} · {question.subject}
+                    </span>
+                    <span className="review-status">
+                      {answered ? "Answered" : "Not answered"}
+                    </span>
+                  </button>
+                </li>
+              );
+            })}
+          </ol>
+          <div className="practice-controls">
+            <button
+              className="button button-secondary"
+              onClick={() => {
+                setCurrentIndex(0);
+                setScreen("questions");
+              }}
+              type="button"
+            >
+              Return to questions
+            </button>
+            <button
+              className="button button-primary"
+              onClick={submitPractice}
+              type="button"
+            >
+              Submit sample
+            </button>
+          </div>
+          <p className="supporting-note">
+            This score is an unofficial local preview; it is not saved or sent
+            to a server.
+          </p>
+        </section>
+      </div>
+    );
+  }
+
+  if (screen === "result" && result) {
+    return (
+      <div className="page-stack page-narrow">
+        <section aria-labelledby="result-title" className="page-intro">
+          <p className="eyebrow">UNOFFICIAL LOCAL RESULT</p>
+          <h1 id="result-title">Sample complete</h1>
+          <p className="lead">
+            This result is for the synthetic preview only and is not stored.
+          </p>
+        </section>
+        <section aria-label="Sample score" className="result-grid">
+          <article className="metric-card">
+            <p className="metric-label">Correct</p>
+            <p className="metric-value">
+              {result.correctCount} / {questions.length}
+            </p>
+          </article>
+          <article className="metric-card">
+            <p className="metric-label">Accuracy of answered</p>
+            <p className="metric-value">
+              {result.accuracyPercent === null
+                ? "Not available"
+                : `${result.accuracyPercent}%`}
+            </p>
+          </article>
+          <article className="metric-card">
+            <p className="metric-label">Skipped</p>
+            <p className="metric-value">{result.skippedCount}</p>
+          </article>
+        </section>
+        <section aria-label="Answer review" className="practice-panel">
+          <ol className="result-list">
+            {questions.map((question, index) => {
+              const outcome = result.outcomes[index];
+              const selectedOption = question.options.find(
+                (option) => option.id === outcome.selectedOptionId,
+              );
+              const correctOption = question.options.find(
+                (option) => option.id === outcome.answerId,
+              );
+              return (
+                <li className="result-item" key={question.id}>
+                  <h2>
+                    Question {index + 1} · {question.subject}
+                  </h2>
+                  <p>{question.prompt}</p>
+                  <p className={outcome.correct ? "result-correct" : "result-muted"}>
+                    {outcome.correct
+                      ? "Correct"
+                      : selectedOption
+                        ? `Your answer: ${selectedOption.text}`
+                        : "Skipped"}
+                  </p>
+                  {!outcome.correct && (
+                    <p className="result-correct">
+                      Sample answer: {correctOption?.text}
+                    </p>
+                  )}
+                </li>
+              );
+            })}
+          </ol>
+          <button
+            className="button button-primary"
+            onClick={() => {
+              setScreen("setup");
+              setResponses({});
+              setQuestions([]);
+              setResult(null);
+            }}
+            type="button"
+          >
+            Try another sample
+          </button>
+        </section>
+      </div>
+    );
+  }
+
+  return (
+    <div className="page-stack page-narrow">
+      <section aria-labelledby="empty-practice-title" className="page-intro">
+        <h1 id="empty-practice-title">No sample questions available</h1>
+        <p className="lead">
+          {SAMPLE_QUESTIONS.length
+            ? "Return to the setup screen to start again."
+            : "No synthetic examples are configured."}
+        </p>
+        <button
+          className="button button-primary"
+          onClick={() => setScreen("setup")}
+          type="button"
+        >
+          Return to setup
+        </button>
+      </section>
+    </div>
+  );
+}

@@ -1,6 +1,6 @@
 # Experience Design: Wireframes and Screen Specifications
 
-**Deliverables:** 18–19. **Status:** Proposed design; an initial responsive web shell and preview-status route are implemented, but there are no production workflows or final design approval. Requirements: [product](01-product-and-requirements.md), [API](api/v1.md), and [accessibility/operations](requirements/REQ-009-platform-quality-and-operations.md). The user-provided application and organization logos are in `artefacts`; usage rights and exact brand palette require approval.
+**Deliverables:** 18–19. **Status:** Proposed design; a responsive web shell, preview-status route, and local synthetic single-choice practice demo are implemented, but there are no production workflows or final design approval. Requirements: [product](01-product-and-requirements.md), [API](api/v1.md), and [accessibility/operations](requirements/REQ-009-platform-quality-and-operations.md). The user-provided application and organization logos are in `artefacts`; usage rights and exact brand palette require approval.
 
 ## 18. UI wireframes
 

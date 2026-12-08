@@ -20,24 +20,27 @@ export default function PreviewPage() {
         <article className="feature-card">
           <span className="availability availability-available">
             <span aria-hidden="true" className="availability-dot" />
-            Available as a mobile preview
+            Available as a local web preview
           </span>
-          <h2>Offline sample practice</h2>
+          <h2>Single-choice sample practice</h2>
           <p>
-            The separate mobile preview offers a small, opt-in set of synthetic
-            questions. They are pending review; attempts and scores are local
-            and unofficial.
+            Try a short set of project-created synthetic examples in your
+            browser. You can choose a subject, review answers, and see an
+            unofficial result. Nothing is saved or sent to a server.
           </p>
+          <Link className="text-link" href="/practice">
+            Start sample practice
+          </Link>
         </article>
         <article className="feature-card">
           <span className="availability availability-planned">
             <span aria-hidden="true" className="availability-dot" />
             Not enabled
           </span>
-          <h2>Web accounts and exam tests</h2>
+          <h2>Accounts and official exam tests</h2>
           <p>
-            Account registration, real NEET content, server-managed tests,
-            results, and admin tools are not available in this web preview.
+            Account registration, reviewed NEET content, server-managed tests
+            and results, saved attempts, and admin tools are not available.
           </p>
         </article>
       </section>
@@ -45,8 +48,9 @@ export default function PreviewPage() {
       <aside aria-labelledby="privacy-title" className="notice">
         <h2 id="privacy-title">Preview and privacy</h2>
         <p>
-          This page does not ask for or store student information. Do not enter
-          real learner data into development or preview environments.
+          The sample practice does not ask for or store student information.
+          Do not enter real learner data into development or preview
+          environments.
         </p>
       </aside>
 

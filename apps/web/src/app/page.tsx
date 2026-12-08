@@ -32,11 +32,11 @@ export default function Home() {
             one clear workspace. This preview lays the foundation for the web
             experience.
           </p>
-          <Link className="button button-primary" href="/preview">
-            See what is available
+          <Link className="button button-primary" href="/practice">
+            Try sample practice
           </Link>
           <p className="supporting-note">
-            Sign-in and web test-taking are not connected in this preview.
+            Synthetic examples only. This preview does not save answers.
           </p>
         </div>
         <aside aria-label="Workspace status" className="hero-card">
@@ -46,13 +46,14 @@ export default function Home() {
           </span>
           <h2>Built around your preparation</h2>
           <p>
-            The web shell is ready for future student flows. It does not
-            request personal information or save learning activity.
+            Try a short, local practice flow using project-created synthetic
+            examples. It does not request personal information or save
+            learning activity.
           </p>
           <ul className="feature-list">
             <li>Responsive page layout</li>
             <li>Light and dark system themes</li>
-            <li>Clear feature availability states</li>
+            <li>Single-choice sample questions and unofficial results</li>
           </ul>
         </aside>
       </section>
@@ -80,12 +81,26 @@ export default function Home() {
         <article className="feature-card">
           <span className="availability availability-available">
             <span aria-hidden="true" className="availability-dot" />
+            Web sample available
+          </span>
+          <h2>Try sample practice</h2>
+          <p>
+            Choose all subjects or one subject, answer synthetic examples, and
+            review an unofficial score. Nothing is sent to a server or saved.
+          </p>
+          <Link className="text-link" href="/practice">
+            Start the sample
+          </Link>
+        </article>
+        <article className="feature-card">
+          <span className="availability availability-available">
+            <span aria-hidden="true" className="availability-dot" />
             Separate mobile preview
           </span>
           <h2>Offline sample practice</h2>
           <p>
-            A limited opt-in practice preview is available in the mobile app.
-            Its sample questions and scores are unofficial.
+            The mobile preview offers a limited opt-in set of synthetic
+            questions. Its attempts and scores are local and unofficial.
           </p>
           <Link className="text-link" href="/preview">
             Read the preview details
