@@ -223,6 +223,16 @@ export default function PracticeDemo() {
     });
   }
 
+  function updateNumericAnswer(value: string) {
+    const question = currentQuestion;
+    if (!question || question.type !== "numerical") return;
+
+    setResponses((previous) => ({
+      ...previous,
+      [question.id]: value === "" ? null : value,
+    }));
+  }
+
   if (screen === "setup") {
     return (
       <div className="page-stack page-narrow">
@@ -370,36 +380,66 @@ export default function PracticeDemo() {
                 </p>
               </div>
             )}
-            <div className="answer-list">
-              {currentQuestion.options.map((option) => {
-                const checked =
-                  currentQuestion.type !== "multi-correct"
-                    ? currentAnswer === option.id
-                    : Array.isArray(currentAnswer) &&
-                      currentAnswer.includes(option.id);
-                return (
-                  <label
-                    className={`answer-option${checked ? " answer-option-selected" : ""}`}
-                    key={option.id}
-                  >
+            {currentQuestion.type === "numerical" ? (
+              <>
+                <label className="numeric-answer">
+                  <span>Your answer</span>
+                  <span className="numeric-answer-control">
                     <input
-                      checked={checked}
+                      aria-label={`Your answer in ${currentQuestion.unit}`}
+                      inputMode="decimal"
                       name={currentQuestion.id}
                       onChange={(event) =>
-                        updateAnswer(option.id, event.currentTarget.checked)
+                        updateNumericAnswer(event.currentTarget.value)
                       }
-                      type={
-                        currentQuestion.type === "multi-correct"
-                          ? "checkbox"
-                          : "radio"
+                      step="any"
+                      type="number"
+                      value={
+                        typeof currentAnswer === "string" ? currentAnswer : ""
                       }
-                      value={option.id}
                     />
-                    <span>{option.text}</span>
-                  </label>
-                );
-              })}
-            </div>
+                    <span aria-hidden="true" className="numeric-answer-unit">
+                      {currentQuestion.unit}
+                    </span>
+                  </span>
+                </label>
+                <p className="supporting-note">
+                  Enter a number only. This preview uses exact numeric matching
+                  with no tolerance.
+                </p>
+              </>
+            ) : (
+              <div className="answer-list">
+                {currentQuestion.options.map((option) => {
+                  const checked =
+                    currentQuestion.type !== "multi-correct"
+                      ? currentAnswer === option.id
+                      : Array.isArray(currentAnswer) &&
+                        currentAnswer.includes(option.id);
+                  return (
+                    <label
+                      className={`answer-option${checked ? " answer-option-selected" : ""}`}
+                      key={option.id}
+                    >
+                      <input
+                        checked={checked}
+                        name={currentQuestion.id}
+                        onChange={(event) =>
+                          updateAnswer(option.id, event.currentTarget.checked)
+                        }
+                        type={
+                          currentQuestion.type === "multi-correct"
+                            ? "checkbox"
+                            : "radio"
+                        }
+                        value={option.id}
+                      />
+                      <span>{option.text}</span>
+                    </label>
+                  );
+                })}
+              </div>
+            )}
           </fieldset>
 
           <div className="practice-controls">
@@ -598,12 +638,18 @@ export default function PracticeDemo() {
           <ol className="result-list">
             {questions.map((question, index) => {
               const outcome = result.outcomes[index];
-              const selectedOptions = question.options.filter((option) =>
-                outcome.selectedOptionIds.includes(option.id),
-              );
-              const correctOptions = question.options.filter((option) =>
-                outcome.answerIds.includes(option.id),
-              );
+              const selectedOptions =
+                question.type === "numerical"
+                  ? []
+                  : question.options.filter((option) =>
+                      outcome.selectedOptionIds.includes(option.id),
+                    );
+              const correctOptions =
+                question.type === "numerical"
+                  ? []
+                  : question.options.filter((option) =>
+                      outcome.answerIds.includes(option.id),
+                    );
               return (
                 <li className="result-item" key={question.id}>
                   <h2>
@@ -623,6 +669,10 @@ export default function PracticeDemo() {
                   <p className={outcome.correct ? "result-correct" : "result-muted"}>
                     {outcome.correct
                       ? "Correct"
+                      : question.type === "numerical"
+                        ? outcome.numericResponse === null
+                          ? "Skipped"
+                          : `Your answer: ${outcome.numericResponse} ${question.unit}`
                       : selectedOptions.length > 0
                         ? `Your answer: ${selectedOptions.map((option) => option.text).join(", ")}`
                         : "Skipped"}
@@ -630,7 +680,11 @@ export default function PracticeDemo() {
                   {!outcome.correct && (
                     <p className="result-correct">
                       Sample answer:{" "}
-                      {correctOptions.map((option) => option.text).join(", ")}
+                      {question.type === "numerical"
+                        ? `${question.answerValue} ${question.unit}`
+                        : correctOptions
+                            .map((option) => option.text)
+                            .join(", ")}
                     </p>
                   )}
                 </li>

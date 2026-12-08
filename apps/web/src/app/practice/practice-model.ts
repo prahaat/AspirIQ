@@ -4,36 +4,47 @@ interface PracticeQuestionBase {
   id: string;
   subject: PracticeSubject;
   prompt: string;
+}
+
+interface ChoiceQuestionBase extends PracticeQuestionBase {
   options: readonly { id: string; text: string }[];
 }
 
-export interface SingleChoiceQuestion extends PracticeQuestionBase {
+export interface SingleChoiceQuestion extends ChoiceQuestionBase {
   type: "single-choice";
   answerId: string;
 }
 
-export interface AssertionReasonQuestion extends PracticeQuestionBase {
+export interface AssertionReasonQuestion extends ChoiceQuestionBase {
   type: "assertion-reason";
   assertion: string;
   reason: string;
   answerId: string;
 }
 
-export interface MultiCorrectQuestion extends PracticeQuestionBase {
+export interface MultiCorrectQuestion extends ChoiceQuestionBase {
   type: "multi-correct";
   answerIds: readonly string[];
+}
+
+export interface NumericalQuestion extends PracticeQuestionBase {
+  type: "numerical";
+  answerValue: number;
+  unit: string;
 }
 
 export type PracticeQuestion =
   | SingleChoiceQuestion
   | AssertionReasonQuestion
-  | MultiCorrectQuestion;
+  | MultiCorrectQuestion
+  | NumericalQuestion;
 export type PracticeResponse = string | readonly string[] | null;
 
 export interface PracticeOutcome {
   questionId: string;
   selectedOptionIds: readonly string[];
   answerIds: readonly string[];
+  numericResponse: number | null;
   correct: boolean;
 }
 
@@ -143,6 +154,15 @@ export const SAMPLE_QUESTIONS: readonly PracticeQuestion[] = [
     ],
     answerId: "a",
   },
+  {
+    id: "sample-physics-force",
+    type: "numerical",
+    subject: "Physics",
+    prompt:
+      "A sample object with mass 2 kg accelerates at 3 m/s². What is the net force?",
+    answerValue: 6,
+    unit: "N",
+  },
 ];
 
 export function getPracticeQuestions(
@@ -156,7 +176,7 @@ export function hasPracticeResponse(
   response: PracticeResponse | undefined,
 ): boolean {
   return (
-    typeof response === "string" ||
+    (typeof response === "string" && response.trim().length > 0) ||
     (Array.isArray(response) && response.length > 0)
   );
 }
@@ -175,6 +195,36 @@ export function scoreSamplePractice(
       throw new Error(`Duplicate question ID: ${question.id}`);
     }
     questionIds.add(question.id);
+
+    const response = responses[question.id] ?? null;
+    if (question.type === "numerical") {
+      if (!Number.isFinite(question.answerValue) || !question.unit.trim()) {
+        throw new Error(`Invalid answer for question ${question.id}`);
+      }
+
+      let numericResponse: number | null = null;
+      if (response !== null && !(typeof response === "string" && !response.trim())) {
+        if (
+          typeof response !== "string" ||
+          !/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(response.trim())
+        ) {
+          throw new Error(`Invalid response for question ${question.id}`);
+        }
+
+        numericResponse = Number(response);
+        if (!Number.isFinite(numericResponse)) {
+          throw new Error(`Invalid response for question ${question.id}`);
+        }
+      }
+
+      return {
+        questionId: question.id,
+        selectedOptionIds: [],
+        answerIds: [],
+        numericResponse,
+        correct: numericResponse === question.answerValue,
+      };
+    }
 
     const optionIds = new Set(question.options.map((option) => option.id));
     const answerIds =
@@ -195,7 +245,6 @@ export function scoreSamplePractice(
       throw new Error(`Invalid options or answer for question ${question.id}`);
     }
 
-    const response = responses[question.id] ?? null;
     let selectedOptionIds: readonly string[];
     if (question.type !== "multi-correct") {
       if (response !== null && typeof response !== "string") {
@@ -221,6 +270,7 @@ export function scoreSamplePractice(
       questionId: question.id,
       selectedOptionIds,
       answerIds,
+      numericResponse: null,
       correct:
         selectedOptionIdSet.size === answerIdSet.size &&
         [...answerIdSet].every((answerId) => selectedOptionIdSet.has(answerId)),
@@ -232,7 +282,8 @@ export function scoreSamplePractice(
   }
 
   const answeredCount = outcomes.filter(
-    (outcome) => outcome.selectedOptionIds.length > 0,
+    (outcome) =>
+      outcome.selectedOptionIds.length > 0 || outcome.numericResponse !== null,
   ).length;
   const correctCount = outcomes.filter((outcome) => outcome.correct).length;
 
