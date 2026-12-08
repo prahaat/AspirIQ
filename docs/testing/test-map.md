@@ -35,7 +35,7 @@ The API foundation has focused liveness, safe error envelope, port-validation an
 | REQ-007 AC-2 quality metrics include denominators/window | Unit aggregation tests; admin API contract | Not implemented |
 | REQ-007 AC-3 recommendation does not auto-change content | Unit policy tests; admin API negative test | Not implemented |
 | REQ-007 AC-4 notification opt-out and privacy | Notification adapter integration; preference API and tap/opt-out E2E | Not implemented |
-| REQ-008 AC-1 server-side permission/scope denial | API contract negative tests | Not implemented |
+| REQ-008 AC-1 server-side permission/scope denial | API contract negative tests | Partial internal repository only: `apps/api/test-db/question-drafts.test.mjs` covers active exam-scoped author grants, wrong scope, disabled/missing users, no role, global-only grants, revocation and grant locking. Authentication, API-level denial, permission provisioning and broader resource checks remain unimplemented. |
 | REQ-008 AC-2 cross-owner/scope isolation | Cross-user and cross-exam API/RLS tests using non-owner DB role | Not implemented |
 | REQ-008 AC-3 privileged action is audited | Integration test asserts audit event and no sensitive values | Not implemented |
 | REQ-008 AC-4 answer key withheld until allowed review | API contract and serialization/security tests | Not implemented |

@@ -52,6 +52,8 @@ From `apps\web`, run `npm run lint`, `npm run typecheck`, `npm test`, and `npm r
 
 Migrations `0001`–`0003` establish exam/catalog, identity/session/RBAC and draft-only single-choice question schemas. The internal question-draft repository validates and atomically stores content and answer keys, but no authoring or authentication APIs, authorization, publication workflow or database-role separation are implemented. Against an isolated disposable PostgreSQL database named `aspiriq_test_*`, set `DATABASE_URL` and, if needed, `PGUSER`/`PGASSWORD` in the environment, then run `npm run db:migrate` and `npm run test:db` from `apps\api`. Do not use a production database for tests. Never commit credentials.
 
+The internal repository now checks active, exam-scoped author grants for draft writes. This is not end-to-end authorization: its actor must come from a future trusted authentication layer, and permissions are not provisioned automatically.
+
 ## Find your way
 
 - Product requirements: [`docs/01-product-and-requirements.md`](docs/01-product-and-requirements.md)

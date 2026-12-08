@@ -6,6 +6,10 @@ import {
   QuestionDraftConflictError,
   QuestionDraftRepository,
 } from "../dist/questions/question-drafts.js";
+import {
+  QuestionDraftAccessError,
+  requireQuestionAuthorAccess,
+} from "../dist/questions/question-author-access.js";
 
 const connectionString = process.env.DATABASE_URL;
 if (!connectionString)
@@ -18,7 +22,14 @@ if (!/^aspiriq_test_[a-z0-9_]+$/.test(database)) {
 const pool = new pg.Pool({ connectionString });
 const repository = new QuestionDraftRepository(pool);
 const examId = randomUUID();
+const otherExamId = randomUUID();
 const authorId = randomUUID();
+const otherAuthorId = randomUUID();
+const disabledAuthorId = randomUUID();
+const noRoleId = randomUUID();
+const globalAuthorId = randomUUID();
+const roleId = randomUUID();
+const permissionId = randomUUID();
 const code = `DRAFT_${randomUUID().replaceAll("-", "").toUpperCase()}`;
 const draft = {
   content: {
@@ -37,10 +48,34 @@ before(async () => {
     examId,
     code,
   ]);
+  await pool.query("INSERT INTO exam (id, code) VALUES ($1, $2)", [
+    otherExamId,
+    `${code}_OTHER`,
+  ]);
   await pool.query(
-    "INSERT INTO app_user (id, display_name) VALUES ($1, 'Author')",
-    [authorId],
+    "INSERT INTO app_user (id, display_name, status) VALUES ($1, 'Author', 'active'), ($2, 'Other', 'active'), ($3, 'Disabled', 'disabled'), ($4, 'No role', 'active'), ($5, 'Global', 'active')",
+    [authorId, otherAuthorId, disabledAuthorId, noRoleId, globalAuthorId],
   );
+  await pool.query("INSERT INTO role (id, code) VALUES ($1, $2)", [
+    roleId,
+    code,
+  ]);
+  await pool.query(
+    "INSERT INTO permission (id, code) VALUES ($1, 'question.author')",
+    [permissionId],
+  );
+  await pool.query(
+    "INSERT INTO role_permission (role_id, permission_id) VALUES ($1, $2)",
+    [roleId, permissionId],
+  );
+  await pool.query(
+    "INSERT INTO user_role (user_id, role_id, scope_type, scope_id) VALUES ($1, $4, 'exam', $5), ($2, $4, 'exam', $6), ($3, $4, 'exam', $5)",
+    [authorId, otherAuthorId, disabledAuthorId, roleId, examId, otherExamId],
+  );
+  await pool.query("INSERT INTO user_role (user_id, role_id) VALUES ($1, $2)", [
+    globalAuthorId,
+    roleId,
+  ]);
 });
 
 after(async () => {
@@ -54,17 +89,31 @@ after(async () => {
       [examId],
     );
     await pool.query("DELETE FROM question WHERE exam_id = $1", [examId]);
-    await pool.query("DELETE FROM exam WHERE id = $1", [examId]);
-    await pool.query("DELETE FROM app_user WHERE id = $1", [authorId]);
+    await pool.query("DELETE FROM user_role WHERE role_id = $1", [roleId]);
+    await pool.query("DELETE FROM role_permission WHERE role_id = $1", [
+      roleId,
+    ]);
+    await pool.query("DELETE FROM role WHERE id = $1", [roleId]);
+    await pool.query("DELETE FROM permission WHERE id = $1", [permissionId]);
+    await pool.query("DELETE FROM exam WHERE id IN ($1, $2)", [
+      examId,
+      otherExamId,
+    ]);
+    await pool.query("DELETE FROM app_user WHERE id IN ($1, $2, $3, $4, $5)", [
+      authorId,
+      otherAuthorId,
+      disabledAuthorId,
+      noRoleId,
+      globalAuthorId,
+    ]);
   } finally {
     await pool.end();
   }
 });
 
 test("create persists validated draft and separate answer key", async () => {
-  receipt = await repository.create({
+  receipt = await repository.create(authorId, {
     examId,
-    authorId,
     stableCode: "Q1",
     ...draft,
   });
@@ -86,8 +135,8 @@ test("concurrent edits reject stale revision without overwriting", async () => {
     answerKey: { correctOptionId: "b" },
   };
   const results = await Promise.allSettled([
-    repository.update(receipt.versionId, 1, first),
-    repository.update(receipt.versionId, 1, second),
+    repository.update(authorId, receipt.versionId, 1, first),
+    repository.update(authorId, receipt.versionId, 1, second),
   ]);
   assert.equal(results.filter((item) => item.status === "fulfilled").length, 1);
   const failure = results.find((item) => item.status === "rejected");
@@ -104,13 +153,12 @@ test("concurrent edits reject stale revision without overwriting", async () => {
 
 test("a failed create leaves no question row", async () => {
   await assert.rejects(
-    repository.create({
+    repository.create(authorId, {
       examId,
-      authorId: randomUUID(),
       stableCode: "ROLLBACK",
       ...draft,
+      content: { ...draft.content, stem: "\u0000" },
     }),
-    { code: "23503" },
   );
   const result = await pool.query(
     "SELECT id FROM question WHERE exam_id = $1 AND stable_code = 'ROLLBACK'",
@@ -126,7 +174,7 @@ test("a missing answer key rolls back the content edit", async () => {
   );
   try {
     await assert.rejects(
-      repository.update(receipt.versionId, 2, {
+      repository.update(authorId, receipt.versionId, 2, {
         ...draft,
         content: { ...draft.content, stem: "Must not persist" },
       }),
@@ -143,6 +191,76 @@ test("a missing answer key rolls back the content edit", async () => {
       "INSERT INTO question_answer_key (question_version_id, answer_json) VALUES ($1, $2::jsonb)",
       [receipt.versionId, JSON.stringify(removed.rows[0].answer_json)],
     );
+  }
+});
+
+test("wrong exam, disabled, missing and revoked authors cannot mutate drafts", async () => {
+  for (const actor of [
+    otherAuthorId,
+    disabledAuthorId,
+    noRoleId,
+    globalAuthorId,
+    randomUUID(),
+  ]) {
+    await assert.rejects(
+      repository.create(actor, {
+        examId,
+        stableCode: `DENIED_${actor}`,
+        ...draft,
+      }),
+      QuestionDraftAccessError,
+    );
+    await assert.rejects(
+      repository.update(actor, receipt.versionId, 2, draft),
+      QuestionDraftAccessError,
+    );
+  }
+  await assert.rejects(
+    repository.update(otherAuthorId, randomUUID(), 2, draft),
+    QuestionDraftAccessError,
+  );
+  await pool.query(
+    "DELETE FROM user_role WHERE user_id = $1 AND role_id = $2",
+    [authorId, roleId],
+  );
+  try {
+    await assert.rejects(
+      repository.update(authorId, receipt.versionId, 2, draft),
+      QuestionDraftAccessError,
+    );
+  } finally {
+    await pool.query(
+      "INSERT INTO user_role (user_id, role_id, scope_type, scope_id) VALUES ($1, $2, 'exam', $3)",
+      [authorId, roleId, examId],
+    );
+  }
+  const saved = await pool.query(
+    "SELECT revision FROM question_version WHERE id = $1",
+    [receipt.versionId],
+  );
+  assert.equal(saved.rows[0].revision, 2);
+});
+
+test("author grants cannot be revoked while a draft write is authorized", async () => {
+  const writer = await pool.connect();
+  const revoker = await pool.connect();
+  try {
+    await writer.query("BEGIN");
+    await requireQuestionAuthorAccess(writer, authorId, examId);
+    await revoker.query("BEGIN");
+    await revoker.query("SET LOCAL lock_timeout = '250ms'");
+    await assert.rejects(
+      revoker.query(
+        "DELETE FROM user_role WHERE user_id = $1 AND role_id = $2",
+        [authorId, roleId],
+      ),
+      { code: "55P03" },
+    );
+  } finally {
+    await revoker.query("ROLLBACK");
+    await writer.query("ROLLBACK");
+    revoker.release();
+    writer.release();
   }
 });
 

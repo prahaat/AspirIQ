@@ -4,6 +4,7 @@ import {
   QuestionDraftConflictError,
   QuestionDraftRepository,
 } from "../dist/questions/question-drafts.js";
+import { QuestionDraftAccessError } from "../dist/questions/question-author-access.js";
 
 const draft = {
   content: {
@@ -42,14 +43,14 @@ function fakePool(results) {
 
 test("create validates and atomically stores content and answer key separately", async () => {
   const fake = fakePool([
+    { rowCount: 1 },
     { rows: [{ id: "question" }] },
     { rows: [{ id: "version", revision: 1 }] },
     { rowCount: 1 },
   ]);
   const repository = new QuestionDraftRepository(fake.pool);
-  const receipt = await repository.create({
+  const receipt = await repository.create("author", {
     examId: "exam",
-    authorId: "author",
     stableCode: "Q1",
     ...draft,
   });
@@ -60,8 +61,9 @@ test("create validates and atomically stores content and answer key separately",
   });
   assert.equal(fake.calls[0].sql, "BEGIN");
   assert.equal(fake.calls.at(-1).sql, "COMMIT");
-  assert.equal(fake.calls[2].params[2].includes("correctOptionId"), false);
-  assert.deepEqual(JSON.parse(fake.calls[3].params[1]), draft.answerKey);
+  assert.equal(fake.calls[3].params[2].includes("correctOptionId"), false);
+  assert.deepEqual(JSON.parse(fake.calls[4].params[1]), draft.answerKey);
+  assert.equal(fake.calls[3].params[3], "author");
   assert.equal(fake.wasDiscarded(), false);
 });
 
@@ -72,24 +74,30 @@ test("invalid drafts and revisions fail before acquiring a connection", async ()
     },
   });
   await assert.rejects(
-    repository.create({
+    repository.create("author", {
       examId: "exam",
-      authorId: "author",
       stableCode: "Q1",
       ...draft,
       answerKey: { correctOptionId: "missing" },
     }),
     /answer key/,
   );
-  await assert.rejects(repository.update("version", 0, draft), /revision/);
+  await assert.rejects(
+    repository.update("author", "version", 0, draft),
+    /revision/,
+  );
 });
 
 test("update changes a draft and key in one transaction", async () => {
   const fake = fakePool([
+    { rows: [{ exam_id: "exam" }] },
+    { rowCount: 1 },
+    { rowCount: 1 },
     { rows: [{ question_id: "question", revision: 2 }] },
     { rowCount: 1 },
   ]);
   const receipt = await new QuestionDraftRepository(fake.pool).update(
+    "author",
     "version",
     1,
     draft,
@@ -99,30 +107,51 @@ test("update changes a draft and key in one transaction", async () => {
 });
 
 test("stale updates and missing keys roll back", async () => {
-  const stale = fakePool([{ rows: [] }]);
+  const stale = fakePool([
+    { rows: [{ exam_id: "exam" }] },
+    { rowCount: 1 },
+    { rowCount: 1 },
+    { rows: [] },
+  ]);
   await assert.rejects(
-    new QuestionDraftRepository(stale.pool).update("version", 1, draft),
+    new QuestionDraftRepository(stale.pool).update(
+      "author",
+      "version",
+      1,
+      draft,
+    ),
     QuestionDraftConflictError,
   );
   assert.equal(stale.calls.at(-1).sql, "ROLLBACK");
 
   const missingKey = fakePool([
+    { rows: [{ exam_id: "exam" }] },
+    { rowCount: 1 },
+    { rowCount: 1 },
     { rows: [{ question_id: "question", revision: 2 }] },
     { rowCount: 0 },
   ]);
   await assert.rejects(
-    new QuestionDraftRepository(missingKey.pool).update("version", 1, draft),
+    new QuestionDraftRepository(missingKey.pool).update(
+      "author",
+      "version",
+      1,
+      draft,
+    ),
     /answer key is missing/,
   );
   assert.equal(missingKey.calls.at(-1).sql, "ROLLBACK");
 });
 
 test("database errors roll back the entire create", async () => {
-  const fake = fakePool([{ rows: [{ id: "question" }] }, new Error("failure")]);
+  const fake = fakePool([
+    { rowCount: 1 },
+    { rows: [{ id: "question" }] },
+    new Error("failure"),
+  ]);
   await assert.rejects(
-    new QuestionDraftRepository(fake.pool).create({
+    new QuestionDraftRepository(fake.pool).create("author", {
       examId: "exam",
-      authorId: "author",
       stableCode: "Q1",
       ...draft,
     }),
@@ -133,13 +162,13 @@ test("database errors roll back the entire create", async () => {
 
 test("validated values cannot change while the database connection is pending", async () => {
   const fake = fakePool([
+    { rowCount: 1 },
     { rows: [{ id: "question" }] },
     { rows: [{ id: "version", revision: 1 }] },
     { rowCount: 1 },
   ]);
   const input = {
     examId: "exam",
-    authorId: "author",
     stableCode: "Q1",
     content: {
       stem: draft.content.stem,
@@ -147,12 +176,15 @@ test("validated values cannot change while the database connection is pending", 
     },
     answerKey: { ...draft.answerKey },
   };
-  const pending = new QuestionDraftRepository(fake.pool).create(input);
+  const pending = new QuestionDraftRepository(fake.pool).create(
+    "author",
+    input,
+  );
   input.content.options[0].text = "";
   input.answerKey.correctOptionId = "missing";
   await pending;
-  assert.equal(JSON.parse(fake.calls[2].params[2])[0].text, "First");
-  assert.equal(JSON.parse(fake.calls[3].params[1]).correctOptionId, "a");
+  assert.equal(JSON.parse(fake.calls[3].params[2])[0].text, "First");
+  assert.equal(JSON.parse(fake.calls[4].params[1]).correctOptionId, "a");
 });
 
 test("rollback failure is surfaced and the connection is discarded", async () => {
@@ -171,9 +203,8 @@ test("rollback failure is surfaced and the connection is discarded", async () =>
     }),
   });
   await assert.rejects(
-    repository.create({
+    repository.create("author", {
       examId: "exam",
-      authorId: "author",
       stableCode: "Q1",
       ...draft,
     }),
@@ -183,4 +214,66 @@ test("rollback failure is surfaced and the connection is discarded", async () =>
         "write failed,rollback failed",
   );
   assert.equal(discarded, true);
+});
+
+test("unauthorized and missing drafts fail without mutation", async () => {
+  const deniedCreate = fakePool([{ rowCount: 0 }]);
+  await assert.rejects(
+    new QuestionDraftRepository(deniedCreate.pool).create("author", {
+      examId: "exam",
+      stableCode: "Q1",
+      ...draft,
+    }),
+    QuestionDraftAccessError,
+  );
+  assert.equal(deniedCreate.calls.at(-1).sql, "ROLLBACK");
+  assert.equal(deniedCreate.calls.length, 3);
+
+  const missing = fakePool([{ rows: [] }]);
+  await assert.rejects(
+    new QuestionDraftRepository(missing.pool).update(
+      "author",
+      "missing",
+      1,
+      draft,
+    ),
+    QuestionDraftAccessError,
+  );
+  assert.equal(missing.calls.at(-1).sql, "ROLLBACK");
+
+  const deniedUpdate = fakePool([
+    { rows: [{ exam_id: "actual-exam" }] },
+    { rowCount: 0 },
+  ]);
+  await assert.rejects(
+    new QuestionDraftRepository(deniedUpdate.pool).update(
+      "author",
+      "version",
+      1,
+      draft,
+    ),
+    QuestionDraftAccessError,
+  );
+  assert.deepEqual(deniedUpdate.calls[2].params, ["author", "actual-exam"]);
+  assert.equal(deniedUpdate.calls[1].sql.includes("FOR UPDATE"), false);
+  assert.equal(deniedUpdate.calls.at(-1).sql, "ROLLBACK");
+});
+
+test("draft moved out of the authorized exam cannot be updated", async () => {
+  const fake = fakePool([
+    { rows: [{ exam_id: "exam" }] },
+    { rowCount: 1 },
+    { rowCount: 0 },
+  ]);
+  await assert.rejects(
+    new QuestionDraftRepository(fake.pool).update(
+      "author",
+      "version",
+      1,
+      draft,
+    ),
+    QuestionDraftAccessError,
+  );
+  assert.deepEqual(fake.calls[3].params, ["version", "exam"]);
+  assert.equal(fake.calls.at(-1).sql, "ROLLBACK");
 });
