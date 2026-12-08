@@ -13,12 +13,16 @@ import {
   type SampleAttemptSummary,
   type SampleDashboardSummary,
 } from "./preview-summary";
+import { removeSampleNote, updateSampleNote } from "./preview-notes";
 
 interface PreviewSession {
   summary: SampleDashboardSummary;
   recordSampleAttempt: (attempt: SampleAttemptSummary) => void;
   bookmarkedQuestionIds: ReadonlySet<string>;
   toggleSampleBookmark: (questionId: string) => void;
+  sampleNotes: ReadonlyMap<string, string>;
+  setSampleNote: (questionId: string, text: string) => void;
+  deleteSampleNote: (questionId: string) => void;
 }
 
 const PreviewSessionContext = createContext<PreviewSession | null>(null);
@@ -32,6 +36,9 @@ export function PreviewSessionProvider({
   const [bookmarkedQuestionIds, setBookmarkedQuestionIds] = useState<
     ReadonlySet<string>
   >(() => new Set());
+  const [sampleNotes, setSampleNotes] = useState<ReadonlyMap<string, string>>(
+    () => new Map(),
+  );
   const recordSampleAttempt = useCallback((attempt: SampleAttemptSummary) => {
     setAttempts((current) => [...current, attempt]);
   }, []);
@@ -46,6 +53,12 @@ export function PreviewSessionProvider({
       return next;
     });
   }, []);
+  const setSampleNote = useCallback((questionId: string, text: string) => {
+    setSampleNotes((current) => updateSampleNote(current, questionId, text));
+  }, []);
+  const deleteSampleNote = useCallback((questionId: string) => {
+    setSampleNotes((current) => removeSampleNote(current, questionId));
+  }, []);
   const summary = useMemo(() => summarizeSampleAttempts(attempts), [attempts]);
   const value = useMemo(
     () => ({
@@ -53,8 +66,19 @@ export function PreviewSessionProvider({
       recordSampleAttempt,
       bookmarkedQuestionIds,
       toggleSampleBookmark,
+      sampleNotes,
+      setSampleNote,
+      deleteSampleNote,
     }),
-    [bookmarkedQuestionIds, recordSampleAttempt, summary, toggleSampleBookmark],
+    [
+      bookmarkedQuestionIds,
+      deleteSampleNote,
+      recordSampleAttempt,
+      sampleNotes,
+      setSampleNote,
+      summary,
+      toggleSampleBookmark,
+    ],
   );
 
   return (

@@ -36,6 +36,8 @@ Each sample result also shows local subject and topic breakdowns; accuracy exclu
 
 After submission, sample answers and explanations are visible, and incorrect or skipped questions can be retried separately as fresh timed local samples. This is not account-backed revision or reviewed exam content.
 
+Students can also write sample-question notes in result review and revisit them during in-app navigation. Notes remain only in memory and clear on refresh or closing the page; they are not saved to an account or sent to a server.
+
 For the mobile preview, run `npm ci` and `npm start` from `apps\mobile`. Android and iOS development require the corresponding Expo-compatible tools and device or emulator. The app can run offline with two synthetic questions. They are pending review and excluded unless the user explicitly opts in; attempts are stored locally and results are unofficial. Offline practice requires a rebuilt native app with SQLCipher; Expo Go does not include SQLCipher. This preview is not exam-accurate or production-ready. Device recovery, backup behavior and security still require verification.
 
 The Android preview APK workflow builds a bundled APK using Expo's generated debug signing key and retains the artifact for seven days. It does not need Metro to run, but is for internal testing only, not production or Play distribution. On Windows with Node.js 24, Java 17 and the Android SDK installed, run `.\scripts\build-preview-apk.ps1` from `apps\mobile`. It builds from an isolated short path to avoid native-tool path limits and writes `apps\mobile\build\aspiriq-preview.apk`.

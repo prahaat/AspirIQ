@@ -6,6 +6,8 @@ The result includes subject and topic breakdowns for the current sample: correct
 
 The result shows sample answers and explanations after submission and offers separate retries for incorrect and skipped questions. Each retry starts a fresh timed sample without carrying over responses, replaces the current result, and counts as a new local attempt. Neither revision history nor explanations are production-reviewed or account-backed.
 
+Sample-question notes can be edited in answer review and revisited from the practice setup during in-app navigation. They update as typed, are limited to 1,000 characters, and stay only in the current app session; refresh or closing the page clears them. An emptied note remains listed until explicitly removed. No notes are sent to a server or saved to an account.
+
 ## Run locally
 
 With Node.js 24 and npm, run from this directory:
