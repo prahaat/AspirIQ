@@ -14,11 +14,11 @@ AspirIQ is planned as web, mobile, API, and worker components for student exam p
 | Component/system | State |
 |---|---|
 | Next.js web application | Responsive shell and synthetic practice with a question palette, local countdown, tab-memory bookmarks and notes, sample explanations, and retries of incorrect or skipped questions from the current sample; attempts, bookmarks and notes are unofficial and reset on refresh. Accounts, reviewed content, API-backed tests, and saved results are not implemented |
-| NestJS REST API and workers | Liveness, PostgreSQL readiness, and OpenAPI foundation exist; workers and product APIs are not implemented |
+| NestJS REST API and workers | Liveness, PostgreSQL readiness, OpenAPI, and a single-choice content/answer-key validator exist; the validator is not connected to authoring or test delivery, and workers and product APIs are not implemented |
 | Expo/React Native mobile application | Early preview shell only; exam, storage, sync and account features are not implemented |
 | PostgreSQL | Exam catalog and identity/RBAC migrations, isolated integration tests, and a bounded runtime readiness probe exist; catalog persistence, authorized publishing, and production environment remain unimplemented |
 | Redis, private S3-compatible storage, OpenSearch | Planned; exact managed services and environments not selected |
-| OAuth, email/SMS OTP, push, AI providers | Planned adapters; providers and data-processing terms not selected |
+| Email, push, AI providers | Planned adapters; providers and data-processing terms not selected. Password-based authentication is planned but its endpoints are not implemented |
 
 ## Data, exposure, and tenant model
 
@@ -45,4 +45,14 @@ AspirIQ is planned as web, mobile, API, and worker components for student exam p
 - **Launch jurisdiction, data residency, legal basis, child/guardian consent, content licensing, and retention obligations:** Unconfirmed; resolve before storing real student data or launching externally.
 
 The user directed development to proceed and stated runners are properly set up; no time-bound exception was supplied or claimed. Distinct backup ownership, GenZRunnerManager setup/smoke evidence, and applicable engineering gates remain unverified. These are readiness blockers, not implied approvals. Do not treat this foundation as authorization to deploy, onboard real users, or process production data.
+
+## Development handover
+
+The immediate priority is P1: a usable NEET mock-practice product. Use the [prioritized backlog](01-product-and-requirements.md#16-prioritized-delivery-backlog) for scope and progress, and the [test map](testing/test-map.md) for implemented evidence and gaps. Update both and this context when a PR changes the state or next steps; describe prototypes and unintegrated building blocks accurately.
+
+- Continue the question-bank foundation: integrate `apps/api/src/questions/single-choice.ts` into authorized, persisted authoring and review flows, with capability, taxonomy, rights, provenance and publication checks. The validator alone neither publishes questions nor supplies reviewed NEET content.
+- Complete the identity and authorization prerequisites, then build account-owned test generation, response persistence, server scoring and results. Production authentication must remain disabled until its provider, launch jurisdictions and security policy are approved.
+- Obtain reviewed, licensed NEET content and resolve the remaining launch and test-policy decisions before claiming the product is ready for real student use.
+
+For local verification commands and environment prerequisites, see the [README](../README.md#test). API unit checks do not replace database, authorization, end-to-end or production-readiness evidence.
 
