@@ -12,9 +12,9 @@ test("subject selection returns only matching synthetic questions", () => {
 
   assert.equal(biologyQuestions.length, 2);
   assert.ok(biologyQuestions.every((question) => question.subject === "Biology"));
-  assert.equal(getPracticeQuestions("Physics").length, 2);
+  assert.equal(getPracticeQuestions("Physics").length, 3);
   assert.equal(getPracticeQuestions("Chemistry").length, 2);
-  assert.equal(getPracticeQuestions("All subjects").length, 6);
+  assert.equal(getPracticeQuestions("All subjects").length, 7);
 });
 
 test("scoring counts skipped answers separately from accuracy", () => {
@@ -113,6 +113,39 @@ test("assertion-reason samples validate statements and use single-choice scoring
   assert.throws(
     () => scoreSamplePractice([{ ...question, assertion: " " }], {}),
     /Invalid options or answer/,
+  );
+});
+
+test("numerical samples require exact finite numeric input", () => {
+  const question = SAMPLE_QUESTIONS.find((item) => item.type === "numerical");
+  assert.ok(question);
+
+  const correct = scoreSamplePractice([question], {
+    [question.id]: "6",
+  });
+  assert.equal(correct.correctCount, 1);
+  assert.equal(correct.outcomes[0].numericResponse, 6);
+
+  const incorrect = scoreSamplePractice([question], {
+    [question.id]: "6.01",
+  });
+  assert.equal(incorrect.correctCount, 0);
+
+  const skipped = scoreSamplePractice([question], {
+    [question.id]: "  ",
+  });
+  assert.equal(hasPracticeResponse("  "), false);
+  assert.equal(skipped.answeredCount, 0);
+  assert.equal(skipped.skippedCount, 1);
+
+  assert.throws(
+    () => scoreSamplePractice([question], { [question.id]: "6 N" }),
+    /Invalid response/,
+  );
+  assert.throws(
+    () =>
+      scoreSamplePractice([{ ...question, answerValue: Number.POSITIVE_INFINITY }], {}),
+    /Invalid answer/,
   );
 });
 
