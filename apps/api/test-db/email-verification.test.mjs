@@ -7,7 +7,7 @@ import {
   VerificationUnavailableError,
 } from "../dist/identity/email-verification.js";
 import { Registration } from "../dist/identity/registration.js";
-import { verifyPassword } from "../dist/identity/password.js";
+import { hashPassword, verifyPassword } from "../dist/identity/password.js";
 
 const connectionString = process.env.DATABASE_URL;
 if (!connectionString)
@@ -23,6 +23,7 @@ const registration = new Registration(pool);
 const users = [];
 const roleId = randomUUID();
 const extraRoleId = randomUUID();
+const details = { displayName: "Student", password: "student password" };
 
 async function createPendingUser() {
   const userId = randomUUID();
@@ -96,8 +97,8 @@ test("verification stores only a hash and activates exactly once", async () => {
     createHash("sha256").update(issued.token, "ascii").digest(),
   );
   const attempts = await Promise.allSettled([
-    verification.verify(issued.token),
-    verification.verify(issued.token),
+    verification.verify(issued.token, details),
+    verification.verify(issued.token, details),
   ]);
   assert.equal(
     attempts.filter((attempt) => attempt.status === "fulfilled").length,
@@ -120,36 +121,26 @@ test("verification stores only a hash and activates exactly once", async () => {
   assert.equal(saved.rows[0].role_id, roleId);
   assert.equal(saved.rows[0].scope_type, "global");
   await assert.rejects(
-    verification.verify(issued.token),
+    verification.verify(issued.token, details),
     VerificationUnavailableError,
   );
 });
 
 test("registration creates a pending account and verification activates it", async () => {
   const email = `${randomUUID()}@example.test`;
-  const issued = await registration.createPending(
-    {
-      email: ` ${email} `,
-      displayName: " Test student ",
-      password: "test password",
-    },
-    300,
-  );
+  const issued = await registration.createPending({ email: ` ${email} ` }, 300);
   users.push(issued.userId);
   const pending = await pool.query(
     `SELECT u.status, u.display_name, i.email, pc.password_hash, c.token_hash
      FROM app_user u JOIN user_identity i ON i.user_id = u.id
-     JOIN password_credential pc ON pc.user_id = u.id
+     LEFT JOIN password_credential pc ON pc.user_id = u.id
      JOIN email_verification_challenge c ON c.identity_id = i.id WHERE u.id = $1`,
     [issued.userId],
   );
   assert.equal(pending.rows[0].status, "pending_verification");
-  assert.equal(pending.rows[0].display_name, "Test student");
+  assert.equal(pending.rows[0].display_name, "Pending verification");
   assert.equal(pending.rows[0].email, email);
-  assert.equal(
-    await verifyPassword("test password", pending.rows[0].password_hash),
-    true,
-  );
+  assert.equal(pending.rows[0].password_hash, null);
   assert.deepEqual(
     pending.rows[0].token_hash,
     createHash("sha256").update(issued.token, "ascii").digest(),
@@ -159,41 +150,42 @@ test("registration creates a pending account and verification activates it", asy
     [issued.userId],
   );
   assert.equal(rolesBefore.rowCount, 0);
-  await verification.verify(issued.token);
+  await verification.verify(issued.token, {
+    displayName: " Test student ",
+    password: "test password",
+  });
   const active = await pool.query(
-    "SELECT u.status, r.role_id FROM app_user u JOIN user_role r ON r.user_id = u.id WHERE u.id = $1",
+    `SELECT u.status, u.display_name, r.role_id, pc.password_hash
+     FROM app_user u JOIN user_role r ON r.user_id = u.id
+     JOIN password_credential pc ON pc.user_id = u.id WHERE u.id = $1`,
     [issued.userId],
   );
   assert.equal(active.rows[0].status, "active");
+  assert.equal(active.rows[0].display_name, "Test student");
   assert.equal(active.rows[0].role_id, roleId);
+  assert.equal(
+    await verifyPassword("test password", active.rows[0].password_hash),
+    true,
+  );
 });
 
 test("case-insensitive duplicate registration leaves no orphan account", async () => {
   const email = `${randomUUID()}@example.test`;
-  const displayName = `duplicate_${randomUUID()}`;
-  const issued = await registration.createPending(
-    { email, displayName, password: "test password" },
-    300,
-  );
+  const issued = await registration.createPending({ email }, 300);
   users.push(issued.userId);
   await assert.rejects(
-    registration.createPending(
-      { email: email.toUpperCase(), displayName, password: "test password" },
-      300,
-    ),
+    registration.createPending({ email: email.toUpperCase() }, 300),
     { code: "23505" },
   );
   const accounts = await pool.query(
-    "SELECT id FROM app_user WHERE display_name = $1",
-    [displayName],
+    "SELECT id FROM app_user u WHERE display_name = 'Pending verification' AND NOT EXISTS (SELECT 1 FROM user_identity i WHERE i.user_id = u.id)",
   );
-  assert.equal(accounts.rowCount, 1);
+  assert.equal(accounts.rowCount, 0);
 });
 
 test("competing registrations for one email create only one account", async () => {
   const email = `${randomUUID()}@example.test`;
-  const displayName = `race_${randomUUID()}`;
-  const input = { email, displayName, password: "test password" };
+  const input = { email };
   const outcomes = await Promise.allSettled([
     registration.createPending(input, 300),
     registration.createPending(input, 300),
@@ -206,10 +198,9 @@ test("competing registrations for one email create only one account", async () =
   const failure = outcomes.find((outcome) => outcome.status === "rejected");
   assert.equal(failure.reason.code, "23505");
   const accounts = await pool.query(
-    "SELECT id FROM app_user WHERE display_name = $1",
-    [displayName],
+    "SELECT id FROM app_user u WHERE display_name = 'Pending verification' AND NOT EXISTS (SELECT 1 FROM user_identity i WHERE i.user_id = u.id)",
   );
-  assert.equal(accounts.rowCount, 1);
+  assert.equal(accounts.rowCount, 0);
 });
 
 test("expired challenges cannot activate an account", async () => {
@@ -223,7 +214,7 @@ test("expired challenges cannot activate an account", async () => {
     [user.identityId],
   );
   await assert.rejects(
-    verification.verify(issued.token),
+    verification.verify(issued.token, details),
     VerificationUnavailableError,
   );
   const saved = await pool.query("SELECT status FROM app_user WHERE id = $1", [
@@ -232,7 +223,7 @@ test("expired challenges cannot activate an account", async () => {
   assert.equal(saved.rows[0].status, "pending_verification");
 });
 
-test("changed email or missing credentials cannot activate an account", async () => {
+test("changed email cannot activate the old challenge", async () => {
   const user = await createPendingUser();
   const issued = await verification.issue(user.userId, user.identityId, 300);
   await pool.query("UPDATE user_identity SET email = $1 WHERE id = $2", [
@@ -240,24 +231,13 @@ test("changed email or missing credentials cannot activate an account", async ()
     user.identityId,
   ]);
   await assert.rejects(
-    verification.verify(issued.token),
+    verification.verify(issued.token, details),
     VerificationUnavailableError,
   );
   await pool.query("UPDATE user_identity SET email = $1 WHERE id = $2", [
     user.email,
     user.identityId,
   ]);
-  await pool.query("DELETE FROM password_credential WHERE user_id = $1", [
-    user.userId,
-  ]);
-  await assert.rejects(
-    verification.verify(issued.token),
-    VerificationUnavailableError,
-  );
-  await assert.rejects(
-    verification.issue(user.userId, user.identityId, 300),
-    VerificationUnavailableError,
-  );
   const saved = await pool.query(
     `SELECT u.status, i.verified_at, c.consumed_at
      FROM app_user u JOIN user_identity i ON i.user_id = u.id
@@ -269,6 +249,44 @@ test("changed email or missing credentials cannot activate an account", async ()
   assert.equal(saved.rows[0].consumed_at, null);
 });
 
+test("the email owner can reclaim a legacy pending account and replace its password", async () => {
+  const user = await createPendingUser();
+  await pool.query(
+    "UPDATE password_credential SET password_hash = $1 WHERE user_id = $2",
+    [await hashPassword("attacker password"), user.userId],
+  );
+  const old = await verification.issue(user.userId, user.identityId, 300);
+  const issued = await verification.reissue(user.email.toUpperCase(), 300);
+  assert.equal(issued.email, user.email);
+  await verification.verify(issued.token, {
+    displayName: "Actual owner",
+    password: "owner password",
+  });
+  const saved = await pool.query(
+    `SELECT u.status, u.display_name, pc.password_hash FROM app_user u
+     JOIN password_credential pc ON pc.user_id = u.id WHERE u.id = $1`,
+    [user.userId],
+  );
+  assert.equal(saved.rows[0].status, "active");
+  assert.equal(saved.rows[0].display_name, "Actual owner");
+  assert.equal(
+    await verifyPassword("owner password", saved.rows[0].password_hash),
+    true,
+  );
+  assert.equal(
+    await verifyPassword("attacker password", saved.rows[0].password_hash),
+    false,
+  );
+  await assert.rejects(
+    verification.verify(old.token, details),
+    VerificationUnavailableError,
+  );
+  await assert.rejects(
+    verification.reissue(user.email, 300),
+    VerificationUnavailableError,
+  );
+});
+
 test("unexpected role assignments prevent verification without consuming the token", async () => {
   const user = await createPendingUser();
   await pool.query("INSERT INTO user_role (user_id, role_id) VALUES ($1, $2)", [
@@ -276,7 +294,10 @@ test("unexpected role assignments prevent verification without consuming the tok
     extraRoleId,
   ]);
   const issued = await verification.issue(user.userId, user.identityId, 300);
-  await assert.rejects(verification.verify(issued.token), /unapproved role/);
+  await assert.rejects(
+    verification.verify(issued.token, details),
+    /unapproved role/,
+  );
   const saved = await pool.query(
     `SELECT u.status, c.consumed_at FROM app_user u
      JOIN user_identity i ON i.user_id = u.id
@@ -295,7 +316,10 @@ test("missing default role rolls back activation and permits a retry after provi
     roleId,
   ]);
   try {
-    await assert.rejects(verification.verify(issued.token), /not provisioned/);
+    await assert.rejects(
+      verification.verify(issued.token, details),
+      /not provisioned/,
+    );
     const saved = await pool.query(
       `SELECT u.status, i.verified_at, c.consumed_at
        FROM app_user u JOIN user_identity i ON i.user_id = u.id
@@ -310,16 +334,16 @@ test("missing default role rolls back activation and permits a retry after provi
       roleId,
     ]);
   }
-  await verification.verify(issued.token);
+  await verification.verify(issued.token, details);
 });
 
 test("one verified challenge makes other outstanding challenges unusable", async () => {
   const user = await createPendingUser();
   const first = await verification.issue(user.userId, user.identityId, 300);
   const second = await verification.issue(user.userId, user.identityId, 300);
-  await verification.verify(first.token);
+  await verification.verify(first.token, details);
   await assert.rejects(
-    verification.verify(second.token),
+    verification.verify(second.token, details),
     VerificationUnavailableError,
   );
 });
@@ -335,6 +359,10 @@ test("invalid identity and disabled account cannot receive a token", async () =>
   ]);
   await assert.rejects(
     verification.issue(user.userId, user.identityId, 300),
+    VerificationUnavailableError,
+  );
+  await assert.rejects(
+    verification.reissue(user.email, 300),
     VerificationUnavailableError,
   );
 });

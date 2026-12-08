@@ -1,6 +1,8 @@
 import { createHash, randomBytes } from "node:crypto";
 import type { Pool, PoolClient } from "pg";
 import { withTransaction } from "../platform/transaction";
+import { normalizeDisplayName, normalizeEmail } from "./identity-input";
+import { hashPassword } from "./password";
 
 const TOKEN_BYTES = 32;
 const MAX_LIFETIME_SECONDS = 86_400;
@@ -38,10 +40,9 @@ export async function issueEmailVerification(
   const identity = await client.query<{ email: string }>(
     `SELECT i.email
      FROM user_identity i JOIN app_user u ON u.id = i.user_id
-     JOIN password_credential pc ON pc.user_id = u.id
      WHERE i.id = $1 AND u.id = $2 AND u.status = 'pending_verification'
        AND i.provider = 'password' AND i.email IS NOT NULL AND i.verified_at IS NULL
-     FOR UPDATE OF i, u FOR SHARE OF pc`,
+     FOR UPDATE OF i, u`,
     [identityId, userId],
   );
   const row = identity.rows[0];
@@ -73,7 +74,36 @@ export class EmailVerification {
     );
   }
 
-  async verify(token: string): Promise<void> {
+  async reissue(
+    emailAddress: string,
+    lifetimeSeconds: number,
+  ): Promise<{ token: string; email: string }> {
+    const email = normalizeEmail(emailAddress);
+    validateVerificationLifetime(lifetimeSeconds);
+    return withTransaction(this.pool, async (client) => {
+      const identity = await client.query<{ id: string; user_id: string }>(
+        `SELECT i.id, i.user_id
+         FROM user_identity i JOIN app_user u ON u.id = i.user_id
+         WHERE lower(i.email) = lower($1) AND i.provider = 'password'
+           AND i.verified_at IS NULL AND u.status = 'pending_verification'
+         FOR UPDATE OF i, u`,
+        [email],
+      );
+      const row = identity.rows[0];
+      if (!row) throw new VerificationUnavailableError();
+      return issueEmailVerification(
+        client,
+        row.user_id,
+        row.id,
+        lifetimeSeconds,
+      );
+    });
+  }
+
+  async verify(
+    token: string,
+    details: { displayName: string; password: string },
+  ): Promise<void> {
     if (
       typeof token !== "string" ||
       !/^[A-Za-z0-9_-]{43}$/.test(token) ||
@@ -82,6 +112,19 @@ export class EmailVerification {
       throw new VerificationUnavailableError();
     }
     const tokenHash = hashToken(token);
+    const displayName = normalizeDisplayName(details?.displayName);
+    const available = await this.pool.query(
+      `SELECT 1 FROM email_verification_challenge c
+       JOIN user_identity i ON i.id = c.identity_id
+       JOIN app_user u ON u.id = i.user_id
+       WHERE c.token_hash = $1 AND c.consumed_at IS NULL
+         AND c.expires_at > clock_timestamp() AND i.provider = 'password'
+         AND i.email = c.email_snapshot AND i.verified_at IS NULL
+         AND u.status = 'pending_verification'`,
+      [tokenHash],
+    );
+    if (available.rowCount !== 1) throw new VerificationUnavailableError();
+    const passwordHash = await hashPassword(details.password);
     await withTransaction(this.pool, async (client) => {
       const challenge = await client.query<{
         id: string;
@@ -93,9 +136,8 @@ export class EmailVerification {
          FROM email_verification_challenge c
          JOIN user_identity i ON i.id = c.identity_id
          JOIN app_user u ON u.id = i.user_id
-         JOIN password_credential pc ON pc.user_id = u.id
          WHERE c.token_hash = $1
-         FOR UPDATE OF c, i, u FOR SHARE OF pc`,
+         FOR UPDATE OF c, i, u`,
         [tokenHash],
       );
       const row = challenge.rows[0];
@@ -119,11 +161,11 @@ export class EmailVerification {
       if (identity.rowCount !== 1) throw new VerificationUnavailableError();
 
       const user = await client.query(
-        `UPDATE app_user SET status = 'active', email_verified_at = clock_timestamp(),
-          updated_at = clock_timestamp()
+        `UPDATE app_user SET status = 'active', display_name = $2,
+          email_verified_at = clock_timestamp(), updated_at = clock_timestamp()
          WHERE id = $1 AND status = 'pending_verification'
          RETURNING id`,
-        [row.user_id],
+        [row.user_id, displayName],
       );
       if (user.rowCount !== 1) throw new VerificationUnavailableError();
 
@@ -150,6 +192,13 @@ export class EmailVerification {
       ) {
         throw new Error("Pending account has unapproved role assignments");
       }
+      await client.query(
+        `INSERT INTO password_credential (user_id, password_hash)
+         VALUES ($1, $2)
+         ON CONFLICT (user_id) DO UPDATE SET password_hash = EXCLUDED.password_hash,
+           updated_at = clock_timestamp()`,
+        [row.user_id, passwordHash],
+      );
       await client.query(
         `INSERT INTO user_role (user_id, role_id, scope_type)
          VALUES ($1, $2, 'global') ON CONFLICT DO NOTHING`,

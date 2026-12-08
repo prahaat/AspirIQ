@@ -6,6 +6,7 @@ import {
   EmailVerification,
   VerificationUnavailableError,
 } from "../dist/identity/email-verification.js";
+import { verifyPassword } from "../dist/identity/password.js";
 
 function fakePool(results) {
   const calls = [];
@@ -19,7 +20,16 @@ function fakePool(results) {
     },
     release() {},
   };
-  return { pool: { connect: async () => client }, calls };
+  return {
+    pool: {
+      connect: async () => client,
+      query: async (sql, params) => {
+        calls.push({ sql, params });
+        return { rowCount: 1 };
+      },
+    },
+    calls,
+  };
 }
 
 const challenge = {
@@ -29,6 +39,7 @@ const challenge = {
   email_snapshot: "student@example.test",
 };
 const token = randomBytes(32).toString("base64url");
+const details = { displayName: "Student", password: "student password" };
 const success = () => [
   { rows: [challenge] },
   { rowCount: 1 },
@@ -36,6 +47,7 @@ const success = () => [
   { rowCount: 1 },
   { rows: [{ id: "student-role" }] },
   { rows: [] },
+  { rowCount: 1 },
   { rowCount: 1 },
 ];
 
@@ -70,7 +82,7 @@ test("invalid lifetime and token are rejected before database access", async () 
   }
   for (const invalid of ["", "x", "a".repeat(42) + "b", null]) {
     await assert.rejects(
-      verification.verify(invalid),
+      verification.verify(invalid, details),
       VerificationUnavailableError,
     );
   }
@@ -87,9 +99,48 @@ test("unavailable identity cannot receive a verification challenge", async () =>
 
 test("verify activates the user and assigns only the student role atomically", async () => {
   const fake = fakePool(success());
-  await new EmailVerification(fake.pool).verify(token);
-  assert.deepEqual(fake.calls[7].params, ["user", "student-role"]);
+  await new EmailVerification(fake.pool).verify(token, details);
+  assert.deepEqual(fake.calls[5].params, ["user", "Student"]);
+  assert.equal(
+    await verifyPassword(details.password, fake.calls[8].params[1]),
+    true,
+  );
+  assert.notEqual(fake.calls[8].params[1], details.password);
+  assert.deepEqual(fake.calls[9].params, ["user", "student-role"]);
   assert.equal(fake.calls.at(-1).sql, "COMMIT");
+});
+
+test("invalid setup details cannot consume a challenge", async () => {
+  const fake = fakePool([]);
+  await assert.rejects(
+    new EmailVerification(fake.pool).verify(token, {
+      displayName: " ",
+      password: "student password",
+    }),
+    TypeError,
+  );
+  assert.equal(fake.calls.length, 0);
+  await assert.rejects(
+    new EmailVerification(fake.pool).verify(token, {
+      displayName: "Student",
+      password: "",
+    }),
+    TypeError,
+  );
+  assert.equal(fake.calls.length, 1);
+});
+
+test("unknown tokens are rejected before password hashing or transaction", async () => {
+  const verification = new EmailVerification({
+    query: async () => ({ rowCount: 0 }),
+    connect: () => {
+      throw new Error("unexpected connection");
+    },
+  });
+  await assert.rejects(
+    verification.verify(token, { displayName: "Student", password: "" }),
+    VerificationUnavailableError,
+  );
 });
 
 test("unknown, expired, changed, and inactive verification attempts roll back", async () => {
@@ -101,7 +152,7 @@ test("unknown, expired, changed, and inactive verification attempts roll back", 
   ]) {
     const fake = fakePool(results);
     await assert.rejects(
-      new EmailVerification(fake.pool).verify(token),
+      new EmailVerification(fake.pool).verify(token, details),
       VerificationUnavailableError,
     );
     assert.equal(fake.calls.at(-1).sql, "ROLLBACK");
@@ -134,9 +185,33 @@ test("missing default role or unexpected existing roles prevent activation", asy
   ]) {
     const fake = fakePool(results);
     await assert.rejects(
-      new EmailVerification(fake.pool).verify(token),
+      new EmailVerification(fake.pool).verify(token, details),
       message,
     );
     assert.equal(fake.calls.at(-1).sql, "ROLLBACK");
   }
+});
+
+test("pending email owner can request a new challenge", async () => {
+  const fake = fakePool([
+    { rows: [{ id: "identity", user_id: "user" }] },
+    { rows: [{ email: challenge.email_snapshot }] },
+    {},
+  ]);
+  const issued = await new EmailVerification(fake.pool).reissue(
+    " student@example.test ",
+    300,
+  );
+  assert.equal(issued.email, challenge.email_snapshot);
+  assert.equal(fake.calls[1].params[0], challenge.email_snapshot);
+  assert.equal(fake.calls.at(-1).sql, "COMMIT");
+});
+
+test("unknown or non-pending identities cannot be reissued", async () => {
+  const fake = fakePool([{ rows: [] }]);
+  await assert.rejects(
+    new EmailVerification(fake.pool).reissue("student@example.test", 300),
+    VerificationUnavailableError,
+  );
+  assert.equal(fake.calls.at(-1).sql, "ROLLBACK");
 });
