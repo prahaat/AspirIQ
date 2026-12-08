@@ -1,6 +1,6 @@
 # AspirIQ
 
-AspirIQ is a competitive examination preparation platform planned to begin with NEET. The repository contains design documentation, an initial API foundation and an early Expo mobile preview with a limited offline practice flow for synthetic examples. Identity, server-managed exams and tests, real content collection, web, and production features are not implemented.
+AspirIQ is a competitive examination preparation platform planned to begin with NEET. The repository contains a Next.js web shell, an initial NestJS API foundation, and an early Expo mobile preview with limited offline practice using synthetic examples. Web workflows, identity/authentication, server-managed exams and tests, real content collection, and production features are not implemented.
 
 ## Run locally
 
@@ -29,6 +29,8 @@ npm start
 ```
 
 The process listens on port 3000 by default; `PORT` accepts an integer from 1 to 65535. Liveness is available at `http://localhost:3000/api/v1/health/live`; PostgreSQL readiness is available at `http://localhost:3000/api/v1/health/ready`; generated OpenAPI is at `http://localhost:3000/api/docs`. Readiness requires `DATABASE_URL` and a responding PostgreSQL server; it does not check Redis or signify production readiness.
+
+For the web preview, run `npm ci` and `npm run dev -- --port 3001` from `apps\web`, then open `http://localhost:3001`. The responsive overview and preview-status routes are a UI foundation only; authentication, API-backed test data, and student-data storage are not implemented.
 
 For the mobile preview, run `npm ci` and `npm start` from `apps\mobile`. Android and iOS development require the corresponding Expo-compatible tools and device or emulator. The app can run offline with two synthetic questions. They are pending review and excluded unless the user explicitly opts in; attempts are stored locally and results are unofficial. Offline practice requires a rebuilt native app with SQLCipher; Expo Go does not include SQLCipher. This preview is not exam-accurate or production-ready. Device recovery, backup behavior and security still require verification.
 

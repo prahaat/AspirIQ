@@ -58,9 +58,9 @@ GITHUB_RUNS_ON = {}
 # Extra label a class needs. Set by the user for trusted or equipped machines only.
 CLASS_LABEL = {}
 # The job classes a bundle can hold, and the tasks each one stands for. Empty dict: no bundle.
-BUNDLE_CLASSES = {"check": ["api", "mobile", "policy", "security"], "database": ["database"]}
+BUNDLE_CLASSES = {"check": ["api", "mobile", "web", "policy", "security"], "database": ["database"]}
 # The order of tasks inside a bundle. A task still runs when an earlier one failed.
-TASK_ORDER = ["api", "mobile", "policy", "security", "database"]
+TASK_ORDER = ["api", "mobile", "web", "policy", "security", "database"]
 # The run-order gate is always part of the routing. It does nothing until GATE_PLACES is set (see features.md).
 CLASSES["gate"] = "GATE_PLACES"
 CLASS_LABEL["gate"] = "GATE_LABEL"
