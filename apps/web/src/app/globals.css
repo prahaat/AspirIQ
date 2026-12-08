@@ -524,6 +524,44 @@ input:focus-visible {
   font-weight: 750;
 }
 
+.question-palette-bookmarked {
+  color: var(--available-text);
+  font-weight: 750;
+}
+
+.bookmark-list {
+  display: grid;
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bookmark-list-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 1rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.bookmark-list-item p {
+  margin: 0.35rem 0;
+}
+
+.bookmark-list-item .bookmark-subject {
+  color: var(--brand);
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+
+.bookmark-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
 .question-fieldset {
   min-width: 0;
   margin: 0;
@@ -692,6 +730,10 @@ input:focus-visible {
 
 @media (max-width: 540px) {
   .feature-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .bookmark-list-item {
     grid-template-columns: 1fr;
   }
 
