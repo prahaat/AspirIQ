@@ -1,22 +1,5 @@
 import Link from "next/link";
-
-const overview = [
-  {
-    label: "Attempts completed",
-    value: "Not connected",
-    caption: "Web attempt history is not available yet.",
-  },
-  {
-    label: "Questions answered",
-    value: "Not connected",
-    caption: "No web question history is stored.",
-  },
-  {
-    label: "Accuracy",
-    value: "Not connected",
-    caption: "Scores will appear when account data is supported.",
-  },
-];
+import WorkspaceMetrics from "./WorkspaceMetrics";
 
 export default function Home() {
   return (
@@ -47,7 +30,7 @@ export default function Home() {
           <h2>Built around your preparation</h2>
           <p>
             Try a short, local practice flow using project-created synthetic
-            examples. It does not request personal information or save
+            examples. It does not request personal information or persist
             learning activity.
           </p>
           <ul className="feature-list">
@@ -64,17 +47,9 @@ export default function Home() {
             <p className="eyebrow">YOUR OVERVIEW</p>
             <h2 id="overview-title">Study snapshot</h2>
           </div>
-          <p>Web account data is not connected.</p>
+          <p>Anonymous sample stats; reset when this page is refreshed.</p>
         </div>
-        <div className="metric-grid">
-          {overview.map((item) => (
-            <article className="metric-card" key={item.label}>
-              <p className="metric-label">{item.label}</p>
-              <p className="metric-value">{item.value}</p>
-              <p className="metric-caption">{item.caption}</p>
-            </article>
-          ))}
-        </div>
+        <WorkspaceMetrics />
       </section>
 
       <section aria-label="Feature availability" className="feature-grid">
