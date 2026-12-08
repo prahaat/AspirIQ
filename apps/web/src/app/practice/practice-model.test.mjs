@@ -62,6 +62,38 @@ test("a single-subject sample shows only that subject", () => {
   ]);
 });
 
+test("topic breakdown groups within subjects and excludes skips from accuracy", () => {
+  const result = scoreSamplePractice(SAMPLE_QUESTIONS, {
+    "sample-physics-speed": "b",
+    "sample-physics-force": "0",
+    "sample-chemistry-oxygen": "a",
+  });
+
+  assert.deepEqual(result.topicBreakdown, [
+    { subject: "Physics", topic: "Motion and forces", correctCount: 1, incorrectCount: 1, skippedCount: 0, accuracyPercent: 50 },
+    { subject: "Physics", topic: "Waves", correctCount: 0, incorrectCount: 0, skippedCount: 1, accuracyPercent: null },
+    { subject: "Chemistry", topic: "Atoms and elements", correctCount: 0, incorrectCount: 1, skippedCount: 1, accuracyPercent: 0 },
+    { subject: "Biology", topic: "Cell biology", correctCount: 0, incorrectCount: 0, skippedCount: 1, accuracyPercent: null },
+    { subject: "Biology", topic: "Genetics", correctCount: 0, incorrectCount: 0, skippedCount: 1, accuracyPercent: null },
+  ]);
+});
+
+test("identically named topics in different subjects remain separate", () => {
+  const [physics, chemistry] = SAMPLE_QUESTIONS;
+  const result = scoreSamplePractice(
+    [{ ...physics, topic: "Shared" }, { ...chemistry, topic: "Shared" }],
+    { [physics.id]: physics.answerId },
+  );
+  assert.deepEqual(result.topicBreakdown, [
+    { subject: "Physics", topic: "Shared", correctCount: 1, incorrectCount: 0, skippedCount: 0, accuracyPercent: 100 },
+    { subject: "Chemistry", topic: "Shared", correctCount: 0, incorrectCount: 0, skippedCount: 1, accuracyPercent: null },
+  ]);
+  assert.throws(
+    () => scoreSamplePractice([{ ...physics, topic: " " }], {}),
+    /Invalid topic/,
+  );
+});
+
 test("multi-correct preview scoring requires an exact answer match", () => {
   const question = SAMPLE_QUESTIONS.find(
     (item) => item.type === "multi-correct",

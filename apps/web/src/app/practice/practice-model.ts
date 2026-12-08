@@ -3,6 +3,7 @@ export type PracticeSubject = "Physics" | "Chemistry" | "Biology";
 interface PracticeQuestionBase {
   id: string;
   subject: PracticeSubject;
+  topic: string;
   prompt: string;
 }
 
@@ -48,12 +49,20 @@ export interface PracticeOutcome {
   correct: boolean;
 }
 
-export interface PracticeSubjectBreakdown {
-  subject: PracticeSubject;
+export interface PracticeBreakdownMetrics {
   correctCount: number;
   incorrectCount: number;
   skippedCount: number;
   accuracyPercent: number | null;
+}
+
+export interface PracticeSubjectBreakdown extends PracticeBreakdownMetrics {
+  subject: PracticeSubject;
+}
+
+export interface PracticeTopicBreakdown extends PracticeBreakdownMetrics {
+  subject: PracticeSubject;
+  topic: string;
 }
 
 export interface PracticeResult {
@@ -63,6 +72,7 @@ export interface PracticeResult {
   accuracyPercent: number | null;
   outcomes: readonly PracticeOutcome[];
   subjectBreakdown: readonly PracticeSubjectBreakdown[];
+  topicBreakdown: readonly PracticeTopicBreakdown[];
 }
 
 export const SAMPLE_QUESTIONS: readonly PracticeQuestion[] = [
@@ -70,6 +80,7 @@ export const SAMPLE_QUESTIONS: readonly PracticeQuestion[] = [
     id: "sample-physics-speed",
     type: "single-choice",
     subject: "Physics",
+    topic: "Motion and forces",
     prompt:
       "A model cart travels 12 metres in 3 seconds at a steady speed. What is its speed?",
     options: [
@@ -84,6 +95,7 @@ export const SAMPLE_QUESTIONS: readonly PracticeQuestion[] = [
     id: "sample-chemistry-oxygen",
     type: "single-choice",
     subject: "Chemistry",
+    topic: "Atoms and elements",
     prompt:
       "One molecule of oxygen gas is written O₂. How many oxygen atoms does it contain?",
     options: [
@@ -98,6 +110,7 @@ export const SAMPLE_QUESTIONS: readonly PracticeQuestion[] = [
     id: "sample-chemistry-noble-gases",
     type: "multi-correct",
     subject: "Chemistry",
+    topic: "Atoms and elements",
     prompt: "Which of these are noble gases at room temperature?",
     options: [
       { id: "a", text: "Helium" },
@@ -111,6 +124,7 @@ export const SAMPLE_QUESTIONS: readonly PracticeQuestion[] = [
     id: "sample-biology-photosynthesis",
     type: "single-choice",
     subject: "Biology",
+    topic: "Cell biology",
     prompt:
       "Which cell structure is the main site of photosynthesis in a plant cell?",
     options: [
@@ -125,6 +139,7 @@ export const SAMPLE_QUESTIONS: readonly PracticeQuestion[] = [
     id: "sample-biology-heredity",
     type: "single-choice",
     subject: "Biology",
+    topic: "Genetics",
     prompt:
       "Which molecule stores hereditary information in most living organisms?",
     options: [
@@ -139,6 +154,7 @@ export const SAMPLE_QUESTIONS: readonly PracticeQuestion[] = [
     id: "sample-physics-sound-vacuum",
     type: "assertion-reason",
     subject: "Physics",
+    topic: "Waves",
     prompt: "Select the relationship that best explains these statements.",
     assertion:
       "Sound cannot travel through a vacuum.",
@@ -167,6 +183,7 @@ export const SAMPLE_QUESTIONS: readonly PracticeQuestion[] = [
     id: "sample-physics-force",
     type: "numerical",
     subject: "Physics",
+    topic: "Motion and forces",
     prompt:
       "A sample object with mass 2 kg accelerates at 3 m/s². What is the net force?",
     answerValue: 6,
@@ -190,6 +207,30 @@ export function hasPracticeResponse(
   );
 }
 
+type BreakdownCounts = Omit<PracticeBreakdownMetrics, "accuracyPercent">;
+
+function addOutcome(counts: BreakdownCounts, outcome: PracticeOutcome): void {
+  if (outcome.correct) {
+    counts.correctCount += 1;
+  } else if (
+    outcome.selectedOptionIds.length > 0 ||
+    outcome.numericResponse !== null
+  ) {
+    counts.incorrectCount += 1;
+  } else {
+    counts.skippedCount += 1;
+  }
+}
+
+function breakdownMetrics(counts: BreakdownCounts): PracticeBreakdownMetrics {
+  const answered = counts.correctCount + counts.incorrectCount;
+  return {
+    ...counts,
+    accuracyPercent:
+      answered === 0 ? null : Math.round((counts.correctCount / answered) * 100),
+  };
+}
+
 export function scoreSamplePractice(
   questions: readonly PracticeQuestion[],
   responses: Readonly<Record<string, PracticeResponse | undefined>>,
@@ -204,6 +245,10 @@ export function scoreSamplePractice(
       throw new Error(`Duplicate question ID: ${question.id}`);
     }
     questionIds.add(question.id);
+
+    if (!question.topic.trim()) {
+      throw new Error(`Invalid topic for question ${question.id}`);
+    }
 
     const response = responses[question.id] ?? null;
     if (question.type === "numerical") {
@@ -295,10 +340,8 @@ export function scoreSamplePractice(
       outcome.selectedOptionIds.length > 0 || outcome.numericResponse !== null,
   ).length;
   const correctCount = outcomes.filter((outcome) => outcome.correct).length;
-  const subjectCounts = new Map<
-    PracticeSubject,
-    { correctCount: number; incorrectCount: number; skippedCount: number }
-  >();
+  const subjectCounts = new Map<PracticeSubject, BreakdownCounts>();
+  const topicCounts = new Map<PracticeSubject, Map<string, BreakdownCounts>>();
 
   questions.forEach((question, index) => {
     let counts = subjectCounts.get(question.subject);
@@ -307,28 +350,33 @@ export function scoreSamplePractice(
       subjectCounts.set(question.subject, counts);
     }
 
-    const outcome = outcomes[index];
-    if (outcome.correct) {
-      counts.correctCount += 1;
-    } else if (
-      outcome.selectedOptionIds.length > 0 ||
-      outcome.numericResponse !== null
-    ) {
-      counts.incorrectCount += 1;
-    } else {
-      counts.skippedCount += 1;
+    let subjectTopics = topicCounts.get(question.subject);
+    if (!subjectTopics) {
+      subjectTopics = new Map();
+      topicCounts.set(question.subject, subjectTopics);
     }
+
+    let topicCount = subjectTopics.get(question.topic);
+    if (!topicCount) {
+      topicCount = { correctCount: 0, incorrectCount: 0, skippedCount: 0 };
+      subjectTopics.set(question.topic, topicCount);
+    }
+
+    addOutcome(counts, outcomes[index]);
+    addOutcome(topicCount, outcomes[index]);
   });
 
-  const subjectBreakdown = Array.from(subjectCounts, ([subject, counts]) => {
-    const answered = counts.correctCount + counts.incorrectCount;
-    return {
+  const subjectBreakdown = Array.from(subjectCounts, ([subject, counts]) => ({
+    subject,
+    ...breakdownMetrics(counts),
+  }));
+  const topicBreakdown = Array.from(topicCounts, ([subject, topics]) =>
+    Array.from(topics, ([topic, counts]) => ({
       subject,
-      ...counts,
-      accuracyPercent:
-        answered === 0 ? null : Math.round((counts.correctCount / answered) * 100),
-    };
-  });
+      topic,
+      ...breakdownMetrics(counts),
+    })),
+  ).flat();
 
   return {
     correctCount,
@@ -340,5 +388,6 @@ export function scoreSamplePractice(
         : Math.round((correctCount / answeredCount) * 100),
     outcomes,
     subjectBreakdown,
+    topicBreakdown,
   };
 }
