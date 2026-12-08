@@ -8,6 +8,10 @@ import {
 } from "../dist/identity/email-verification.js";
 import { Registration } from "../dist/identity/registration.js";
 import { hashPassword, verifyPassword } from "../dist/identity/password.js";
+import {
+  AuthenticationFailedError,
+  PasswordAuthentication,
+} from "../dist/identity/password-authentication.js";
 
 const connectionString = process.env.DATABASE_URL;
 if (!connectionString)
@@ -20,6 +24,7 @@ if (!/^aspiriq_test_[a-z0-9_]+$/.test(database)) {
 const pool = new pg.Pool({ connectionString });
 const verification = new EmailVerification(pool);
 const registration = new Registration(pool);
+const authentication = new PasswordAuthentication(pool);
 const users = [];
 const roleId = randomUUID();
 const extraRoleId = randomUUID();
@@ -169,6 +174,81 @@ test("registration creates a pending account and verification activates it", asy
   );
 });
 
+test("only verified active accounts authenticate with their current password", async () => {
+  const email = `${randomUUID()}@example.test`;
+  const issued = await registration.createPending({ email }, 300);
+  users.push(issued.userId);
+  await assert.rejects(
+    authentication.authenticate(email, details.password),
+    AuthenticationFailedError,
+  );
+  await assert.rejects(
+    authentication.authenticate(
+      `${randomUUID()}@example.test`,
+      details.password,
+    ),
+    AuthenticationFailedError,
+  );
+  await verification.verify(issued.token, details);
+  assert.equal(
+    await authentication.authenticate(email.toUpperCase(), details.password),
+    issued.userId,
+  );
+  await assert.rejects(
+    authentication.authenticate(email, "wrong password"),
+    AuthenticationFailedError,
+  );
+  await pool.query("UPDATE app_user SET status = 'disabled' WHERE id = $1", [
+    issued.userId,
+  ]);
+  await assert.rejects(
+    authentication.authenticate(email, details.password),
+    AuthenticationFailedError,
+  );
+});
+
+test("authentication rechecks database changes made during password verification", async () => {
+  const email = `${randomUUID()}@example.test`;
+  const issued = await registration.createPending({ email }, 300);
+  users.push(issued.userId);
+  await verification.verify(issued.token, details);
+  const saved = await pool.query(
+    "SELECT password_hash FROM password_credential WHERE user_id = $1",
+    [issued.userId],
+  );
+  const originalHash = saved.rows[0].password_hash;
+  const replacementHash = await hashPassword("new password");
+
+  for (const change of [
+    () =>
+      pool.query(
+        "UPDATE password_credential SET password_hash = $1 WHERE user_id = $2",
+        [replacementHash, issued.userId],
+      ),
+    () =>
+      pool.query("UPDATE app_user SET status = 'disabled' WHERE id = $1", [
+        issued.userId,
+      ]),
+  ]) {
+    let queries = 0;
+    const racingAuthentication = new PasswordAuthentication({
+      async query(...args) {
+        queries += 1;
+        if (queries === 2) await change();
+        return pool.query(...args);
+      },
+    });
+    await assert.rejects(
+      racingAuthentication.authenticate(email, details.password),
+      AuthenticationFailedError,
+    );
+    await pool.query(
+      "UPDATE password_credential SET password_hash = $1 WHERE user_id = $2",
+      [originalHash, issued.userId],
+    );
+  }
+});
+
 test("case-insensitive duplicate registration leaves no orphan account", async () => {
   const email = `${randomUUID()}@example.test`;
   const issued = await registration.createPending({ email }, 300);
@@ -276,6 +356,14 @@ test("the email owner can reclaim a legacy pending account and replace its passw
   assert.equal(
     await verifyPassword("attacker password", saved.rows[0].password_hash),
     false,
+  );
+  assert.equal(
+    await authentication.authenticate(user.email, "owner password"),
+    user.userId,
+  );
+  await assert.rejects(
+    authentication.authenticate(user.email, "attacker password"),
+    AuthenticationFailedError,
   );
   await assert.rejects(
     verification.verify(old.token, details),
