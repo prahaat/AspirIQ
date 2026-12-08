@@ -20,6 +20,7 @@ type QuestionPaletteProps = {
   questions: readonly PracticeQuestion[];
   responses: Readonly<Record<string, string | null>>;
   reviewedQuestionIds: ReadonlySet<string>;
+  bookmarkedQuestionIds: ReadonlySet<string>;
   currentQuestionId: string | undefined;
   onSelect: (index: number) => void;
 };
@@ -35,6 +36,7 @@ function QuestionPalette({
   questions,
   responses,
   reviewedQuestionIds,
+  bookmarkedQuestionIds,
   currentQuestionId,
   onSelect,
 }: QuestionPaletteProps) {
@@ -44,9 +46,11 @@ function QuestionPalette({
         {questions.map((question, index) => {
           const answered = Boolean(responses[question.id]);
           const markedForReview = reviewedQuestionIds.has(question.id);
+          const bookmarked = bookmarkedQuestionIds.has(question.id);
           const status = [
             answered ? "Answered" : "Not answered",
             ...(markedForReview ? ["Marked for review"] : []),
+            ...(bookmarked ? ["Bookmarked"] : []),
           ].join(", ");
           const current = question.id === currentQuestionId;
 
@@ -65,6 +69,11 @@ function QuestionPalette({
                 </span>
                 {markedForReview && (
                   <span className="question-palette-review">For review</span>
+                )}
+                {bookmarked && (
+                  <span className="question-palette-bookmarked">
+                    Bookmarked
+                  </span>
                 )}
               </button>
             </li>
@@ -91,7 +100,11 @@ function PracticeTimer({ remainingSeconds }: { remainingSeconds: number }) {
 }
 
 export default function PracticeDemo() {
-  const { recordSampleAttempt } = usePreviewSession();
+  const {
+    recordSampleAttempt,
+    bookmarkedQuestionIds,
+    toggleSampleBookmark,
+  } = usePreviewSession();
   const [selection, setSelection] = useState<Selection>("All subjects");
   const [screen, setScreen] = useState<Screen>("setup");
   const [questions, setQuestions] = useState<readonly PracticeQuestion[]>([]);
@@ -107,9 +120,13 @@ export default function PracticeDemo() {
   const [remainingSeconds, setRemainingSeconds] = useState<number | null>(null);
   const [autoSubmitted, setAutoSubmitted] = useState(false);
   const submissionStarted = useRef(false);
+  const bookmarkedQuestions = SAMPLE_QUESTIONS.filter((question) =>
+    bookmarkedQuestionIds.has(question.id),
+  );
 
-  function startPractice() {
-    const selectedQuestions = getPracticeQuestions(selection);
+  function startPractice(
+    selectedQuestions: readonly PracticeQuestion[] = getPracticeQuestions(selection),
+  ) {
     const durationSeconds = selectedQuestions.length * 60;
     setQuestions(selectedQuestions);
     setResponses(
@@ -210,7 +227,7 @@ export default function PracticeDemo() {
           </div>
           <button
             className="button button-primary"
-            onClick={startPractice}
+            onClick={() => startPractice()}
             type="button"
           >
             Start sample
@@ -219,6 +236,50 @@ export default function PracticeDemo() {
             Answers are held in page memory only. Refreshing or leaving may
             clear them.
           </p>
+        </section>
+
+        <section aria-labelledby="bookmarks-title" className="practice-panel">
+          <h2 id="bookmarks-title">Saved sample questions</h2>
+          {bookmarkedQuestions.length === 0 ? (
+            <p className="supporting-note">
+              No bookmarks yet. Save a sample question during practice to
+              revisit it in this app session.
+            </p>
+          ) : (
+            <>
+              <p className="supporting-note">
+                These synthetic bookmarks last until this app session ends or
+                the page is refreshed.
+              </p>
+              <ol className="bookmark-list">
+                {bookmarkedQuestions.map((question) => (
+                  <li className="bookmark-list-item" key={question.id}>
+                    <div>
+                      <p className="bookmark-subject">{question.subject}</p>
+                      <p>{question.prompt}</p>
+                    </div>
+                    <div className="bookmark-actions">
+                      <button
+                        className="button button-primary"
+                        onClick={() => startPractice([question])}
+                        type="button"
+                      >
+                        Practice {question.subject} sample
+                      </button>
+                      <button
+                        aria-label={`Remove ${question.subject} bookmark`}
+                        className="button button-secondary"
+                        onClick={() => toggleSampleBookmark(question.id)}
+                        type="button"
+                      >
+                        Remove
+                      </button>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            </>
+          )}
         </section>
 
         <Link className="text-link" href="/">
@@ -255,6 +316,7 @@ export default function PracticeDemo() {
             questions={questions}
             responses={responses}
             reviewedQuestionIds={reviewedQuestionIds}
+            bookmarkedQuestionIds={bookmarkedQuestionIds}
           />
           <fieldset className="question-fieldset">
             <legend>{currentQuestion.prompt}</legend>
@@ -282,26 +344,38 @@ export default function PracticeDemo() {
             </div>
           </fieldset>
 
-          <button
-            aria-pressed={reviewedQuestionIds.has(currentQuestion.id)}
-            className="button button-secondary"
-            onClick={() =>
-              setReviewedQuestionIds((previous) => {
-                const next = new Set(previous);
-                if (next.has(currentQuestion.id)) {
-                  next.delete(currentQuestion.id);
-                } else {
-                  next.add(currentQuestion.id);
-                }
-                return next;
-              })
-            }
-            type="button"
-          >
-            {reviewedQuestionIds.has(currentQuestion.id)
-              ? "Remove review mark"
-              : "Mark for review"}
-          </button>
+          <div className="practice-controls">
+            <button
+              aria-pressed={reviewedQuestionIds.has(currentQuestion.id)}
+              className="button button-secondary"
+              onClick={() =>
+                setReviewedQuestionIds((previous) => {
+                  const next = new Set(previous);
+                  if (next.has(currentQuestion.id)) {
+                    next.delete(currentQuestion.id);
+                  } else {
+                    next.add(currentQuestion.id);
+                  }
+                  return next;
+                })
+              }
+              type="button"
+            >
+              {reviewedQuestionIds.has(currentQuestion.id)
+                ? "Remove review mark"
+                : "Mark for review"}
+            </button>
+            <button
+              aria-pressed={bookmarkedQuestionIds.has(currentQuestion.id)}
+              className="button button-secondary"
+              onClick={() => toggleSampleBookmark(currentQuestion.id)}
+              type="button"
+            >
+              {bookmarkedQuestionIds.has(currentQuestion.id)
+                ? "Remove bookmark"
+                : "Bookmark for later"}
+            </button>
+          </div>
 
           <div className="practice-controls">
             <button
@@ -368,11 +442,13 @@ export default function PracticeDemo() {
             questions={questions}
             responses={responses}
             reviewedQuestionIds={reviewedQuestionIds}
+            bookmarkedQuestionIds={bookmarkedQuestionIds}
           />
           <ol className="review-list">
             {questions.map((question, index) => {
               const answered = Boolean(responses[question.id]);
               const markedForReview = reviewedQuestionIds.has(question.id);
+              const bookmarked = bookmarkedQuestionIds.has(question.id);
               return (
                 <li key={question.id}>
                   <button
@@ -389,6 +465,7 @@ export default function PracticeDemo() {
                     <span className="review-status">
                       {answered ? "Answered" : "Not answered"}
                       {markedForReview ? " · Marked for review" : ""}
+                      {bookmarked ? " · Bookmarked" : ""}
                     </span>
                   </button>
                 </li>
