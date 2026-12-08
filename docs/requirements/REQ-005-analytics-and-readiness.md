@@ -8,6 +8,8 @@
 
 Iterations 1–2 require a dashboard with the student's name/basic statistics and subject/topic test breakdowns; define exact fields, calculation rules and empty states in acceptance criteria before implementation. The acceptance criteria below cover the Iteration 4 analytics/readiness scope.
 
+The synthetic web preview shows per-subject correct, incorrect and skipped counts for the current sample, with accuracy calculated over answered questions only and unavailable when none were answered. This is local, unofficial and not a production or topic-level breakdown; the acceptance criteria and production rules remain pending.
+
 ## Acceptance
 
 - **AC-1:** Given one or more scored attempts exist, when a student requests an overview or trend, then aggregates are scoped to that student/exam/time range and show their calculation window and `computedAt`.

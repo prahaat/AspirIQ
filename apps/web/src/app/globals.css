@@ -709,6 +709,47 @@ input:focus-visible {
   gap: 1rem;
 }
 
+.subject-breakdown-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.subject-breakdown-card {
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: 0.7rem;
+}
+
+.subject-breakdown-card h3 {
+  margin: 0 0 0.75rem;
+  font-size: 1rem;
+}
+
+.subject-breakdown-card dl {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0;
+}
+
+.subject-breakdown-card dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.subject-breakdown-card dt {
+  color: var(--muted);
+}
+
+.subject-breakdown-card dd {
+  margin: 0;
+  font-weight: 700;
+}
+
 .result-list {
   gap: 1.25rem;
 }

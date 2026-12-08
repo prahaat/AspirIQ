@@ -634,6 +634,33 @@ export default function PracticeDemo() {
             <p className="metric-value">{result.skippedCount}</p>
           </article>
         </section>
+        <section aria-labelledby="subject-breakdown-title" className="practice-panel">
+          <h2 id="subject-breakdown-title">This sample by subject</h2>
+          <p className="supporting-note">
+            Unofficial results for this sample only. Accuracy uses answered
+            questions; skipped questions are excluded.
+          </p>
+          <ul className="subject-breakdown-list">
+            {result.subjectBreakdown.map((breakdown) => (
+              <li className="subject-breakdown-card" key={breakdown.subject}>
+                <h3>{breakdown.subject}</h3>
+                <dl>
+                  <div><dt>Correct</dt><dd>{breakdown.correctCount}</dd></div>
+                  <div><dt>Incorrect</dt><dd>{breakdown.incorrectCount}</dd></div>
+                  <div><dt>Skipped</dt><dd>{breakdown.skippedCount}</dd></div>
+                  <div>
+                    <dt>Accuracy of answered</dt>
+                    <dd>
+                      {breakdown.accuracyPercent === null
+                        ? "Not available"
+                        : `${breakdown.accuracyPercent}%`}
+                    </dd>
+                  </div>
+                </dl>
+              </li>
+            ))}
+          </ul>
+        </section>
         <section aria-label="Answer review" className="practice-panel">
           <ol className="result-list">
             {questions.map((question, index) => {

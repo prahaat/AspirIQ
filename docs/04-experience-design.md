@@ -88,5 +88,6 @@ ADMIN QUESTION QUALITY
 - The web sample's multi-correct example uses exact-match scoring with no partial credit; this is a preview-only rule, not a published scoring policy or registered production capability.
 - The web sample's assertion-reason example displays separate Assertion and Reason statements and uses ordinary single-choice scoring; this preview does not implement a production capability.
 - The web sample's numerical example accepts a number without a unit and uses exact numeric matching with no tolerance; this preview-only rule is not a published scoring policy or registered production capability.
+- The sample result shows subject-level correct, incorrect and skipped counts for that attempt only. Accuracy excludes skips and is unavailable with no answers; this is not account-backed or topic analysis.
 - Define localized strings, pluralization, right-to-left layouts when a locale is supported, time zones for display, and UTC for storage. Never infer a user's result from missing or stale data.
 - Student and admin screens must pass WCAG 2.2 AA web checks and platform screen-reader/scalable-text tests on the approved device matrix. Native SQL encryption, offline results, typography, iconography, final branding, legal copy, and retention policies remain approval-dependent.

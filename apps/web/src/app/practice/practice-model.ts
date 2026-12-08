@@ -48,12 +48,21 @@ export interface PracticeOutcome {
   correct: boolean;
 }
 
+export interface PracticeSubjectBreakdown {
+  subject: PracticeSubject;
+  correctCount: number;
+  incorrectCount: number;
+  skippedCount: number;
+  accuracyPercent: number | null;
+}
+
 export interface PracticeResult {
   correctCount: number;
   answeredCount: number;
   skippedCount: number;
   accuracyPercent: number | null;
   outcomes: readonly PracticeOutcome[];
+  subjectBreakdown: readonly PracticeSubjectBreakdown[];
 }
 
 export const SAMPLE_QUESTIONS: readonly PracticeQuestion[] = [
@@ -286,6 +295,40 @@ export function scoreSamplePractice(
       outcome.selectedOptionIds.length > 0 || outcome.numericResponse !== null,
   ).length;
   const correctCount = outcomes.filter((outcome) => outcome.correct).length;
+  const subjectCounts = new Map<
+    PracticeSubject,
+    { correctCount: number; incorrectCount: number; skippedCount: number }
+  >();
+
+  questions.forEach((question, index) => {
+    let counts = subjectCounts.get(question.subject);
+    if (!counts) {
+      counts = { correctCount: 0, incorrectCount: 0, skippedCount: 0 };
+      subjectCounts.set(question.subject, counts);
+    }
+
+    const outcome = outcomes[index];
+    if (outcome.correct) {
+      counts.correctCount += 1;
+    } else if (
+      outcome.selectedOptionIds.length > 0 ||
+      outcome.numericResponse !== null
+    ) {
+      counts.incorrectCount += 1;
+    } else {
+      counts.skippedCount += 1;
+    }
+  });
+
+  const subjectBreakdown = Array.from(subjectCounts, ([subject, counts]) => {
+    const answered = counts.correctCount + counts.incorrectCount;
+    return {
+      subject,
+      ...counts,
+      accuracyPercent:
+        answered === 0 ? null : Math.round((counts.correctCount / answered) * 100),
+    };
+  });
 
   return {
     correctCount,
@@ -296,5 +339,6 @@ export function scoreSamplePractice(
         ? null
         : Math.round((correctCount / answeredCount) * 100),
     outcomes,
+    subjectBreakdown,
   };
 }
