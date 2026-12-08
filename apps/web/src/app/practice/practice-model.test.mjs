@@ -40,6 +40,28 @@ test("accuracy is unavailable when every question is skipped", () => {
   assert.equal(result.skippedCount, 1);
 });
 
+test("subject breakdown counts correct, incorrect and skipped answers per subject", () => {
+  const result = scoreSamplePractice(SAMPLE_QUESTIONS, {
+    "sample-physics-speed": "b",
+    "sample-physics-force": "0",
+    "sample-chemistry-oxygen": "a",
+    "sample-chemistry-noble-gases": ["a", "c"],
+  });
+
+  assert.deepEqual(result.subjectBreakdown, [
+    { subject: "Physics", correctCount: 1, incorrectCount: 1, skippedCount: 1, accuracyPercent: 50 },
+    { subject: "Chemistry", correctCount: 1, incorrectCount: 1, skippedCount: 0, accuracyPercent: 50 },
+    { subject: "Biology", correctCount: 0, incorrectCount: 0, skippedCount: 2, accuracyPercent: null },
+  ]);
+});
+
+test("a single-subject sample shows only that subject", () => {
+  const result = scoreSamplePractice(getPracticeQuestions("Biology"), {});
+  assert.deepEqual(result.subjectBreakdown, [
+    { subject: "Biology", correctCount: 0, incorrectCount: 0, skippedCount: 2, accuracyPercent: null },
+  ]);
+});
+
 test("multi-correct preview scoring requires an exact answer match", () => {
   const question = SAMPLE_QUESTIONS.find(
     (item) => item.type === "multi-correct",

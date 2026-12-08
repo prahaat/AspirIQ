@@ -20,6 +20,7 @@ The API foundation has focused liveness, safe error envelope, port-validation an
 | REQ-004 AC-1 PYQ filters preserve year/provenance | API contract and database integration tests | Not implemented |
 | REQ-004 AC-2 adaptive selection uses recorded policy | Unit policy tests; test-generation integration | Not implemented |
 | REQ-004 AC-3 non-repeat shortage is explicit | Unit selection tests; API negative contract test | Not implemented |
+| REQ-005 Iteration 2 subject/topic breakdown (acceptance criteria pending) | Define production criteria; unit aggregation, API ownership and result E2E tests | Preview only: web scoring tests cover subject counts and answered-only accuracy for one synthetic sample, including empty and single-subject cases. Topic breakdowns, persisted results and production criteria remain pending. |
 | REQ-005 AC-1 overview/trends are scoped and report window/freshness | Unit aggregation tests; API ownership and response contract | Partial preview only: dashboard counts synthetic attempts in current in-memory app session; not account-scoped, persisted, or server-backed. |
 | REQ-005 AC-2 stale/insufficient evidence is clearly disclosed | Unit aggregation tests; API contract | Not implemented |
 | REQ-005 AC-3 readiness includes model version/time/uncertainty | Unit calculation tests; API contract and E2E chart accessibility checks | Not implemented |
