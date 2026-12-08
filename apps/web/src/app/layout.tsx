@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import "./globals.css";
+import { PreviewSessionProvider } from "./preview-session";
 
 export const metadata: Metadata = {
   title: {
@@ -14,7 +15,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    <html data-scroll-behavior="smooth" lang="en">
       <body>
         <a className="skip-link" href="#main-content">
           Skip to content
@@ -33,7 +34,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           </div>
         </header>
         <main className="main-content" id="main-content">
-          {children}
+          <PreviewSessionProvider>{children}</PreviewSessionProvider>
         </main>
         <footer className="site-footer">
           <p>

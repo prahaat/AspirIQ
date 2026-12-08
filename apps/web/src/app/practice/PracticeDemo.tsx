@@ -10,6 +10,7 @@ import {
   type PracticeResult,
   type PracticeSubject,
 } from "./practice-model";
+import { usePreviewSession } from "../preview-session";
 
 type Screen = "setup" | "questions" | "review" | "result";
 type Selection = PracticeSubject | "All subjects";
@@ -22,6 +23,7 @@ const selections: readonly Selection[] = [
 ];
 
 export default function PracticeDemo() {
+  const { recordSampleAttempt } = usePreviewSession();
   const [selection, setSelection] = useState<Selection>("All subjects");
   const [screen, setScreen] = useState<Screen>("setup");
   const [questions, setQuestions] = useState<readonly PracticeQuestion[]>([]);
@@ -43,7 +45,13 @@ export default function PracticeDemo() {
   }
 
   function submitPractice() {
-    setResult(scoreSamplePractice(questions, responses));
+    const sampleResult = scoreSamplePractice(questions, responses);
+    recordSampleAttempt({
+      questionCount: sampleResult.outcomes.length,
+      answeredCount: sampleResult.answeredCount,
+      correctCount: sampleResult.correctCount,
+    });
+    setResult(sampleResult);
     setScreen("result");
   }
 
@@ -261,7 +269,8 @@ export default function PracticeDemo() {
           <p className="eyebrow">UNOFFICIAL LOCAL RESULT</p>
           <h1 id="result-title">Sample complete</h1>
           <p className="lead">
-            This result is for the synthetic preview only and is not stored.
+            This synthetic result stays in the current app session only and is
+            not sent to a server.
           </p>
         </section>
         <section aria-label="Sample score" className="result-grid">
