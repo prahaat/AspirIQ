@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
   getPracticeQuestions,
+  hasPracticeResponse,
   SAMPLE_QUESTIONS,
   scoreSamplePractice,
 } from "./practice-model.ts";
@@ -11,13 +12,14 @@ test("subject selection returns only matching synthetic questions", () => {
 
   assert.equal(biologyQuestions.length, 2);
   assert.ok(biologyQuestions.every((question) => question.subject === "Biology"));
-  assert.equal(getPracticeQuestions("All subjects").length, 4);
+  assert.equal(getPracticeQuestions("Chemistry").length, 2);
+  assert.equal(getPracticeQuestions("All subjects").length, 5);
 });
 
 test("scoring counts skipped answers separately from accuracy", () => {
-  const [physics, chemistry, biology] = SAMPLE_QUESTIONS;
+  const [physics, chemistry, multiCorrect] = SAMPLE_QUESTIONS;
   const result = scoreSamplePractice(
-    [physics, chemistry, biology],
+    [physics, chemistry, multiCorrect],
     {
       [physics.id]: physics.answerId,
       [chemistry.id]: "a",
@@ -37,11 +39,68 @@ test("accuracy is unavailable when every question is skipped", () => {
   assert.equal(result.skippedCount, 1);
 });
 
+test("multi-correct preview scoring requires an exact answer match", () => {
+  const question = SAMPLE_QUESTIONS.find(
+    (item) => item.type === "multi-correct",
+  );
+  assert.ok(question);
+
+  const exactMatch = scoreSamplePractice([question], {
+    [question.id]: ["a", "c"],
+  });
+  assert.equal(exactMatch.correctCount, 1);
+  assert.equal(exactMatch.accuracyPercent, 100);
+
+  const reversedMatch = scoreSamplePractice([question], {
+    [question.id]: ["c", "a"],
+  });
+  assert.equal(reversedMatch.correctCount, 1);
+
+  const partialMatch = scoreSamplePractice([question], {
+    [question.id]: ["a"],
+  });
+  assert.equal(partialMatch.correctCount, 0);
+  assert.equal(partialMatch.answeredCount, 1);
+  assert.equal(partialMatch.accuracyPercent, 0);
+
+  const extraOption = scoreSamplePractice([question], {
+    [question.id]: ["a", "b", "c"],
+  });
+  assert.equal(extraOption.correctCount, 0);
+});
+
+test("empty multi-select responses are skipped and duplicate options are rejected", () => {
+  const question = SAMPLE_QUESTIONS.find(
+    (item) => item.type === "multi-correct",
+  );
+  assert.ok(question);
+
+  const result = scoreSamplePractice([question], {
+    [question.id]: [],
+  });
+  assert.equal(hasPracticeResponse([]), false);
+  assert.equal(result.answeredCount, 0);
+  assert.equal(result.skippedCount, 1);
+
+  assert.throws(
+    () => scoreSamplePractice([question], { [question.id]: ["a", "a"] }),
+    /Invalid response/,
+  );
+  assert.throws(
+    () => scoreSamplePractice([{ ...question, answerIds: ["a"] }], {}),
+    /Invalid options or answer/,
+  );
+});
+
 test("invalid responses and empty sessions are rejected", () => {
   const question = SAMPLE_QUESTIONS[0];
 
   assert.throws(
     () => scoreSamplePractice([question], { [question.id]: "unknown" }),
+    /Invalid response/,
+  );
+  assert.throws(
+    () => scoreSamplePractice([question], { [question.id]: ["a"] }),
     /Invalid response/,
   );
   assert.throws(

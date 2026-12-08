@@ -4,10 +4,12 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   getPracticeQuestions,
+  hasPracticeResponse,
   SAMPLE_QUESTIONS,
   scoreSamplePractice,
   type PracticeQuestion,
   type PracticeResult,
+  type PracticeResponse,
   type PracticeSubject,
 } from "./practice-model";
 import { formatPracticeTime, getRemainingSeconds } from "./practice-timer";
@@ -18,7 +20,7 @@ type Selection = PracticeSubject | "All subjects";
 
 type QuestionPaletteProps = {
   questions: readonly PracticeQuestion[];
-  responses: Readonly<Record<string, string | null>>;
+  responses: Readonly<Record<string, PracticeResponse>>;
   reviewedQuestionIds: ReadonlySet<string>;
   bookmarkedQuestionIds: ReadonlySet<string>;
   currentQuestionId: string | undefined;
@@ -44,7 +46,7 @@ function QuestionPalette({
     <nav aria-label="Question palette">
       <ol className="question-palette">
         {questions.map((question, index) => {
-          const answered = Boolean(responses[question.id]);
+          const answered = hasPracticeResponse(responses[question.id]);
           const markedForReview = reviewedQuestionIds.has(question.id);
           const bookmarked = bookmarkedQuestionIds.has(question.id);
           const status = [
@@ -109,7 +111,7 @@ export default function PracticeDemo() {
   const [screen, setScreen] = useState<Screen>("setup");
   const [questions, setQuestions] = useState<readonly PracticeQuestion[]>([]);
   const [responses, setResponses] = useState<
-    Readonly<Record<string, string | null>>
+    Readonly<Record<string, PracticeResponse>>
   >({});
   const [reviewedQuestionIds, setReviewedQuestionIds] = useState<
     ReadonlySet<string>
@@ -190,6 +192,36 @@ export default function PracticeDemo() {
   const currentAnswer = currentQuestion
     ? (responses[currentQuestion.id] ?? null)
     : null;
+
+  function updateAnswer(optionId: string, checked: boolean) {
+    const question = currentQuestion;
+    if (!question) return;
+
+    if (question.type === "single-choice") {
+      setResponses((previous) => ({
+        ...previous,
+        [question.id]: checked ? optionId : null,
+      }));
+      return;
+    }
+
+    setResponses((previous) => {
+      const currentResponse = previous[question.id];
+      const selectedIds = Array.isArray(currentResponse)
+        ? currentResponse
+        : [];
+      const nextSelectedIds = checked
+        ? selectedIds.includes(optionId)
+          ? selectedIds
+          : [...selectedIds, optionId]
+        : selectedIds.filter((selectedId) => selectedId !== optionId);
+
+      return {
+        ...previous,
+        [question.id]: nextSelectedIds.length ? nextSelectedIds : null,
+      };
+    });
+  }
 
   if (screen === "setup") {
     return (
@@ -319,28 +351,44 @@ export default function PracticeDemo() {
             bookmarkedQuestionIds={bookmarkedQuestionIds}
           />
           <fieldset className="question-fieldset">
-            <legend>{currentQuestion.prompt}</legend>
+            <legend>
+              {currentQuestion.prompt}
+              {currentQuestion.type === "multi-correct" && (
+                <span className="question-instruction">
+                  Select all that apply. This preview requires an exact match;
+                  there is no partial credit.
+                </span>
+              )}
+            </legend>
             <div className="answer-list">
-              {currentQuestion.options.map((option) => (
-                <label
-                  className={`answer-option${currentAnswer === option.id ? " answer-option-selected" : ""}`}
-                  key={option.id}
-                >
-                  <input
-                    checked={currentAnswer === option.id}
-                    name={currentQuestion.id}
-                    onChange={() =>
-                      setResponses((previous) => ({
-                        ...previous,
-                        [currentQuestion.id]: option.id,
-                      }))
-                    }
-                    type="radio"
-                    value={option.id}
-                  />
-                  <span>{option.text}</span>
-                </label>
-              ))}
+              {currentQuestion.options.map((option) => {
+                const checked =
+                  currentQuestion.type === "single-choice"
+                    ? currentAnswer === option.id
+                    : Array.isArray(currentAnswer) &&
+                      currentAnswer.includes(option.id);
+                return (
+                  <label
+                    className={`answer-option${checked ? " answer-option-selected" : ""}`}
+                    key={option.id}
+                  >
+                    <input
+                      checked={checked}
+                      name={currentQuestion.id}
+                      onChange={(event) =>
+                        updateAnswer(option.id, event.currentTarget.checked)
+                      }
+                      type={
+                        currentQuestion.type === "multi-correct"
+                          ? "checkbox"
+                          : "radio"
+                      }
+                      value={option.id}
+                    />
+                    <span>{option.text}</span>
+                  </label>
+                );
+              })}
             </div>
           </fieldset>
 
@@ -417,7 +465,9 @@ export default function PracticeDemo() {
   }
 
   if (screen === "review") {
-    const answeredCount = Object.values(responses).filter(Boolean).length;
+    const answeredCount = questions.filter((question) =>
+      hasPracticeResponse(responses[question.id]),
+    ).length;
     return (
       <div className="page-stack page-narrow">
         <section aria-labelledby="review-title" className="page-intro">
@@ -446,7 +496,7 @@ export default function PracticeDemo() {
           />
           <ol className="review-list">
             {questions.map((question, index) => {
-              const answered = Boolean(responses[question.id]);
+              const answered = hasPracticeResponse(responses[question.id]);
               const markedForReview = reviewedQuestionIds.has(question.id);
               const bookmarked = bookmarkedQuestionIds.has(question.id);
               return (
@@ -538,11 +588,11 @@ export default function PracticeDemo() {
           <ol className="result-list">
             {questions.map((question, index) => {
               const outcome = result.outcomes[index];
-              const selectedOption = question.options.find(
-                (option) => option.id === outcome.selectedOptionId,
+              const selectedOptions = question.options.filter((option) =>
+                outcome.selectedOptionIds.includes(option.id),
               );
-              const correctOption = question.options.find(
-                (option) => option.id === outcome.answerId,
+              const correctOptions = question.options.filter((option) =>
+                outcome.answerIds.includes(option.id),
               );
               return (
                 <li className="result-item" key={question.id}>
@@ -553,13 +603,14 @@ export default function PracticeDemo() {
                   <p className={outcome.correct ? "result-correct" : "result-muted"}>
                     {outcome.correct
                       ? "Correct"
-                      : selectedOption
-                        ? `Your answer: ${selectedOption.text}`
+                      : selectedOptions.length > 0
+                        ? `Your answer: ${selectedOptions.map((option) => option.text).join(", ")}`
                         : "Skipped"}
                   </p>
                   {!outcome.correct && (
                     <p className="result-correct">
-                      Sample answer: {correctOption?.text}
+                      Sample answer:{" "}
+                      {correctOptions.map((option) => option.text).join(", ")}
                     </p>
                   )}
                 </li>

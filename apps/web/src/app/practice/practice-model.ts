@@ -1,17 +1,29 @@
 export type PracticeSubject = "Physics" | "Chemistry" | "Biology";
 
-export interface PracticeQuestion {
+interface PracticeQuestionBase {
   id: string;
   subject: PracticeSubject;
   prompt: string;
   options: readonly { id: string; text: string }[];
+}
+
+export interface SingleChoiceQuestion extends PracticeQuestionBase {
+  type: "single-choice";
   answerId: string;
 }
 
+export interface MultiCorrectQuestion extends PracticeQuestionBase {
+  type: "multi-correct";
+  answerIds: readonly string[];
+}
+
+export type PracticeQuestion = SingleChoiceQuestion | MultiCorrectQuestion;
+export type PracticeResponse = string | readonly string[] | null;
+
 export interface PracticeOutcome {
   questionId: string;
-  selectedOptionId: string | null;
-  answerId: string;
+  selectedOptionIds: readonly string[];
+  answerIds: readonly string[];
   correct: boolean;
 }
 
@@ -26,6 +38,7 @@ export interface PracticeResult {
 export const SAMPLE_QUESTIONS: readonly PracticeQuestion[] = [
   {
     id: "sample-physics-speed",
+    type: "single-choice",
     subject: "Physics",
     prompt:
       "A model cart travels 12 metres in 3 seconds at a steady speed. What is its speed?",
@@ -39,6 +52,7 @@ export const SAMPLE_QUESTIONS: readonly PracticeQuestion[] = [
   },
   {
     id: "sample-chemistry-oxygen",
+    type: "single-choice",
     subject: "Chemistry",
     prompt:
       "One molecule of oxygen gas is written O₂. How many oxygen atoms does it contain?",
@@ -51,7 +65,21 @@ export const SAMPLE_QUESTIONS: readonly PracticeQuestion[] = [
     answerId: "b",
   },
   {
+    id: "sample-chemistry-noble-gases",
+    type: "multi-correct",
+    subject: "Chemistry",
+    prompt: "Which of these are noble gases at room temperature?",
+    options: [
+      { id: "a", text: "Helium" },
+      { id: "b", text: "Nitrogen" },
+      { id: "c", text: "Neon" },
+      { id: "d", text: "Sodium" },
+    ],
+    answerIds: ["a", "c"],
+  },
+  {
     id: "sample-biology-photosynthesis",
+    type: "single-choice",
     subject: "Biology",
     prompt:
       "Which cell structure is the main site of photosynthesis in a plant cell?",
@@ -65,6 +93,7 @@ export const SAMPLE_QUESTIONS: readonly PracticeQuestion[] = [
   },
   {
     id: "sample-biology-heredity",
+    type: "single-choice",
     subject: "Biology",
     prompt:
       "Which molecule stores hereditary information in most living organisms?",
@@ -85,9 +114,18 @@ export function getPracticeQuestions(
   return SAMPLE_QUESTIONS.filter((question) => question.subject === subject);
 }
 
+export function hasPracticeResponse(
+  response: PracticeResponse | undefined,
+): boolean {
+  return (
+    typeof response === "string" ||
+    (Array.isArray(response) && response.length > 0)
+  );
+}
+
 export function scoreSamplePractice(
   questions: readonly PracticeQuestion[],
-  responses: Readonly<Record<string, string | null | undefined>>,
+  responses: Readonly<Record<string, PracticeResponse | undefined>>,
 ): PracticeResult {
   if (questions.length === 0) {
     throw new Error("A sample practice session must contain questions");
@@ -101,24 +139,49 @@ export function scoreSamplePractice(
     questionIds.add(question.id);
 
     const optionIds = new Set(question.options.map((option) => option.id));
+    const answerIds =
+      question.type === "single-choice" ? [question.answerId] : question.answerIds;
+    const answerIdSet = new Set(answerIds);
+    const minimumAnswers = question.type === "multi-correct" ? 2 : 1;
     if (
       optionIds.size < 2 ||
       optionIds.size !== question.options.length ||
-      !optionIds.has(question.answerId)
+      answerIds.length < minimumAnswers ||
+      answerIdSet.size !== answerIds.length ||
+      answerIds.some((answerId) => !optionIds.has(answerId))
     ) {
       throw new Error(`Invalid options or answer for question ${question.id}`);
     }
 
-    const selectedOptionId = responses[question.id] ?? null;
-    if (selectedOptionId !== null && !optionIds.has(selectedOptionId)) {
+    const response = responses[question.id] ?? null;
+    let selectedOptionIds: readonly string[];
+    if (question.type === "single-choice") {
+      if (response !== null && typeof response !== "string") {
+        throw new Error(`Invalid response for question ${question.id}`);
+      }
+      selectedOptionIds = typeof response === "string" ? [response] : [];
+    } else {
+      if (response !== null && !Array.isArray(response)) {
+        throw new Error(`Invalid response for question ${question.id}`);
+      }
+      selectedOptionIds = Array.isArray(response) ? [...response] : [];
+    }
+
+    const selectedOptionIdSet = new Set(selectedOptionIds);
+    if (
+      selectedOptionIdSet.size !== selectedOptionIds.length ||
+      selectedOptionIds.some((optionId) => !optionIds.has(optionId))
+    ) {
       throw new Error(`Invalid response for question ${question.id}`);
     }
 
     return {
       questionId: question.id,
-      selectedOptionId,
-      answerId: question.answerId,
-      correct: selectedOptionId === question.answerId,
+      selectedOptionIds,
+      answerIds,
+      correct:
+        selectedOptionIdSet.size === answerIdSet.size &&
+        [...answerIdSet].every((answerId) => selectedOptionIdSet.has(answerId)),
     };
   });
 
@@ -127,7 +190,7 @@ export function scoreSamplePractice(
   }
 
   const answeredCount = outcomes.filter(
-    (outcome) => outcome.selectedOptionId !== null,
+    (outcome) => outcome.selectedOptionIds.length > 0,
   ).length;
   const correctCount = outcomes.filter((outcome) => outcome.correct).length;
 
