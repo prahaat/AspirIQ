@@ -3,11 +3,14 @@ import { after, before, test } from "node:test";
 import { createApp, parsePort } from "../dist/main.js";
 import { HttpException } from "@nestjs/common";
 import { HttpExceptionFilter } from "../dist/platform/http-exception.filter.js";
+import { DatabaseReadinessService } from "../dist/platform/database-readiness.service.js";
 
 let app;
 let base;
+const originalDatabaseUrl = process.env.DATABASE_URL;
 
 before(async () => {
+  delete process.env.DATABASE_URL;
   app = await createApp();
   await app.listen(0, "127.0.0.1");
   const address = app.getHttpServer().address();
@@ -16,12 +19,42 @@ before(async () => {
 
 after(async () => {
   await app.close();
+  if (originalDatabaseUrl === undefined) {
+    delete process.env.DATABASE_URL;
+  } else {
+    process.env.DATABASE_URL = originalDatabaseUrl;
+  }
 });
 
 test("liveness endpoint reports only process liveness", async () => {
   const response = await fetch(`${base}/api/v1/health/live`);
   assert.equal(response.status, 200);
   assert.deepEqual(await response.json(), { data: { status: "ok" } });
+});
+
+test("readiness returns unavailable when PostgreSQL is not configured", async () => {
+  const response = await fetch(`${base}/api/v1/health/ready`);
+  const body = await response.json();
+  assert.equal(response.status, 503);
+  assert.equal(body.error.code, "internal-error");
+  assert.match(body.error.correlationId, /^[0-9a-f-]{36}$/);
+  assert.equal(body.error.message, "The request could not be completed.");
+});
+
+test("readiness returns unavailable when PostgreSQL cannot be reached", async () => {
+  process.env.DATABASE_URL =
+    "postgresql://test:test@127.0.0.1:1/aspiriq_unreachable";
+  const readiness = new DatabaseReadinessService();
+  try {
+    assert.equal(await readiness.isReady(), false);
+  } finally {
+    await readiness.onModuleDestroy();
+    if (originalDatabaseUrl === undefined) {
+      delete process.env.DATABASE_URL;
+    } else {
+      process.env.DATABASE_URL = originalDatabaseUrl;
+    }
+  }
 });
 
 test("unknown route uses the safe error envelope", async () => {
@@ -38,6 +71,7 @@ test("OpenAPI includes the actual liveness route", async () => {
   const document = await response.json();
   assert.equal(response.status, 200);
   assert.ok(document.paths["/api/v1/health/live"].get);
+  assert.ok(document.paths["/api/v1/health/ready"].get);
 });
 
 test("port parsing rejects invalid and out-of-range values", () => {

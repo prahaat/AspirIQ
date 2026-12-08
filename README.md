@@ -12,7 +12,7 @@ With Docker Compose v2 installed, run the following from the repository root:
 Copy-Item .env.example .env
 docker compose up --build -d
 docker compose exec api npm run db:migrate
-Invoke-RestMethod http://localhost:3000/api/v1/health/live
+Invoke-RestMethod http://localhost:3000/api/v1/health/ready
 ```
 
 PostgreSQL and Redis data persist in named local volumes. Ports are bound to loopback only. The sample credentials are for local development and must not be reused outside this stack. Redis is provisioned and passed to the API as `REDIS_URL`, but the API does not use Redis yet. `docker compose down` stops the services without deleting data; `docker compose down -v` deletes the local database and Redis volumes.
@@ -28,7 +28,7 @@ npm run build
 npm start
 ```
 
-The process listens on port 3000 by default; `PORT` accepts an integer from 1 to 65535. Liveness is available at `http://localhost:3000/api/v1/health/live`; generated OpenAPI is at `http://localhost:3000/api/docs`. Liveness does not check dependencies or signify production readiness.
+The process listens on port 3000 by default; `PORT` accepts an integer from 1 to 65535. Liveness is available at `http://localhost:3000/api/v1/health/live`; PostgreSQL readiness is available at `http://localhost:3000/api/v1/health/ready`; generated OpenAPI is at `http://localhost:3000/api/docs`. Readiness requires `DATABASE_URL` and a responding PostgreSQL server; it does not check Redis or signify production readiness.
 
 For the mobile preview, run `npm ci` and `npm start` from `apps\mobile`. Android and iOS development require the corresponding Expo-compatible tools and device or emulator. The app can run offline with two synthetic questions. They are pending review and excluded unless the user explicitly opts in; attempts are stored locally and results are unofficial. Offline practice requires a rebuilt native app with SQLCipher; Expo Go does not include SQLCipher. This preview is not exam-accurate or production-ready. Device recovery, backup behavior and security still require verification.
 
