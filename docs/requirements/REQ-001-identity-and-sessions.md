@@ -7,7 +7,7 @@
 
 ## Acceptance
 
-- **AC-1:** Given a student registers with an email and password, when email ownership is verified, then the service creates one account with a securely hashed password and assigns only the approved default role.
+- **AC-1:** Given a student registers with an email, when they prove email ownership and choose their name and password, then the service activates one account with a securely hashed password and assigns only the approved default role. A password or profile set before ownership proof must not be activated.
 - **AC-2:** Given invalid login or recovery details, when submitted, then authentication fails without exposing whether an account exists; reset tokens are single-use and expire under the approved policy.
 - **AC-3:** Given a student has multiple active sessions, when they list or revoke sessions, then they can see/revoke only their own sessions and a revoked/rotated refresh credential cannot create a new session.
 
@@ -23,7 +23,7 @@ Accessibility: Sign-in, validation, failure, and recovery flows must work with k
 Recovery: Password reset delivery uses a provider-neutral adapter. Refresh is rotated; replay revokes the token family; retries do not duplicate sessions.
 
 Out of scope: Production authentication until the provider, jurisdictions, and security policy are explicitly approved; social login and account linking.
-Open questions: Email provider and address policy, prevention of registration pre-hijacking and recovery of unverified accounts, allowed jurisdictions, password policy, recovery/rate-limit policy, retention and exact lifetimes — Product/Security Owner unassigned; blocking production use.
+Open questions: Email provider and address policy, full registration pre-hijacking threat review, enumeration-resistant reissue, allowed jurisdictions, password policy, recovery/rate-limit policy, retention and exact lifetimes — Product/Security Owner unassigned; blocking production use.
 Design: `../api/v1.md`; `../02-system-architecture-and-data.md`.  
 Test map: `../testing/test-map.md`.
 
