@@ -6,6 +6,8 @@ import {
   EmailVerification,
   VerificationUnavailableError,
 } from "../dist/identity/email-verification.js";
+import { Registration } from "../dist/identity/registration.js";
+import { verifyPassword } from "../dist/identity/password.js";
 
 const connectionString = process.env.DATABASE_URL;
 if (!connectionString)
@@ -17,6 +19,7 @@ if (!/^aspiriq_test_[a-z0-9_]+$/.test(database)) {
 
 const pool = new pg.Pool({ connectionString });
 const verification = new EmailVerification(pool);
+const registration = new Registration(pool);
 const users = [];
 const roleId = randomUUID();
 const extraRoleId = randomUUID();
@@ -120,6 +123,93 @@ test("verification stores only a hash and activates exactly once", async () => {
     verification.verify(issued.token),
     VerificationUnavailableError,
   );
+});
+
+test("registration creates a pending account and verification activates it", async () => {
+  const email = `${randomUUID()}@example.test`;
+  const issued = await registration.createPending(
+    {
+      email: ` ${email} `,
+      displayName: " Test student ",
+      password: "test password",
+    },
+    300,
+  );
+  users.push(issued.userId);
+  const pending = await pool.query(
+    `SELECT u.status, u.display_name, i.email, pc.password_hash, c.token_hash
+     FROM app_user u JOIN user_identity i ON i.user_id = u.id
+     JOIN password_credential pc ON pc.user_id = u.id
+     JOIN email_verification_challenge c ON c.identity_id = i.id WHERE u.id = $1`,
+    [issued.userId],
+  );
+  assert.equal(pending.rows[0].status, "pending_verification");
+  assert.equal(pending.rows[0].display_name, "Test student");
+  assert.equal(pending.rows[0].email, email);
+  assert.equal(
+    await verifyPassword("test password", pending.rows[0].password_hash),
+    true,
+  );
+  assert.deepEqual(
+    pending.rows[0].token_hash,
+    createHash("sha256").update(issued.token, "ascii").digest(),
+  );
+  const rolesBefore = await pool.query(
+    "SELECT id FROM user_role WHERE user_id = $1",
+    [issued.userId],
+  );
+  assert.equal(rolesBefore.rowCount, 0);
+  await verification.verify(issued.token);
+  const active = await pool.query(
+    "SELECT u.status, r.role_id FROM app_user u JOIN user_role r ON r.user_id = u.id WHERE u.id = $1",
+    [issued.userId],
+  );
+  assert.equal(active.rows[0].status, "active");
+  assert.equal(active.rows[0].role_id, roleId);
+});
+
+test("case-insensitive duplicate registration leaves no orphan account", async () => {
+  const email = `${randomUUID()}@example.test`;
+  const displayName = `duplicate_${randomUUID()}`;
+  const issued = await registration.createPending(
+    { email, displayName, password: "test password" },
+    300,
+  );
+  users.push(issued.userId);
+  await assert.rejects(
+    registration.createPending(
+      { email: email.toUpperCase(), displayName, password: "test password" },
+      300,
+    ),
+    { code: "23505" },
+  );
+  const accounts = await pool.query(
+    "SELECT id FROM app_user WHERE display_name = $1",
+    [displayName],
+  );
+  assert.equal(accounts.rowCount, 1);
+});
+
+test("competing registrations for one email create only one account", async () => {
+  const email = `${randomUUID()}@example.test`;
+  const displayName = `race_${randomUUID()}`;
+  const input = { email, displayName, password: "test password" };
+  const outcomes = await Promise.allSettled([
+    registration.createPending(input, 300),
+    registration.createPending(input, 300),
+  ]);
+  const successes = outcomes.filter(
+    (outcome) => outcome.status === "fulfilled",
+  );
+  for (const success of successes) users.push(success.value.userId);
+  assert.equal(successes.length, 1);
+  const failure = outcomes.find((outcome) => outcome.status === "rejected");
+  assert.equal(failure.reason.code, "23505");
+  const accounts = await pool.query(
+    "SELECT id FROM app_user WHERE display_name = $1",
+    [displayName],
+  );
+  assert.equal(accounts.rowCount, 1);
 });
 
 test("expired challenges cannot activate an account", async () => {

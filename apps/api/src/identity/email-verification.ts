@@ -1,5 +1,5 @@
 import { createHash, randomBytes } from "node:crypto";
-import type { Pool } from "pg";
+import type { Pool, PoolClient } from "pg";
 import { withTransaction } from "../platform/transaction";
 
 const TOKEN_BYTES = 32;
@@ -16,6 +16,45 @@ function hashToken(token: string): Buffer {
   return createHash("sha256").update(token, "ascii").digest();
 }
 
+export function validateVerificationLifetime(lifetimeSeconds: number): void {
+  if (
+    !Number.isSafeInteger(lifetimeSeconds) ||
+    lifetimeSeconds < 1 ||
+    lifetimeSeconds > MAX_LIFETIME_SECONDS
+  ) {
+    throw new TypeError("Verification lifetime must be 1 to 86400 seconds");
+  }
+}
+
+export async function issueEmailVerification(
+  client: PoolClient,
+  userId: string,
+  identityId: string,
+  lifetimeSeconds: number,
+): Promise<{ token: string; email: string }> {
+  validateVerificationLifetime(lifetimeSeconds);
+  const token = randomBytes(TOKEN_BYTES).toString("base64url");
+  const tokenHash = hashToken(token);
+  const identity = await client.query<{ email: string }>(
+    `SELECT i.email
+     FROM user_identity i JOIN app_user u ON u.id = i.user_id
+     JOIN password_credential pc ON pc.user_id = u.id
+     WHERE i.id = $1 AND u.id = $2 AND u.status = 'pending_verification'
+       AND i.provider = 'password' AND i.email IS NOT NULL AND i.verified_at IS NULL
+     FOR UPDATE OF i, u FOR SHARE OF pc`,
+    [identityId, userId],
+  );
+  const row = identity.rows[0];
+  if (!row) throw new VerificationUnavailableError();
+  await client.query(
+    `INSERT INTO email_verification_challenge
+       (identity_id, email_snapshot, token_hash, expires_at)
+     VALUES ($1, $2, $3, clock_timestamp() + $4 * interval '1 second')`,
+    [identityId, row.email, tokenHash, lifetimeSeconds],
+  );
+  return { token, email: row.email };
+}
+
 export class EmailVerification {
   private readonly pool: Pool;
 
@@ -28,35 +67,10 @@ export class EmailVerification {
     identityId: string,
     lifetimeSeconds: number,
   ): Promise<{ token: string; email: string }> {
-    if (
-      !Number.isSafeInteger(lifetimeSeconds) ||
-      lifetimeSeconds < 1 ||
-      lifetimeSeconds > MAX_LIFETIME_SECONDS
-    ) {
-      throw new TypeError("Verification lifetime must be 1 to 86400 seconds");
-    }
-    const token = randomBytes(TOKEN_BYTES).toString("base64url");
-    const tokenHash = hashToken(token);
-    return withTransaction(this.pool, async (client) => {
-      const identity = await client.query<{ email: string }>(
-        `SELECT i.email
-         FROM user_identity i JOIN app_user u ON u.id = i.user_id
-         JOIN password_credential pc ON pc.user_id = u.id
-         WHERE i.id = $1 AND u.id = $2 AND u.status = 'pending_verification'
-           AND i.provider = 'password' AND i.email IS NOT NULL AND i.verified_at IS NULL
-         FOR UPDATE OF i, u FOR SHARE OF pc`,
-        [identityId, userId],
-      );
-      const row = identity.rows[0];
-      if (!row) throw new VerificationUnavailableError();
-      await client.query(
-        `INSERT INTO email_verification_challenge
-           (identity_id, email_snapshot, token_hash, expires_at)
-         VALUES ($1, $2, $3, clock_timestamp() + $4 * interval '1 second')`,
-        [identityId, row.email, tokenHash, lifetimeSeconds],
-      );
-      return { token, email: row.email };
-    });
+    validateVerificationLifetime(lifetimeSeconds);
+    return withTransaction(this.pool, (client) =>
+      issueEmailVerification(client, userId, identityId, lifetimeSeconds),
+    );
   }
 
   async verify(token: string): Promise<void> {
