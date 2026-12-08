@@ -7,6 +7,7 @@ import {
   hasPracticeResponse,
   SAMPLE_QUESTIONS,
   scoreSamplePractice,
+  type PracticeBreakdownMetrics,
   type PracticeQuestion,
   type PracticeResult,
   type PracticeResponse,
@@ -98,6 +99,24 @@ function PracticeTimer({ remainingSeconds }: { remainingSeconds: number }) {
         {formatPracticeTime(remainingSeconds)}
       </time>
     </p>
+  );
+}
+
+function BreakdownMetrics({ breakdown }: { breakdown: PracticeBreakdownMetrics }) {
+  return (
+    <dl>
+      <div><dt>Correct</dt><dd>{breakdown.correctCount}</dd></div>
+      <div><dt>Incorrect</dt><dd>{breakdown.incorrectCount}</dd></div>
+      <div><dt>Skipped</dt><dd>{breakdown.skippedCount}</dd></div>
+      <div>
+        <dt>Accuracy of answered</dt>
+        <dd>
+          {breakdown.accuracyPercent === null
+            ? "Not available"
+            : `${breakdown.accuracyPercent}%`}
+        </dd>
+      </div>
+    </dl>
   );
 }
 
@@ -644,19 +663,26 @@ export default function PracticeDemo() {
             {result.subjectBreakdown.map((breakdown) => (
               <li className="subject-breakdown-card" key={breakdown.subject}>
                 <h3>{breakdown.subject}</h3>
-                <dl>
-                  <div><dt>Correct</dt><dd>{breakdown.correctCount}</dd></div>
-                  <div><dt>Incorrect</dt><dd>{breakdown.incorrectCount}</dd></div>
-                  <div><dt>Skipped</dt><dd>{breakdown.skippedCount}</dd></div>
-                  <div>
-                    <dt>Accuracy of answered</dt>
-                    <dd>
-                      {breakdown.accuracyPercent === null
-                        ? "Not available"
-                        : `${breakdown.accuracyPercent}%`}
-                    </dd>
-                  </div>
-                </dl>
+                <BreakdownMetrics breakdown={breakdown} />
+              </li>
+            ))}
+          </ul>
+        </section>
+        <section aria-labelledby="topic-breakdown-title" className="practice-panel">
+          <h2 id="topic-breakdown-title">This sample by topic</h2>
+          <p className="supporting-note">
+            These small synthetic samples are not a measure of mastery.
+            Accuracy excludes skipped questions and is unavailable when none
+            were answered.
+          </p>
+          <ul className="subject-breakdown-list">
+            {result.topicBreakdown.map((breakdown) => (
+              <li
+                className="subject-breakdown-card"
+                key={`${breakdown.subject}:${breakdown.topic}`}
+              >
+                <h3>{breakdown.subject} · {breakdown.topic}</h3>
+                <BreakdownMetrics breakdown={breakdown} />
               </li>
             ))}
           </ul>
