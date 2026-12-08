@@ -60,7 +60,7 @@ class RoutingTests(unittest.TestCase):
         runners = [runner("server", ["pool", "server", "Linux", "X64"])]
         results = router.choose(self.env, runners, False)
         bundles, warnings = router.plan_bundles(self.env, runners, results)
-        self.assertEqual(bundles[0]["tasks"], ["api", "mobile", "policy", "security", "database"])
+        self.assertEqual(bundles[0]["tasks"], ["api", "mobile", "web", "policy", "security", "database"])
         self.assertFalse(warnings)
         windows = [runner("pc", ["pool", "pc", "Windows", "X64"])]
         bundles, warnings = router.plan_bundles(self.env, windows, router.choose(self.env, windows, False))

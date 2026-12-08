@@ -59,6 +59,18 @@ jobs:
           persist-credentials: false
       - uses: ./.github/actions/check-mobile
 
+  web:
+    name: Web foundation checks
+    needs: [route, gate]
+    if: ${{ !cancelled() && needs.route.result == 'success' && (needs.gate.result == 'success' || needs.gate.result == 'skipped') && needs.route.outputs.check_place != 'none' && !contains(needs.route.outputs.bundled_classes, '"check"') }}
+    runs-on: ${{ fromJSON(needs.route.outputs.check_on) }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/check-web
+
   database:
     name: PostgreSQL migration and integration tests
     needs: [route, gate]
@@ -152,6 +164,10 @@ jobs:
         if: ${{ always() && contains(matrix.bundle.tasks, 'mobile') }}
         continue-on-error: true
         uses: ./.github/actions/check-mobile
+      - id: web
+        if: ${{ always() && contains(matrix.bundle.tasks, 'web') }}
+        continue-on-error: true
+        uses: ./.github/actions/check-web
       - id: policy
         if: ${{ always() && contains(matrix.bundle.tasks, 'policy') }}
         continue-on-error: true
@@ -179,7 +195,7 @@ jobs:
 
   ci-result:
     name: CI result
-    needs: [route, gate, api, mobile, database, policy, security, bundle]
+    needs: [route, gate, api, mobile, web, database, policy, security, bundle]
     if: ${{ always() }}
     runs-on: ${{ needs.route.outputs.github_ok == 'yes' && 'ubuntu-latest' || (vars.POOL_LABEL != '' && fromJSON(format('["self-hosted","{0}","Linux"]', vars.POOL_LABEL)) || 'ubuntu-latest') }}
     timeout-minutes: 5
@@ -193,6 +209,7 @@ jobs:
           BUNDLED: ${{ needs.route.outputs.bundled_classes }}
           API_RESULT: ${{ needs.api.result }}
           MOBILE_RESULT: ${{ needs.mobile.result }}
+          WEB_RESULT: ${{ needs.web.result }}
           DATABASE_RESULT: ${{ needs.database.result }}
           POLICY_RESULT: ${{ needs.policy.result }}
           SECURITY_RESULT: ${{ needs.security.result }}
@@ -209,7 +226,7 @@ jobs:
               exit 1
             fi
           else
-            if [ "$API_RESULT" != success ] || [ "$MOBILE_RESULT" != success ] || [ "$POLICY_RESULT" != success ] || [ "$SECURITY_RESULT" != success ]; then
+            if [ "$API_RESULT" != success ] || [ "$MOBILE_RESULT" != success ] || [ "$WEB_RESULT" != success ] || [ "$POLICY_RESULT" != success ] || [ "$SECURITY_RESULT" != success ]; then
               echo "::error::A required check failed or was skipped."
               exit 1
             fi

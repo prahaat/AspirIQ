@@ -13,8 +13,8 @@ AspirIQ is planned as web, mobile, API, and worker components for student exam p
 
 | Component/system | State |
 |---|---|
-| Next.js web application | Planned; no source or build command yet |
-| NestJS REST API and workers | Liveness, PostgreSQL readiness, and OpenAPI exist; workers and product APIs are not implemented |
+| Next.js web application | Responsive overview and preview-status shell with system theme tokens and App Router; account and API-backed student workflows are not implemented |
+| NestJS REST API and workers | Liveness, PostgreSQL readiness, and OpenAPI foundation exist; workers and product APIs are not implemented |
 | Expo/React Native mobile application | Early preview shell only; exam, storage, sync and account features are not implemented |
 | PostgreSQL | Exam catalog and identity/RBAC migrations, isolated integration tests, and a bounded runtime readiness probe exist; catalog persistence, authorized publishing, and production environment remain unimplemented |
 | Redis, private S3-compatible storage, OpenSearch | Planned; exact managed services and environments not selected |
