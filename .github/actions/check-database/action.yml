@@ -15,6 +15,9 @@ runs:
       run: npm ci
     - shell: bash
       working-directory: apps/api
+      run: npm run build
+    - shell: bash
+      working-directory: apps/api
       env:
         DATABASE_URL: ${{ inputs.database-url }}
         PGUSER: aspiriq_test
