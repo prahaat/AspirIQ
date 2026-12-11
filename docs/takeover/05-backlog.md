@@ -1,0 +1,209 @@
+# Phase 5 — Reconstructed Backlog
+
+**Sources:** prioritized backlog (`docs/01-product-and-requirements.md` §1.6), REQ-001…REQ-010 acceptance criteria, handover notes in `docs/context.md`, open gaps in `docs/testing/test-map.md`, pipeline gaps in `docs/pipeline/*.md`, and code analysis during this audit. No `TODO`/`FIXME` comments exist in the code.
+
+**Conventions**
+
+- Hierarchy: **Epic → Feature → User story → Technical tasks.**
+- Priority: **P0** foundation blocker · **P1** first-release must (Iterations 1–3) · **P2** subsequent release · **P3** future.
+- Complexity: S / M / L / XL. Effort in ideal engineer-days (d), excluding review and decision waiting time.
+- Risk: Low / Medium / High (delivery or security risk).
+- Items marked **(audit)** were added by this audit; everything else traces to an existing document.
+- Detailed stories are written for the next delivery window (Epics E0–E4). Later epics are listed at feature level and should be decomposed when they are scheduled.
+
+## Recommended order
+
+1. **E0 Governance decisions** run in parallel and unblock real users; they are not engineering work.
+2. **E1 Platform hardening** items TD-1 to TD-3 before new modules are added, so the structure is settled once.
+3. **E2 Identity** to a usable sign-in, then **E3 Content** to published single-choice NEET questions, then **E4 Test delivery**. Together these make the first end-to-end student journey (Iteration 1).
+4. Iteration 2–3 features (E5) follow.
+
+---
+
+## E0 — Governance and launch decisions (P0)
+
+**Business value:** Without these, no real student data or content may be used, regardless of engineering progress.
+
+| ID | Item | Acceptance criteria | Owner needed | Priority | Risk |
+|---|---|---|---|---|---|
+| E0-1 | Assign Product Owner, Security/Privacy Owner and a distinct Backup Owner | Names recorded in `docs/context.md`; backup owner has verified build/restore access (GOV-4) | Prabhi | P0 | High |
+| E0-2 | Decide launch jurisdiction, data residency, child/guardian consent and retention periods | Decisions recorded in `docs/privacy.md` with numeric retention per data class | Privacy Owner | P0 | High |
+| E0-3 | Content licensing and NEET source policy | Approved sources, licence terms and attribution rules recorded; first licensed content set identified | Product Owner | P0 | High |
+| E0-4 | Approve auth policy values | Password policy, verification/reset/access/refresh lifetimes, rate limits, email provider | Security Owner | P0 | High |
+| E0-5 | Select hosting provider and environments | ADR for hosting, region, managed Postgres/Redis/storage; staging and production accounts | Technical Owner | P0 | Medium |
+| E0-6 | Business targets | Forecast users, peak concurrent attempts, pricing model; feeds REQ-009 capacity targets | Product Owner | P1 | Medium |
+
+---
+
+## E1 — Platform foundation and technical debt (P0)
+
+### Feature E1.F1 — Settle module structure (audit)
+
+**Story TD-1:** *As a maintainer, I want the code layout and the documented layout to agree, so that new features follow one pattern.*
+- **AC:** Given the decision is made, when a new feature is added, then it follows the documented folder pattern and includes `feature.md`; `docs/02` §12–14 and `docs/features.md` match the tree.
+- **Tasks:** write ADR-0005 (keep `src/<feature>` or move to `src/features/<feature>`); move `identity` and `questions` accordingly; add `feature.md` for each; update `docs/features.md`.
+- **Dependencies:** none · **Priority:** P0 · **Complexity:** S · **Risk:** Low · **Effort:** 1 d
+
+**Story TD-2:** *As a developer, I want domain services wired into Nest dependency injection with one shared connection pool, so that controllers can use them.*
+- **AC:** Given the API starts with `DATABASE_URL`, then one `pg.Pool` provider is created, injected into readiness, identity and question services, and closed on shutdown; existing tests still pass.
+- **Tasks:** `DatabaseModule` providing `Pool`; `IdentityModule`, `QuestionsModule`; refactor `DatabaseReadinessService` to use the shared pool with a short query timeout; pool sizing from config.
+- **Dependencies:** TD-1 · **Priority:** P0 · **Complexity:** M · **Risk:** Low · **Effort:** 1.5 d
+
+**Story TD-3:** *As a developer, I want validated configuration, so that the API fails fast on bad settings.*
+- **AC:** Missing/invalid `DATABASE_URL`, `PORT`, `AUTH_ENABLED`, lifetimes → startup error naming the key, never the value.
+- **Tasks:** config schema module; replace direct `process.env` reads; document keys in README.
+- **Priority:** P0 · **Complexity:** S · **Risk:** Low · **Effort:** 1 d
+
+### Feature E1.F2 — Documentation corrections (audit)
+
+**Story TD-4:** Correct stale documents listed in the [inventory](02-documentation-inventory.md): `STACK.md` web row and unused libraries; `docs/context.md` mobile row; REQ-001 summary in `docs/01` §2.3 and US-01 (password, not OTP/OAuth); standards-adoption note.
+- **AC:** No document claims a library or state the code contradicts. · **Priority:** P0 · **Complexity:** S · **Risk:** Low · **Effort:** 0.5 d
+
+**Story TD-5:** Add ADRs for decisions already in code: password auth model, scrypt parameters, plain CSS instead of Tailwind (or adopt Tailwind), SQLCipher on mobile, self-hosted runner routing.
+- **Priority:** P1 · **Complexity:** S · **Effort:** 1 d
+
+### Feature E1.F3 — Supply chain and CI hardening
+
+| ID | Story / task | AC | Priority | Cx | Risk | Effort |
+|---|---|---|---|---|---|---|
+| TD-6 (audit) | Pin web dev dependencies exactly (`typescript`, `eslint`, `@types/*` use caret ranges) | `package.json` has exact versions; lockfile unchanged in behaviour | P1 | S | Low | 0.25 d |
+| TD-7 (audit) | Digest-pin `redis:7-alpine` and `node:24-alpine` images | Compose and Dockerfile reference `@sha256:` digests | P1 | S | Low | 0.25 d |
+| CI-1 | Add SAST (e.g. CodeQL or Semgrep) and licence scanning to CI | Job runs on PRs; findings fail at agreed severity | P1 | M | Medium | 1 d |
+| CI-2 | Changed-source-line coverage gate | Coverage reported on changed TS lines via source maps | P2 | M | Low | 1.5 d |
+| CI-3 | Branch protection and required `CI result` check | Settings recorded with date in `docs/pipeline/workflows.md` | P0 | S | Medium | 0.25 d |
+| CI-4 | Runner provisioning and smoke evidence | `docs/pipeline/runners.md` evidence list complete | P1 | S | Medium | 0.5 d |
+| CI-5 | Reassess mobile moderate audit findings | Documented accept/upgrade decision | P2 | S | Low | 0.25 d |
+
+### Feature E1.F4 — Observability baseline
+
+| ID | Story | AC | Priority | Cx | Effort |
+|---|---|---|---|---|---|
+| OBS-1 | Structured JSON logs with request correlation ID propagated from an inbound header | Every request log has method, route, status, duration, correlation ID; no secrets | P1 | M | 1 d |
+| OBS-2 | Metrics endpoint (RED metrics, pool stats) | Scrapable metrics; documented | P2 | M | 1 d |
+| OBS-3 | Error envelope: add `validation-error`, `conflict`, `unauthorized`, `forbidden`, `rate-limited` codes per `docs/api/v1.md` §15.5 | Contract tests for each code | P1 | S | 0.5 d |
+
+---
+
+## E2 — Identity and sessions (REQ-001, REQ-008) — Iteration 0/1
+
+**Business value:** Students' progress becomes recoverable and owned; every later feature depends on a trusted user identity.
+
+### Feature E2.F1 — Public registration and verification
+
+**Story ID-1:** *As a student, I want to register with my email and confirm it, so that I can create an account that only I control.*
+- **AC:** (REQ-001 AC-1) Given a new email, when I register, then I receive a verification link and the response is identical whether or not the address exists; given a valid token, when I set my name and password, then my account is active with the `student` role; given an expired or used token, then activation fails with a generic error.
+- **Tasks:** provider-neutral `EmailSender` port + dev adapter (logs to local mailbox, never to stdout in prod); `POST /auth/register`, `POST /auth/verify-email`; enumeration-safe responses and timing; rate limits per IP and per address (Redis, fail closed); seed `student` role and permissions migration; contract tests; registration threat-model review.
+- **Dependencies:** TD-2, E0-4 (lifetimes), E0-1 (security review) · **Priority:** P1 · **Complexity:** L · **Risk:** High · **Effort:** 5 d
+
+### Feature E2.F2 — Sign-in and sessions
+
+**Story ID-2:** *As a student, I want to sign in and stay signed in on my device.*
+- **AC:** Given valid credentials, a session with access token and refresh token is created; invalid credentials return the same error and similar timing as unknown accounts; locked/disabled accounts cannot sign in.
+- **Tasks:** choose access-token format (ADR: opaque vs. signed JWT); `POST /auth/login`; auth guard that resolves the actor server-side; `GET /me`; secure cookie (web) and SecureStore (mobile) storage design.
+- **Dependencies:** ID-1 · **Priority:** P1 · **Complexity:** L · **Risk:** High · **Effort:** 4 d
+
+**Story ID-3:** *As a student, I want to see and revoke my sessions.*
+- **AC:** (REQ-001 AC-3) I can list and revoke only my own sessions; a revoked or rotated refresh token cannot be used; reuse of a rotated token revokes the whole family.
+- **Tasks:** `POST /auth/refresh` with rotation and replay detection on `family_id`; `POST /auth/logout`; `GET/DELETE /me/sessions`; cross-user negative tests.
+- **Dependencies:** ID-2 · **Priority:** P1 · **Complexity:** M · **Risk:** High · **Effort:** 3 d
+
+**Story ID-4:** *As a student, I want to reset a forgotten password.*
+- **AC:** (REQ-001 AC-2) Enumeration-resistant request; single-use expiring token; all sessions revoked on reset.
+- **Tasks:** `password_reset_challenge` migration; endpoints; email template; tests.
+- **Dependencies:** ID-1 · **Priority:** P1 · **Complexity:** M · **Risk:** High · **Effort:** 2.5 d
+
+### Feature E2.F3 — Authorization and audit
+
+**Story AZ-1:** *As a super administrator, I want privileged actions audited.* (US-09, REQ-008 AC-3)
+- **Tasks:** append-only `audit_event` table; audit writer used in same transaction; redaction rules; tests asserting no secrets. · **P1 · M · Medium · 2 d**
+
+**Story AZ-2:** Permission and role seeding with exam-scoped admin grants; admin endpoint to grant/revoke (audited). · **P1 · M · High · 2 d**
+
+**Story AZ-3:** Non-owner runtime DB role, migration role, and RLS on student-owned tables with cross-owner negative tests (REQ-008 AC-2). · **P1 · L · High · 3 d**
+
+---
+
+## E3 — Exam and question content (REQ-002) — Iteration 1
+
+**Story CT-1:** *As a content administrator, I want to configure the NEET exam, subjects, chapters and topics.*
+- **AC:** Draft exam version with node tree can be created and edited; publishing makes it immutable (trigger already enforces); only exam-scoped admins may do so.
+- **Tasks:** exam-catalog service and admin endpoints; public `GET /exams`, `/exams/{id}/curriculum`; capability registry stub (ADR-0002). · **P1 · L · Medium · 4 d**
+
+**Story CT-2:** *As an author, I want to create and edit single-choice question drafts through the admin API.*
+- **AC:** Existing repository exposed via `POST /admin/questions`, `PATCH /admin/questions/{id}/draft`; actor from auth only; topic mapping to `exam_node`; answer key never returned to students.
+- **Tasks:** controllers, DTO validation, taxonomy mapping migration, audit events. · **Dependencies:** ID-2, AZ-1, CT-1 · **P1 · M · Medium · 3 d**
+
+**Story CT-3:** *As a reviewer, I want to approve drafts independently and publish them.* (US-07, REQ-002 AC-4)
+- **Tasks:** extend `question_version.status` (`in_review`, `published`, `retired`) via new migration; immutability trigger; separation of duties; publish endpoint. · **P1 · L · High · 4 d**
+
+**Story CT-4:** Admin web screens for exam and question CRUD (Iteration 1 "admin exam and question CRUD"). · **P1 · L · Medium · 5 d**
+
+**Story CT-5:** Question import (CSV/Excel/JSON) with row errors and atomic commit (US-06, REQ-002 AC-3). Requires approved import schema. · **P1 (Iteration 2) · L · Medium · 5 d**
+
+**Story CT-6:** Additional question types as registered capabilities: multi-correct, assertion-reason, numerical with tolerance policy (Iteration 2). · **P1 · L · Medium · 5 d**
+
+**Story CT-7:** PYQ provenance fields and filters (REQ-004 AC-1, Iteration 3). · **P1 · M · Medium · 3 d**
+
+---
+
+## E4 — Test delivery and scoring (REQ-003) — Iteration 1
+
+**Story TS-1:** *As a student, I want to start a full mock or subject test.*
+- **AC:** (REQ-003 AC-1, AC-2) Server creates a deterministic snapshot from a published template; insufficient questions returns an explicit shortage error.
+- **Tasks:** `test_template`, `test_instance`, `test_item` migrations; generation service; `POST /tests`, `GET /tests/{id}` without answer keys. · **P1 · L · Medium · 4 d**
+
+**Story TS-2:** *As a student, I want my answers saved as I go and restored after a network drop.* (US-02, REQ-003 AC-3)
+- **Tasks:** `attempt`, `attempt_response` migrations; `POST /tests/{id}/attempts`, `PUT …/responses/{qv}` with idempotency key and revision; server deadline enforcement. · **P1 · L · High · 4 d**
+
+**Story TS-3:** *As a student, I want to submit and get a reliable score.* (REQ-003 AC-4)
+- **Tasks:** idempotent submit; versioned deterministic scorer (port web preview rules into server capability scorers); `attempt_result`; result and review endpoints with policy-gated answer keys (REQ-008 AC-4). · **P1 · L · High · 4 d**
+
+**Story TS-4:** Web: replace synthetic player data source with API client while keeping the tested `practice-model` UI logic; sign-in pages; persistent dashboard stats (REQ-005 Iteration 1). · **P1 · L · Medium · 6 d**
+
+**Story TS-5:** Critical-journey E2E test (register → sign in → take test → result) with Playwright in CI. · **P1 · M · Medium · 2 d**
+
+---
+
+## E5 — Iterations 2–3 completion (P1)
+
+| ID | Feature | Source | Notes | Cx | Effort |
+|---|---|---|---|---|---|
+| IT2-1 | Server timer/auto-submit, palette, mark-for-review persisted | §1.6 P2 | UI exists in preview | M | 3 d |
+| IT2-2 | Account-backed bookmarks and collections | REQ-007 AC-1 | Ownership/RLS tests | M | 3 d |
+| IT2-3 | Subject/topic analysis per attempt | REQ-005 | **Write acceptance criteria first** | M | 3 d |
+| IT3-1 | Wrong-question and revision modes | §1.6 P3 | **Write acceptance criteria first** | M | 3 d |
+| IT3-2 | Result review with explanation and persistent notes | §1.6 P3 | **Write acceptance criteria first** | M | 3 d |
+| QA-1 | Accessibility checks (axe + keyboard) on student journey | REQ-009 AC-4 | | M | 2 d |
+| QA-2 | Load test of test start/submit spike | REQ-009 AC-1 | Needs E0-6 forecast | M | 2 d |
+| OPS-1 | Staging deployment, backup/restore drill, runbooks | REQ-009 AC-3 | Needs E0-5 | L | 5 d |
+
+## E6 — Mobile (P1/P2)
+
+| ID | Feature | Notes | Priority | Effort |
+|---|---|---|---|---|
+| MB-1 (audit) | Split `StandalonePracticeApp.tsx` (905 lines) into screens with a navigation library (Expo Router per `docs/02` §14) | Prerequisite for auth screens | P1 | 2 d |
+| MB-2 | Mobile auth screens and API client (Iteration 0 "mobile auth-screen foundations") | After ID-2 | P1 | 3 d |
+| MB-3 | Device verification of SQLCipher, restart survival, backup exclusion (REQ-006 AC-4) | Device test plan | P1 | 2 d |
+| MB-4 | Encrypted cloud-drive backup (REQ-006 AC-5) | | P2 | 5 d |
+| MB-5 | Server offline packs and sync (Iteration 7, REQ-006 AC-2/3) | `docs/06` §25 | P2 | 10 d+ |
+
+## E7 — Later iterations (P2) and future (P3)
+
+| Epic | Iteration | Requirement | First step |
+|---|---|---|---|
+| Analytics trends and readiness | 4 | REQ-005 AC-1–3 | Aggregation design over `attempt_result` |
+| AI tutor | 5 | REQ-006 AC-1 | Provider ADR, data-processing terms, AC for post-test coaching |
+| Adaptive and non-repeat tests | 6 | REQ-004 AC-2–3 | Selection policy versioning |
+| Question-quality analytics | 8 | REQ-007 AC-2–3 | Usage metrics projection |
+| Notifications, leaderboards, gamification | 9 | REQ-007 AC-4 | Write AC and privacy/eligibility rules |
+| Forum, parent/mentor, institute, multi-tenant, spaced repetition, study planner | 10–15 | REQ-010 | Not scheduled |
+
+## Effort roll-up (engineering only)
+
+| Window | Scope | Estimate |
+|---|---|---|
+| Foundation completion | E1 (P0/P1 items) | ~9 d |
+| Iteration 1 (MVP Alpha) | E2 + E3 CT-1–CT-4 + E4 | ~58 d |
+| Iterations 2–3 | CT-5–CT-7, E5, MB-1–MB-3 | ~44 d |
+
+Estimates assume one engineer and exclude decision lead time in E0, which is the critical path for any real-user launch.

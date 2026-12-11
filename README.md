@@ -58,6 +58,9 @@ Migration `0004` adds an internal email-verification challenge foundation. Inter
 
 ## Find your way
 
+- Project overview and health snapshot: [`PROJECT_OVERVIEW.md`](PROJECT_OVERVIEW.md)
+- Architecture, system and database design (as built): [`ARCHITECTURE.md`](ARCHITECTURE.md), [`SYSTEM_DESIGN.md`](SYSTEM_DESIGN.md), [`DATABASE_DESIGN.md`](DATABASE_DESIGN.md)
+- Takeover audit, reconstructed backlog and gap analysis: [`docs/takeover/`](docs/takeover/README.md)
 - Product requirements: [`docs/01-product-and-requirements.md`](docs/01-product-and-requirements.md)
 - System design and data model: [`docs/02-system-architecture-and-data.md`](docs/02-system-architecture-and-data.md)
 - API, authentication, and authorization: [`docs/api/v1.md`](docs/api/v1.md)

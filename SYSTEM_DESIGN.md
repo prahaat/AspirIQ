@@ -1,0 +1,102 @@
+# AspirIQ System Design (as built)
+
+**Status:** Describes how the implemented code works at `e20bedb` (2026-12-11). The target low-level design is in [`docs/02-system-architecture-and-data.md` §9](docs/02-system-architecture-and-data.md#9-low-level-design); architecture overview in [`ARCHITECTURE.md`](ARCHITECTURE.md); schema in [`DATABASE_DESIGN.md`](DATABASE_DESIGN.md).
+
+## 1. API runtime
+
+- `createApp()` (`apps/api/src/main.ts`) first calls `assertProductionAuthDisabled()`, which throws if `NODE_ENV=production` and `AUTH_ENABLED=true`. It then creates the Nest app, sets the `api/v1` prefix, installs `HttpExceptionFilter`, and mounts Swagger UI at `/api/docs` with JSON at `/api/docs/openapi.json`.
+- `PORT` must be an integer 1–65535 (default 3000). The server binds `0.0.0.0`.
+- `HttpExceptionFilter` catches everything, generates a fresh UUID correlation ID, logs only 5xx (message plus correlation ID, no request data), and replies with `{error:{code,message,correlationId}}` using fixed messages so internal details never leak.
+- `DatabaseReadinessService` holds a one-connection pool with 1 s connect/query/statement timeouts; `/health/ready` returns 503 if `DATABASE_URL` is unset or `SELECT 1` fails.
+
+## 2. Transactions and concurrency
+
+All multi-statement writes use `withTransaction(pool, work)` (`src/platform/transaction.ts`): `BEGIN` → work → `COMMIT`, or `ROLLBACK` on error. If rollback itself fails, the connection is destroyed rather than returned to the pool, and both errors are raised as an `AggregateError`.
+
+Consistency relies on PostgreSQL row locks taken inside those transactions:
+
+| Operation | Locks |
+|---|---|
+| Issue/reissue verification | `FOR UPDATE` on identity and user |
+| Verify email | `FOR UPDATE` on challenge, identity, user; `FOR SHARE` on `student` role; `FOR UPDATE` on existing user roles |
+| Create session | `FOR SHARE` on user, identity, credential (revalidated inside the transaction) |
+| Update question draft | `FOR UPDATE` on version, `FOR SHARE` on question and on the author's grant rows |
+
+Timestamps written by the database use `clock_timestamp()` for expiry calculations.
+
+## 3. Identity flows
+
+### 3.1 Registration and verification
+
+```mermaid
+sequenceDiagram
+  participant S as Caller (future endpoint)
+  participant R as Registration
+  participant DB as PostgreSQL
+  participant E as EmailVerification
+  S->>R: createPending({email}, lifetime)
+  R->>DB: INSERT app_user (pending), user_identity (password, email)
+  R->>DB: INSERT email_verification_challenge (sha256(token), expiry)
+  R-->>S: {userId, token, email}  (token only for a trusted delivery adapter)
+  S->>E: verify(token, {displayName, password})
+  E->>DB: lock challenge+identity+user; mark consumed; identity verified; user active
+  E->>DB: upsert password_credential (scrypt); grant global student role
+```
+
+Rules:
+
+- `createPending` rejects any input containing `password` or `displayName`; only the holder of the verification token chooses credentials, which defeats account pre-hijacking.
+- Tokens are 32 random bytes (base64url); only SHA-256 hashes are stored. Lifetime 1–86,400 s.
+- `reissue` creates an additional challenge for a still-pending identity; earlier challenges stay valid until expiry or activation (policy to be approved).
+- Activation replaces any legacy credential and assigns exactly the `student` role; it fails if the role row does not exist (no roles are seeded yet).
+- Email normalisation and display-name bounds: `src/identity/identity-input.ts`.
+
+### 3.2 Password authentication and sessions
+
+- Hash format: `scrypt$32768$8$1$<salt>$<key>` (16-byte salt, 64-byte key, 64 MiB `maxmem`). Passwords are 1–1,024 UTF-8 bytes.
+- `verifyPasswordWithDummy` always performs one scrypt derivation, using a fixed dummy hash when the account or hash is missing or malformed, so unknown users take similar time.
+- `PasswordAuthentication.authenticate` returns a user ID only; it is not atomic with later work and must not authorise anything by itself.
+- `createSession(email, password, lifetime)` verifies credentials, then in one transaction re-selects the same user/identity/credential with `FOR SHARE` (rejecting if anything changed), generates a 32-byte refresh token, stores its SHA-256 hex hash with a new `family_id`, and returns the raw token once. Lifetime 1–2,592,000 s.
+- Not implemented: access tokens, refresh rotation, replay detection, revocation, device binding, rate limits.
+
+## 4. Question drafts
+
+- `validateSingleChoiceQuestion` (`src/questions/single-choice.ts`) checks a nonempty stem, at least two options with unique IDs and nonempty text, and a separate answer key whose `correctOptionId` references an existing option.
+- `QuestionDraftRepository.create(actorId, input)`: in one transaction, checks the actor's exam-scoped `question.author` grant, inserts `question`, `question_version` (version 1, revision 1, `draft`, `single-choice`) and `question_answer_key`.
+- `update(actorId, versionId, expectedRevision, content)`: locks the version, re-checks the grant for the question's exam, updates only if `revision = expectedRevision`, increments the revision and replaces the answer key; a stale revision raises `QuestionDraftConflictError` (optimistic concurrency).
+- Grants: the actor must be an `active` user holding a role with `question.author` where `scope_type='exam'` and `scope_id` equals the exam. Global grants do not count.
+
+## 5. Web preview (`apps/web`)
+
+- App Router pages: `/` (dashboard with in-session `WorkspaceMetrics`), `/practice` (`PracticeDemo.tsx`), `/preview` (feature availability).
+- Pure logic is separated and unit-tested: `practice-model.ts` (question bank, scoring, breakdowns, retry sets, dashboard aggregation), `practice-timer.ts`, `preview-notes.ts`, `preview-summary.ts`.
+- Preview scoring: single-choice and assertion-reason by option equality; multi-correct requires an exact set match; numerical uses exact numeric equality with no tolerance. Accuracy excludes skipped questions. Timer: one minute per question, auto-submit at zero.
+- State is React state and module memory; a refresh clears everything. No network calls.
+
+## 6. Mobile preview (`apps/mobile`)
+
+- `storage/bootstrap.ts` decides how to open the database: generate and store a 32-byte key on first run; refuse to open if database files exist without a key (or the reverse) to avoid silently recreating or exposing data. `storage/standalone.ts` binds this to `expo-secure-store` (`WHEN_UNLOCKED_THIS_DEVICE_ONLY`), `expo-sqlite` with SQLCipher, and `expo-file-system`; Android and iOS only.
+- `storage/syntheticQuestions.ts` seeds two synthetic questions marked pending review.
+- `practice/eligibility.ts` excludes unreviewed questions unless the user opts in; `practice/scoring.ts` and `practice/localPractice.ts` score and persist attempts and summaries.
+- `importing/commit.ts` commits reviewed imports atomically as pending review only after rights and review confirmation, with attribution when required, and handles failure to delete the original file.
+
+## 7. Configuration
+
+| Variable | Used by | Notes |
+|---|---|---|
+| `PORT` | API | Validated integer, default 3000 |
+| `DATABASE_URL` | API readiness, migrations, DB tests | DB tests refuse databases not named `aspiriq_test_*` |
+| `NODE_ENV`, `AUTH_ENABLED` | API | Production with auth enabled fails at startup |
+| `REDIS_URL` | API (Compose) | Passed but unused |
+| `POSTGRES_*`, `REDIS_*`, `API_PORT` | Compose | `.env.example`, local only |
+
+## 8. Build, test and delivery
+
+| Part | Commands |
+|---|---|
+| API | `npm ci`, `format:check`, `lint`, `build`, `test` (80% line gate on `dist`), `db:migrate`, `test:db` |
+| Web | `npm ci`, `lint`, `typecheck`, `test`, `build` |
+| Mobile | `npm ci`, `format:check`, `lint`, `typecheck`, `test`, `npx expo install --check`, `npx expo export --platform android` |
+| Pipeline tools | `python -m unittest discover -s pipeline -p 'test_*.py'`; routing and gate tests in `scripts/` |
+
+CI (`.github/workflows/ci.yml`) routes each job class to GitHub-hosted or self-hosted runners via `route.yml`, optionally waits on the run-order `gate.yml`, can bundle Linux tasks into one job, and reports a single `CI result`. See [`docs/pipeline/workflows.md`](docs/pipeline/workflows.md).
