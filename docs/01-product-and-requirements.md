@@ -118,7 +118,7 @@ The stable `REQ-###` files are the requirement source of truth. Priority is **M*
 
 | Requirement | Priority | Coverage |
 |---|---:|---|
-| [REQ-001 Identity and sessions](requirements/REQ-001-identity-and-sessions.md) | M | Verified OTP/OAuth, device sessions, profile and exam preference |
+| [REQ-001 Identity and sessions](requirements/REQ-001-identity-and-sessions.md) | M | Verified email with password sign-in, device sessions, profile and exam preference (OTP/OAuth and social login are out of scope until approved) |
 | [REQ-002 Exam and question content](requirements/REQ-002-exam-and-question-content.md) | M | Configuration-driven exam/curriculum, supported question types, moderation, versioning and imports |
 | [REQ-003 Test delivery and scoring](requirements/REQ-003-test-delivery-and-scoring.md) | M | Test generation, attempt lifecycle, deterministic scoring and review |
 | [REQ-004 Previous-year and adaptive practice](requirements/REQ-004-pyq-and-adaptive-practice.md) | M for PYQs (Iteration 3); S for adaptive tests (Iteration 6) | PYQ provenance/filters, non-repeat policy and adaptive selection |
@@ -207,7 +207,7 @@ They are design baselines, not approved service commitments. Their measurable ac
 
 | ID | Story | Acceptance criteria |
 |---|---|---|
-| US-01 | As a student, I want to sign in with a verified email/mobile or supported identity provider so my progress is recoverable. | Given verified identity proof, when sign-in succeeds, then the service creates a device-bound session; given invalid proof, when submitted, then no session is created; given multiple sessions, when I revoke one, then only that session is invalidated. |
+| US-01 | As a student, I want to sign in with my verified email and password so my progress is recoverable. | Given verified identity proof, when sign-in succeeds, then the service creates a device-bound session; given invalid proof, when submitted, then no session is created; given multiple sessions, when I revoke one, then only that session is invalidated. |
 | US-02 | As a student, I want to resume a test after a network interruption so I do not lose answers. | Given a saved response, when connectivity returns, then the latest acknowledged response is restored; given the same retry, when resubmitted, then no duplicate response is created; given an expired attempt, when changed, then the server rejects the mutation. |
 | US-03 | As a student, I want a test that revisits weak topics without needlessly repeating mastered items. | Given eligible history and a published policy, when a test is generated, then unseen/weak-area preferences are applied and the policy version is recorded; given insufficient eligible questions, when generation runs, then shortage is returned without silent policy relaxation. |
 | US-04 | As a student, I want a breakdown by subject/topic and difficulty so I can plan revision. | Given a scored attempt, when I open its result, then each breakdown maps to the attempted content version and displays the metric window; given aggregation is pending, when shown, then the UI labels its freshness. |

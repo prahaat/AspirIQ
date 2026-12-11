@@ -1,0 +1,65 @@
+# AspirIQ API Documentation
+
+**Contract source of truth:** [`docs/api/v1.md`](docs/api/v1.md), which holds the endpoint inventory, request/response examples, error format, authentication flow and authorization model. Event contracts are in [`docs/api/events.md`](docs/api/events.md). This page is the entry point and records what is **live** today. Update it in every PR that adds, changes or removes a route.
+
+## Base URL and conventions
+
+| Item | Value |
+|---|---|
+| Base path | `/api/v1` |
+| Local base URL | `http://localhost:3000/api/v1` |
+| Interactive docs (generated) | `http://localhost:3000/api/docs` |
+| OpenAPI JSON (generated) | `http://localhost:3000/api/docs/openapi.json` |
+| IDs / timestamps | UUID; ISO 8601 UTC |
+| Success envelope | `{ "data": ... }` |
+| Error envelope | `{ "error": { "code", "message", "correlationId" } }` |
+
+## Implemented endpoints
+
+| Method | Path | Auth | Responses | Notes |
+|---|---|---|---|---|
+| GET | `/health/live` | Public | `200 {"data":{"status":"ok"}}` | Process liveness only; no dependency checks |
+| GET | `/health/ready` | Public | `200 {"data":{"status":"ok"}}`, `503` error envelope | Runs `SELECT 1` against PostgreSQL with 1 s timeouts; `503` if `DATABASE_URL` is unset or the database does not respond. Redis is not checked |
+
+Example:
+
+```http
+GET /api/v1/health/ready
+```
+
+```json
+{ "data": { "status": "ok" } }
+```
+
+## Error codes currently emitted
+
+| HTTP status | `code` | `message` |
+|---|---|---|
+| 404 | `not-found` | The requested resource was not found. |
+| 4xx (other) | `request-error` | The request was not accepted. |
+| 5xx | `internal-error` | The request could not be completed. |
+
+Every error carries a fresh `correlationId` (UUID). For 5xx, the same ID is logged server-side. Messages are fixed strings and never echo request data. The richer codes in [`docs/api/v1.md` §15.5](docs/api/v1.md#155-error-format-and-status-codes) are planned (backlog OBS-3).
+
+## Planned endpoints
+
+About 45 endpoints are specified but **not implemented**. They cover authentication, profile and sessions, catalog, tests and attempts, analytics, readiness, tutor, bookmarks, notifications, leaderboards, offline sync and administration. See [`docs/api/v1.md` §15.2](docs/api/v1.md#152-endpoint-inventory). Delivery order follows [`BACKLOG.md`](BACKLOG.md): the auth endpoints come first (ID-1 to ID-4), then admin content (CT-1 to CT-3), then tests and attempts (TS-1 to TS-3).
+
+## Internal services awaiting endpoints
+
+These are implemented and tested but not reachable over HTTP. See [`SYSTEM_DESIGN.md`](SYSTEM_DESIGN.md) for their behaviour.
+
+| Service | File | Future endpoint(s) |
+|---|---|---|
+| `Registration.createPending` | `apps/api/src/identity/registration.ts` | `POST /auth/register` |
+| `EmailVerification.issue/reissue/verify` | `apps/api/src/identity/email-verification.ts` | `POST /auth/verify-email` (to be added to the contract) |
+| `PasswordAuthentication.createSession` | `apps/api/src/identity/password-authentication.ts` | `POST /auth/login` |
+| `QuestionDraftRepository.create/update` | `apps/api/src/questions/question-drafts.ts` | `POST /admin/questions`, `PATCH /admin/questions/{id}/draft` |
+
+## Rules for changing the API
+
+1. Update [`docs/api/v1.md`](docs/api/v1.md) first or in the same PR; the runtime DTOs and generated OpenAPI must conform to it.
+2. Add contract tests, including negative authorization tests, for each acceptance criterion the endpoint serves ([`docs/testing/test-map.md`](docs/testing/test-map.md)).
+3. Never return raw tokens, password hashes or answer keys outside an approved policy.
+4. Changes are additive within `v1`; breaking changes need a new version.
+5. Update this page's "Implemented endpoints" table and [`CHANGELOG.md`](CHANGELOG.md).

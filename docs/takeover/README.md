@@ -2,9 +2,11 @@
 
 **Audit date:** 2026-12-11
 **Baseline:** `main` at `e20bedb` (merge of PR #41, last product change 2026-12-08)
-**Scope:** Phases 1–8 of the takeover brief: discovery, documentation inventory, architecture reconstruction, feature inventory, backlog reconstruction, gap analysis, health assessment and knowledge-base documents. No feature code was changed.
+**Scope:** Phases 1–10 of the takeover brief (governance set up; no development started): discovery, documentation inventory, architecture reconstruction, feature inventory, backlog reconstruction, gap analysis, health assessment and knowledge-base documents. No source code was changed; stale statements in existing docs were corrected (backlog TD-4).
 
 ## Reports
+
+**Start with the [Takeover Report](TAKEOVER_REPORT.md)**: the 15-part summary with status gates.
 
 | Phase | Report |
 |---|---|
@@ -12,10 +14,11 @@
 | 2. Documentation inventory | [02-documentation-inventory.md](02-documentation-inventory.md) |
 | 3. Architecture reconstruction | [`ARCHITECTURE.md`](../../ARCHITECTURE.md) (as-built vs. as-designed) |
 | 4. Feature inventory | [04-feature-inventory.md](04-feature-inventory.md) |
-| 5. Backlog reconstruction | [05-backlog.md](05-backlog.md) |
+| 5. Backlog reconstruction | [`BACKLOG.md`](../../BACKLOG.md) (live backlog) |
 | 6. Gap analysis | [06-gap-analysis.md](06-gap-analysis.md) |
 | 7. Health assessment | [07-health-assessment.md](07-health-assessment.md) |
-| 8. Knowledge base | [`PROJECT_OVERVIEW.md`](../../PROJECT_OVERVIEW.md), [`ARCHITECTURE.md`](../../ARCHITECTURE.md), [`SYSTEM_DESIGN.md`](../../SYSTEM_DESIGN.md), [`DATABASE_DESIGN.md`](../../DATABASE_DESIGN.md) |
+| 8. Knowledge base | 21 root documents, starting with [`HANDOVER_DOCUMENT.md`](../../HANDOVER_DOCUMENT.md); full list in the [documentation inventory](02-documentation-inventory.md#phase-8-knowledge-base-created-2026-12-11) |
+| 9–10. Governance | [`CONTRIBUTING.md`](../../CONTRIBUTING.md) (impact check, document synchronisation, quality gates, session handover) |
 
 ## Evidence gathered
 
@@ -34,4 +37,4 @@ All commands were run against a fresh clone of `main` at `e20bedb` on Linux, Nod
 
 ## How to use these documents
 
-These reports describe the repository as found. Where they disagree with an older document, the disagreement is listed in the [documentation inventory](02-documentation-inventory.md) rather than silently corrected. The existing requirement files (`docs/requirements/REQ-*.md`), ADRs and the prioritized backlog in `docs/01-product-and-requirements.md` §1.6 remain the sources of truth; the [reconstructed backlog](05-backlog.md) decomposes that list into epics, stories and tasks and adds items found during the audit.
+These reports describe the repository as found. Where they disagree with an older document, the disagreement is listed in the [documentation inventory](02-documentation-inventory.md) rather than silently corrected. The existing requirement files (`docs/requirements/REQ-*.md`), ADRs and the prioritized backlog in `docs/01-product-and-requirements.md` §1.6 remain the sources of truth; the [reconstructed backlog](../../BACKLOG.md) decomposes that list into epics, stories and tasks and adds items found during the audit.

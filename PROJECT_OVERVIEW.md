@@ -28,7 +28,7 @@ A web, mobile and API platform for competitive-exam preparation. Students take e
 | Subsequent releases | 4–9 | Trends and readiness, AI tutor, adaptive tests, offline packs and sync, question-quality analytics, leaderboards and reminders | Not started (standalone mobile practice prototype exists) |
 | Future | 10–15 | Forum, parent/mentor dashboards, institute portal, multi-tenancy, spaced repetition, AI study planner | Not scheduled |
 
-Authoritative backlog: [`docs/01-product-and-requirements.md` §1.6](docs/01-product-and-requirements.md#16-prioritized-delivery-backlog). Decomposed backlog with estimates: [`docs/takeover/05-backlog.md`](docs/takeover/05-backlog.md).
+Authoritative backlog: [`docs/01-product-and-requirements.md` §1.6](docs/01-product-and-requirements.md#16-prioritized-delivery-backlog). Decomposed backlog with estimates: [`BACKLOG.md`](BACKLOG.md).
 
 ## What works today
 
@@ -43,7 +43,7 @@ Overall **4.4 / 10**: strong architecture, documentation and test hygiene on a f
 
 ## Blocking decisions (need people, not code)
 
-Product Owner, Security/Privacy Owner and a distinct Backup Owner; launch jurisdiction, data residency, child/guardian consent and retention; NEET content licensing; authentication policy values and email provider; hosting provider. See [backlog epic E0](docs/takeover/05-backlog.md#e0--governance-and-launch-decisions-p0).
+Product Owner, Security/Privacy Owner and a distinct Backup Owner; launch jurisdiction, data residency, child/guardian consent and retention; NEET content licensing; authentication policy values and email provider; hosting provider. See [backlog epic E0](BACKLOG.md#e0--governance-and-launch-decisions-p0).
 
 ## Repository map
 
@@ -58,6 +58,8 @@ Product Owner, Security/Privacy Owner and a distinct Backup Owner; launch jurisd
 | `artefacts/` | Logos and the original build prompt |
 
 ## Key documents
+
+- **Start here:** [`HANDOVER_DOCUMENT.md`](HANDOVER_DOCUMENT.md)
 
 - Getting started and tests: [`README.md`](README.md)
 - Architecture (as-built vs. designed): [`ARCHITECTURE.md`](ARCHITECTURE.md)

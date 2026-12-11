@@ -1,4 +1,6 @@
-# Phase 5 — Reconstructed Backlog
+# AspirIQ Backlog
+
+**Live document.** Update item status in the same PR that changes it. Created by the takeover audit (Phase 5) on 2026-12-11. All items are **Open** at creation; record `Done (#PR)` next to an item when it closes. Debt is also tracked, with its own DEBT-* IDs, in [`TECHNICAL_DEBT_REGISTER.md`](TECHNICAL_DEBT_REGISTER.md).
 
 **Sources:** prioritized backlog (`docs/01-product-and-requirements.md` §1.6), REQ-001…REQ-010 acceptance criteria, handover notes in `docs/context.md`, open gaps in `docs/testing/test-map.md`, pipeline gaps in `docs/pipeline/*.md`, and code analysis during this audit. No `TODO`/`FIXME` comments exist in the code.
 
@@ -56,7 +58,7 @@
 
 ### Feature E1.F2 — Documentation corrections (audit)
 
-**Story TD-4:** Correct stale documents listed in the [inventory](02-documentation-inventory.md): `STACK.md` web row and unused libraries; `docs/context.md` mobile row; REQ-001 summary in `docs/01` §2.3 and US-01 (password, not OTP/OAuth); standards-adoption note.
+**Story TD-4 — Done (#42):** Correct stale documents listed in the [inventory](docs/takeover/02-documentation-inventory.md): `STACK.md` web row and unused libraries; `docs/context.md` mobile row; REQ-001 summary in `docs/01` §2.3 and US-01 (password, not OTP/OAuth); standards-adoption note.
 - **AC:** No document claims a library or state the code contradicts. · **Priority:** P0 · **Complexity:** S · **Risk:** Low · **Effort:** 0.5 d
 
 **Story TD-5:** Add ADRs for decisions already in code: password auth model, scrypt parameters, plain CSS instead of Tailwind (or adopt Tailwind), SQLCipher on mobile, self-hosted runner routing.

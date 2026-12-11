@@ -1,6 +1,6 @@
 # Phase 6 — Gap Analysis
 
-Severity: **Critical** blocks the first real-user release · **High** must be closed in the current or next iteration · **Medium** should be scheduled · **Low** opportunistic. Backlog IDs refer to [05-backlog.md](05-backlog.md).
+Severity: **Critical** blocks the first real-user release · **High** must be closed in the current or next iteration · **Medium** should be scheduled · **Low** opportunistic. Backlog IDs refer to [`BACKLOG.md`](../../BACKLOG.md).
 
 ## Functional gaps
 
@@ -79,29 +79,6 @@ Current automated coverage is good for what exists: 96 unit tests and 27 databas
 
 See the [documentation inventory](02-documentation-inventory.md). Highest priority: deployment guide and runbooks, risk register (seeded below), consent/retention policy, content licensing policy, ADRs for decisions already taken in code, and corrections to `STACK.md`, `docs/context.md` and `docs/features.md`.
 
----
+## Registers
 
-## Technical-debt register
-
-| ID | Debt | Impact | Remedy | Backlog |
-|---|---|---|---|---|
-| TD-1 | Folder structure vs. documented architecture | Inconsistent patterns as modules grow | ADR + move or amend docs | TD-1 |
-| TD-2 | Services not in DI; multiple pools | Blocks controllers; connection sprawl | Database and feature modules | TD-2 |
-| TD-3 | Unvalidated configuration | Late, unclear failures | Config schema | TD-3 |
-| TD-4 | Stale stack/context docs | Misleads contributors and AI agents | Doc corrections | TD-4 |
-| TD-5 | Monolithic UI components | Hard to extend to auth and navigation | Split into screens/components | MB-1 |
-| TD-6 | Unpinned web dev dependencies and images | Non-reproducible builds | Exact pins and digests | TD-6, TD-7 |
-| TD-7 | Preview scoring rules live in web and mobile clients only | Risk of divergence from server scoring | Port to server capability scorers; clients display only | TS-3 |
-
-## Risk register
-
-| ID | Risk | Likelihood | Impact | Mitigation | Owner |
-|---|---|---|---|---|---|
-| R-1 | Launch blocked by unassigned owners and undecided legal/consent obligations | High | High | E0-1, E0-2 now, in parallel with engineering | Prabhi |
-| R-2 | No licensed NEET content at launch | High | High | E0-3 content sourcing plan | Product Owner (unassigned) |
-| R-3 | Processing minors' data without guardian-consent design | Medium | High | Jurisdiction decision; consent flow before real users | Privacy Owner (unassigned) |
-| R-4 | Single maintainer and single runner machine (bus factor 1) | High | High | Distinct backup owner; hosted-runner fallback already exists | Prabhi |
-| R-5 | Authentication abuse (credential stuffing, scrypt exhaustion) when endpoints open | Medium | High | Rate limits, throttled hashing, monitoring before exposure | Security Owner (unassigned) |
-| R-6 | Server scoring diverges from preview behaviour students have seen | Medium | Medium | Single scorer implementation; preview clearly labelled | Tech lead |
-| R-7 | Scope creep from broad requirement labels into the first release | Medium | Medium | Keep Iterations 1–3 boundary (§1.6) | Product Owner |
-| R-8 | Self-hosted runners execute external PR code | Low | High | Isolation of runner machines (accepted by user, documented) | Prabhi |
+The technical-debt and risk registers found during this analysis are maintained as live documents: [`TECHNICAL_DEBT_REGISTER.md`](../../TECHNICAL_DEBT_REGISTER.md) and [`RISK_REGISTER.md`](../../RISK_REGISTER.md).
