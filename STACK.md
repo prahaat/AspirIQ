@@ -8,7 +8,7 @@
 |---|---|---|
 | Web | Next.js, TypeScript, Tailwind CSS, TanStack Query, Zustand | Not selected/verified |
 | API | Node.js 24.16.0, NestJS 12.6.3, TypeScript 6.0.3 | `npm ci`; `npm run build`; `npm start`; `npm test` from `apps/api` |
-| Mobile | Expo 58.1.1, React Native 0.88.1, React 19.3.0, TypeScript 6.0.3 | `npm ci`; `npm start`; `npm run format:check`; `npm run lint`; `npm run typecheck`; `npx expo export --platform android` from `apps/mobile` |
+| Mobile | Expo 58.1.2, React Native 0.88.2, React 19.3.0, TypeScript 6.0.3 | `npm ci`; `npm start`; `npm run format:check`; `npm run lint`; `npm run typecheck`; `npx expo export --platform android` from `apps/mobile` |
 | Data/services | PostgreSQL 17 (tested), `pg` 8.23.1, `node-pg-migrate` 9.0.1; Redis, S3-compatible storage, OpenSearch planned | `npm run db:migrate`; `npm run test:db` against an isolated `aspiriq_test_*` database |
 
 ## Required before the first normal merge
