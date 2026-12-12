@@ -1,7 +1,7 @@
 # Session Handover Report
 
 **Session:** 2026-12-12, Sprint 1 platform foundation (Claude, requested by Prabhi)
-**Branches / PRs:** `feat/td1-feature-folders` → [#45](https://github.com/prahaat/AspirIQ/pull/45) (open); `feat/td2-composition-root` → [#46](https://github.com/prahaat/AspirIQ/pull/46) (open, stacked on #45); `chore/td6-td7-pinning` → [#47](https://github.com/prahaat/AspirIQ/pull/47) (open, stacked on #46); `feat/obs-request-logging` → [#48](https://github.com/prahaat/AspirIQ/pull/48) (open, stacked on #47)
+**Branches / PRs:** `feat/td1-feature-folders` → [#45](https://github.com/prahaat/AspirIQ/pull/45), `feat/td2-composition-root` → [#46](https://github.com/prahaat/AspirIQ/pull/46), `chore/td6-td7-pinning` → [#47](https://github.com/prahaat/AspirIQ/pull/47), `feat/obs-request-logging` → [#48](https://github.com/prahaat/AspirIQ/pull/48): all merged to `main` on 2026-12-12
 **Overwrite this file at the end of every session.**
 
 ## Session Summary
@@ -38,7 +38,7 @@ None user-facing. Platform foundation only (no new endpoints).
 No new risks. R-5 (authentication abuse) remains the main engineering risk before ID-1.
 
 ## Pending Work
-- Review and merge #45, #46, #47, then #48 (each is stacked on the previous one; GitHub retargets the next PR when its base branch is deleted on merge, otherwise retarget it to `main`).
+- Stale branches `feat/td1-feature-folders`, `feat/td2-composition-root`, `chore/td6-td7-pinning` and `feat/obs-request-logging` can be deleted (owner). For future stacked PRs: merging does not delete the base branch here, so retarget the next PR to `main` after each merge.
 - Sprint 1 remainder: CI-3 branch protection (owner approval needed, it changes GitHub settings) and ID-1.
 - E0-4 auth policy values (token lifetimes, rate limits, email provider) are needed to finish ID-1.
 
@@ -46,7 +46,7 @@ No new risks. R-5 (authentication abuse) remains the main engineering risk befor
 **ID-1** public registration and verification, once E0-4 values arrive (it can start with configurable bounds and a dev email adapter, production auth stays disabled). CI-3 if the owner approves.
 
 ## Current Project State
-Foundation stage; health 4.4/10 at audit. API exposes only `/health/live` and `/health/ready`, but the identity and question-draft services are now Nest providers on one shared pool, ready for controllers. Web and mobile are synthetic local previews.
+Foundation stage; health 4.4/10 at audit. Sprint 1 platform items (TD-1, TD-2, TD-3, TD-6, TD-7, OBS-1, OBS-3) are on `main`; ID-1 and CI-3 remain. API exposes only `/health/live` and `/health/ready`, but the identity and question-draft services are now Nest providers on one shared pool, ready for controllers. Web and mobile are synthetic local previews.
 
 ## Build Status
 API build, lint and format pass on #46. Web lint, typecheck and `npm ci` pass on #47. The pinned API image was not built locally (no Docker daemon in the session).

@@ -1,6 +1,6 @@
 # AspirIQ Project Status Report
 
-**Live document.** Report date: 2026-12-12. `main` includes the takeover docs (#42) and the Expo patch updates (#43, #44). Sprint 1 started.
+**Live document.** Report date: 2026-12-12. `main` includes the takeover docs (#42), the Expo patch updates (#43, #44) and the Sprint 1 platform work (#45–#48: TD-1, TD-2, TD-3, TD-6, TD-7, OBS-1, OBS-3). Remaining Sprint 1 items: CI-3 (needs owner approval) and ID-1 (needs E0-4 auth policy values).
 
 ## Overall
 
