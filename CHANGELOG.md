@@ -1,0 +1,65 @@
+# Changelog
+
+All notable changes to AspirIQ. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). No version has been released yet; all components are at `0.1.0`. Entries before 2026-12-11 were reconstructed from merged pull requests.
+
+## [Unreleased]
+
+### Changed
+- Mobile: Expo SDK 58 patch releases (expo 58.1.2, expo-file-system 58.0.17, expo-secure-store 58.0.4, expo-status-bar 58.0.6, react-native 0.88.2) so CI's `expo install --check` passes (#43).
+
+### Added
+- Takeover audit and project knowledge base: `docs/takeover/`, `PROJECT_OVERVIEW.md`, `ARCHITECTURE.md`, `SYSTEM_DESIGN.md`, `DATABASE_DESIGN.md`, `API_DOCUMENTATION.md`, `SETUP_GUIDE.md`, `DEPLOYMENT_GUIDE.md`, `TESTING_GUIDE.md`, `SECURITY_GUIDE.md`, `CONTRIBUTING.md`, `CODING_STANDARDS.md`, `BACKLOG.md`, `ROADMAP.md`, `CHANGELOG.md`, `RELEASE_NOTES.md`, `TECHNICAL_DEBT_REGISTER.md`, `RISK_REGISTER.md`, `ADR_DECISION_LOG.md`, `HANDOVER_DOCUMENT.md`, `PROJECT_STATUS_REPORT.md`, `SESSION_HANDOVER_REPORT.md` (#42).
+
+## 2026-12-08
+
+### Added (API — identity and content foundations, internal only)
+- Atomic password session creation with a hashed refresh credential (#41).
+- Internal password authentication check with dummy-hash timing protection (#40).
+- Secure pending-account verification: the token holder sets credentials (#39).
+- Transactional pending registration (#38).
+- Single-use email-verification challenges, migration `0004` (#37).
+- Exam-scoped `question.author` access checks for drafts (#36).
+- Transactional single-choice draft storage with revision checks, migration `0003` (#35).
+- Single-choice question validation (#34).
+
+### Added (Web — synthetic practice preview)
+- Notes on sample question review (#33); sample answers, explanations and retries (#32).
+- Subject (#30) and topic (#31) breakdowns of sample results.
+- Numerical (#29), assertion-reason (#28) and multi-correct (#27) preview questions.
+- Session-only bookmarks (#26), countdown with auto-submit (#25), question palette (#24).
+- In-session dashboard metrics (#23); local sample-practice flow (#22).
+- Responsive web foundation and web CI checks (#21).
+
+### Added (Platform)
+- PostgreSQL readiness probe at `/api/v1/health/ready` (#20).
+
+## 2026-12-07
+
+### Added
+- Local Docker Compose environment with PostgreSQL, Redis and the API (#19).
+- Password identity and RBAC schema, migration `0002` (#18).
+- Student practice dashboard flow (#17).
+- Prioritized product roadmap, Iterations 0–15 (#16).
+- Offline standalone mobile practice flow (#15).
+
+## 2026-12-05
+
+### Added
+- Mobile reviewed-document import safeguards (#14), synthetic question storage (#13), standalone single-choice scoring (#12), encrypted storage bootstrap (#11), content eligibility policy (#10).
+- CI runner routing, optional run-order gate and bundled self-hosted jobs (#9).
+- Expo mobile preview and Android preview APK workflow (#7).
+
+### Fixed
+- Android adaptive launcher icon cropping (#8).
+
+## 2026-12-04
+
+### Added
+- Standalone mobile practice and source-review requirements (#6).
+- PostgreSQL exam catalog, migration `0001` (#4).
+- NestJS API foundation and initial CI checks (#3).
+- Experience, learning-engine and operations designs (#2).
+- Design baseline: product requirements, architecture, API contract, ADRs 0001–0004 (#1).
+
+### Fixed
+- PostgreSQL service port context in CI (#5).

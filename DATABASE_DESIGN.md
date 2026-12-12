@@ -1,0 +1,112 @@
+# AspirIQ Database Design
+
+**Status:** As-built schema from migrations `0001`–`0004` at `e20bedb` (2026-12-11). The full target model (tests, attempts, results, learning, quality, offline, notifications, plans, gamification, audit) is in [`docs/02-system-architecture-and-data.md` §10–11](docs/02-system-architecture-and-data.md#10-database-er-diagram) and is **not yet built**.
+
+## 1. Platform and conventions
+
+- **Server:** PostgreSQL 17 (CI and Compose); the audit also verified all migrations and DB tests on PostgreSQL 16.
+- **Migrations:** plain SQL in `apps/api/migrations`, applied in order by `node-pg-migrate` (`npm run db:migrate`) with its history table and advisory lock; each migration in its own transaction. Forward-only: never edit an applied migration, ship a new one.
+- **Keys and time:** UUID primary keys via `gen_random_uuid()`; `timestamptz` columns; `created_at`/`updated_at` defaults `now()` (no `updated_at` triggers yet; application code sets it on update).
+- **Integrity:** foreign keys without cascading deletes; CHECK constraints for enumerations and non-empty text; JSONB only for configuration and capability payloads.
+- **Roles and RLS:** not yet implemented. Migrations and the application currently use the same database user.
+- **Test isolation:** DB tests refuse any database not named `aspiriq_test_*`.
+
+## 2. ER diagram (as built)
+
+```mermaid
+erDiagram
+  APP_USER ||--o{ USER_IDENTITY : has
+  APP_USER ||--o| PASSWORD_CREDENTIAL : has
+  APP_USER ||--o{ AUTH_SESSION : opens
+  APP_USER ||--o{ USER_ROLE : assigned
+  ROLE ||--o{ USER_ROLE : grants
+  ROLE ||--o{ ROLE_PERMISSION : contains
+  PERMISSION ||--o{ ROLE_PERMISSION : included
+  USER_IDENTITY ||--o{ EMAIL_VERIFICATION_CHALLENGE : proves
+  EXAM ||--o{ EXAM_VERSION : versions
+  EXAM_VERSION ||--o{ EXAM_NODE : defines
+  EXAM_NODE ||--o{ EXAM_NODE : parent_of
+  EXAM ||--o{ QUESTION : contains
+  QUESTION ||--o{ QUESTION_VERSION : versions
+  QUESTION_VERSION ||--o| QUESTION_ANSWER_KEY : scored_by
+  APP_USER ||--o{ QUESTION_VERSION : authors
+```
+
+`user_role.scope_id` is a polymorphic reference (for example an `exam.id` when `scope_type='exam'`) and has no foreign key.
+
+## 3. Tables
+
+### 3.1 Exam catalog (`0001_exam_catalog.sql`)
+
+| Table | Columns | Constraints and indexes |
+|---|---|---|
+| `exam` | `id`, `code`, `status` (`draft`/`active`/`retired`), timestamps | `code` unique, pattern `^[A-Z][A-Z0-9_-]{1,63}$` |
+| `exam_version` | `id`, `exam_id`, `version`, `title`, `locale`, `config_json`, `status` (`draft`/`published`), `published_at`, timestamps | Unique `(exam_id, version)`; `published_at` set iff published; `config_json` must be an object |
+| `exam_node` | `id`, `exam_version_id`, `parent_id`, `node_type`, `code`, `name`, `sort_order`, `metadata_json`, timestamps | Unique `(exam_version_id, code)`; parent must be in the same version (composite FK); not its own parent; index `(exam_version_id, parent_id)` |
+
+Triggers:
+
+- `exam_version_immutable`: `UPDATE` or `DELETE` of a published version raises `23514`.
+- `exam_node_immutable`: insert, update or delete of a node whose version is published raises `23514`; nodes cannot move between versions. The trigger takes `FOR SHARE` on the version row to serialise with concurrent publication.
+
+Not enforced yet: cycles deeper than self-reference in the node tree; `node_type` vocabulary (subject/chapter/topic) is free text.
+
+### 3.2 Identity and RBAC (`0002_identity_password.sql`)
+
+| Table | Columns | Constraints and indexes |
+|---|---|---|
+| `app_user` | `id`, `status` (`pending_verification`/`active`/`disabled`), `display_name`, `locale`, `timezone`, `email_verified_at`, timestamps | Non-empty display name |
+| `user_identity` | `id`, `user_id`, `provider` (`password`/`google`/`apple`), `provider_subject`, `email`, `verified_at`, `created_at` | Unique `(provider, provider_subject)`; unique `lower(email)` where not null; index on `user_id` |
+| `password_credential` | `user_id` (PK), `password_hash`, timestamps | One credential per user; scrypt hash string |
+| `auth_session` | `id`, `user_id`, `refresh_hash`, `family_id`, `device_id`, `expires_at`, `revoked_at`, `last_used_at`, `created_at` | `refresh_hash` unique; partial index `(user_id, expires_at)` where not revoked |
+| `role` | `id`, `code`, `description`, `created_at` | `code` unique |
+| `permission` | `id`, `code`, `description`, `created_at` | `code` unique |
+| `role_permission` | `role_id`, `permission_id` | PK both; reverse index |
+| `user_role` | `id`, `user_id`, `role_id`, `scope_type` (default `global`), `scope_id` | Global ⇔ null scope; partial unique indexes for global and scoped grants; index `(role_id, user_id)` |
+
+No roles or permissions are seeded. Activation expects a `student` role and the authoring check expects a `question.author` permission; both must be provisioned by a future migration or admin flow.
+
+### 3.3 Question drafts (`0003_question_drafts.sql`)
+
+| Table | Columns | Constraints and indexes |
+|---|---|---|
+| `question` | `id`, `exam_id`, `stable_code`, `created_at` | Unique `(exam_id, stable_code)` |
+| `question_version` | `id`, `question_id`, `version`, `revision`, `type_id`, `status`, `stem`, `options_json`, `created_by`, timestamps | `type_id = 'single-choice'` and `status = 'draft'` only; unique `(question_id, version)`; `options_json` must be an array; index on `created_by` |
+| `question_answer_key` | `question_version_id` (PK), `answer_json` | Separate table so it can later be granted only to scoring/review roles |
+
+`revision` supports optimistic concurrency for draft edits. Later migrations must widen `type_id` and `status` and add publication immutability, taxonomy mapping (`question_node`), explanations, assets and provenance as in the target design.
+
+### 3.4 Email verification (`0004_email_verification.sql`)
+
+| Table | Columns | Constraints and indexes |
+|---|---|---|
+| `email_verification_challenge` | `id`, `identity_id`, `email_snapshot`, `token_hash` (32-byte SHA-256), `expires_at`, `consumed_at`, `created_at` | `token_hash` unique; expiry after creation; index on `identity_id` |
+
+## 4. Sensitive data in the schema
+
+| Column | Classification | Handling |
+|---|---|---|
+| `user_identity.email`, `email_verification_challenge.email_snapshot` | Personal | Retention policy pending |
+| `password_credential.password_hash` | Highly restricted | scrypt; never logged |
+| `auth_session.refresh_hash`, `email_verification_challenge.token_hash` | Highly restricted | Hashes only; raw tokens never stored |
+| `question_answer_key.answer_json` | Highly restricted | Separate table; role separation pending |
+
+Full inventory: [`docs/privacy.md`](docs/privacy.md).
+
+## 5. Gap to target model
+
+| Target area (docs/02 §11.2) | Built |
+|---|---|
+| Identity, RBAC | Yes (no seeds, no audit) |
+| Exam catalog | Yes (no papers/PYQ tables) |
+| Question bank | Drafts only; no options/explanations/assets/node mapping tables, no publication |
+| Tests, attempts, results | No |
+| Learning (bookmarks, analytics, readiness) | No |
+| Quality, reports, audit | No |
+| Offline packs, sync receipts, outbox | No |
+| Notifications, subscriptions, gamification | No |
+| RLS and role separation | No |
+
+## 6. Mobile local database
+
+`standalone-practice.db` on the device: SQLite encrypted with SQLCipher, key in platform secure storage. Holds synthetic or imported questions with review status, attempts and summaries for standalone practice. Its schema is created in `apps/mobile/src/storage/bootstrap.ts`, `apps/mobile/src/storage/syntheticQuestions.ts` and `apps/mobile/src/practice/localPractice.ts`; it is never synchronised with the server.

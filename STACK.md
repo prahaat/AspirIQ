@@ -1,12 +1,12 @@
 # AspirIQ Stack
 
-**Status:** Initial API foundation only; application release gates are not yet in place. Node.js 24.16.0 and npm 11.13.0 were used for local validation; the CI pins Node.js 24.16.0. Dependencies are pinned by `apps/api/package-lock.json`.
+**Status:** API, web and mobile foundations exist; application release gates are not yet in place. Reviewed in the takeover audit on 2026-12-11. Node.js 24.16.0 and npm 11.13.0 were used for local validation; the CI pins Node.js 24.16.0. Dependencies are pinned by `apps/api/package-lock.json`.
 
 ## Planned components
 
 | Component | Planned stack | Exact versions and commands |
 |---|---|---|
-| Web | Next.js, TypeScript, Tailwind CSS, TanStack Query, Zustand | Not selected/verified |
+| Web | Next.js 16.5.1 (App Router), React 19.3.1, TypeScript 5.x, plain CSS. Tailwind CSS, TanStack Query and Zustand are planned in the design but not installed; see `ADR_DECISION_LOG.md` (proposed ADR 0009) | `npm ci`; `npm run dev`; `npm run lint`; `npm run typecheck`; `npm test`; `npm run build` from `apps/web`. Dev dependencies still use version ranges (debt DEBT-6) |
 | API | Node.js 24.16.0, NestJS 12.6.3, TypeScript 6.0.3 | `npm ci`; `npm run build`; `npm start`; `npm test` from `apps/api` |
 | Mobile | Expo 58.1.2, React Native 0.88.2, React 19.3.0, TypeScript 6.0.3 | `npm ci`; `npm start`; `npm run format:check`; `npm run lint`; `npm run typecheck`; `npx expo export --platform android` from `apps/mobile` |
 | Data/services | PostgreSQL 17 (tested), `pg` 8.23.1, `node-pg-migrate` 9.0.1; Redis, S3-compatible storage, OpenSearch planned | `npm run db:migrate`; `npm run test:db` against an isolated `aspiriq_test_*` database |
