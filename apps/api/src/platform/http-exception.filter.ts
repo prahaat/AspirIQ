@@ -7,6 +7,7 @@ import {
 } from "@nestjs/common";
 import { HttpAdapterHost } from "@nestjs/core";
 import { ApiError, type ErrorDetail } from "./api-error";
+import { DatabaseUnavailableError } from "./database";
 import {
   type ContextRequest,
   type LogSink,
@@ -80,8 +81,13 @@ export class HttpExceptionFilter implements ExceptionFilter {
     const http = host.switchToHttp();
     const response = http.getResponse();
     const request = http.getRequest?.() as ContextRequest | undefined;
+    // An unconfigured database is a temporary outage, not a server bug.
     const status =
-      exception instanceof HttpException ? exception.getStatus() : 500;
+      exception instanceof HttpException
+        ? exception.getStatus()
+        : exception instanceof DatabaseUnavailableError
+          ? 503
+          : 500;
     const correlationId = request?.correlationId ?? randomUUID();
     if (status >= 500) {
       // Log the exception type only: messages can carry SQL or personal data.

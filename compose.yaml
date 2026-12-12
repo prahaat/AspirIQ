@@ -54,6 +54,9 @@ services:
       NODE_ENV: development
       PORT: "3000"
       AUTH_ENABLED: "false"
+      # Set AUTH_ENABLED to "true" to try registration locally; mail lands in /tmp/dev-mailbox in the container.
+      EMAIL_ADAPTER: dev-mailbox
+      DEV_MAILBOX_DIR: /tmp/dev-mailbox
       DATABASE_URL: postgresql://${POSTGRES_USER:-aspiriq_dev}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@postgres:5432/${POSTGRES_DB:-aspiriq_dev}
       REDIS_URL: redis://:${REDIS_PASSWORD:?Set REDIS_PASSWORD in .env}@redis:6379/0
     depends_on:

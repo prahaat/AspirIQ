@@ -4,6 +4,25 @@ export interface AppConfig {
   readonly authEnabled: boolean;
   readonly databaseUrl: string | undefined;
   readonly databasePoolMax: number;
+  readonly redisUrl: string | undefined;
+  readonly emailAdapter: "none" | "dev-mailbox";
+  readonly devMailboxDir: string;
+  readonly publicWebUrl: string;
+  readonly auth: AuthPolicy;
+}
+
+/**
+ * Placeholder authentication policy. These defaults are safety values chosen
+ * for development, not approved policy (backlog E0-4). Every value can be
+ * changed through the environment without a code change.
+ */
+export interface AuthPolicy {
+  readonly verificationTtlSeconds: number;
+  readonly passwordMinLength: number;
+  readonly rateLimitWindowSeconds: number;
+  readonly registerLimitPerIp: number;
+  readonly registerLimitPerEmail: number;
+  readonly verifyLimitPerIp: number;
 }
 
 export class ConfigError extends Error {
@@ -65,6 +84,94 @@ function parseDatabaseUrl(value: string | undefined): string | undefined {
   return value;
 }
 
+function parseUrl(
+  env: NodeJS.ProcessEnv,
+  key: string,
+  protocols: readonly string[],
+  fallback?: string,
+): string | undefined {
+  const value = env[key];
+  if (value === undefined || value === "") return fallback;
+  let url: URL;
+  try {
+    url = new URL(value);
+  } catch {
+    throw new ConfigError(key, "must be a valid URL");
+  }
+  if (!protocols.includes(url.protocol)) {
+    throw new ConfigError(
+      key,
+      `must use ${protocols.map((p) => `${p}//`).join(" or ")}`,
+    );
+  }
+  return value;
+}
+
+function parseEmailAdapter(
+  env: NodeJS.ProcessEnv,
+  nodeEnv: string | undefined,
+): AppConfig["emailAdapter"] {
+  const value = env.EMAIL_ADAPTER;
+  if (value === undefined || value === "none") return "none";
+  if (value !== "dev-mailbox") {
+    throw new ConfigError("EMAIL_ADAPTER", 'must be "none" or "dev-mailbox"');
+  }
+  if (nodeEnv === "production") {
+    throw new ConfigError(
+      "EMAIL_ADAPTER",
+      "cannot be dev-mailbox in production",
+    );
+  }
+  return value;
+}
+
+function parseAuthPolicy(env: NodeJS.ProcessEnv): AuthPolicy {
+  return Object.freeze({
+    verificationTtlSeconds: boundedInteger(
+      env,
+      "AUTH_VERIFICATION_TTL_SECONDS",
+      3600,
+      300,
+      86_400,
+    ),
+    passwordMinLength: boundedInteger(
+      env,
+      "AUTH_PASSWORD_MIN_LENGTH",
+      8,
+      8,
+      128,
+    ),
+    rateLimitWindowSeconds: boundedInteger(
+      env,
+      "AUTH_RATE_LIMIT_WINDOW_SECONDS",
+      3600,
+      60,
+      86_400,
+    ),
+    registerLimitPerIp: boundedInteger(
+      env,
+      "AUTH_REGISTER_LIMIT_PER_IP",
+      10,
+      1,
+      1000,
+    ),
+    registerLimitPerEmail: boundedInteger(
+      env,
+      "AUTH_REGISTER_LIMIT_PER_EMAIL",
+      3,
+      1,
+      100,
+    ),
+    verifyLimitPerIp: boundedInteger(
+      env,
+      "AUTH_VERIFY_LIMIT_PER_IP",
+      20,
+      1,
+      1000,
+    ),
+  });
+}
+
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
   const nodeEnv = env.NODE_ENV;
   if (nodeEnv !== undefined && !NODE_ENVS.has(nodeEnv)) {
@@ -79,5 +186,15 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     authEnabled: parseBoolean(env, "AUTH_ENABLED"),
     databaseUrl: parseDatabaseUrl(env.DATABASE_URL),
     databasePoolMax: boundedInteger(env, "DATABASE_POOL_MAX", 10, 1, 100),
+    redisUrl: parseUrl(env, "REDIS_URL", ["redis:", "rediss:"]),
+    emailAdapter: parseEmailAdapter(env, nodeEnv),
+    devMailboxDir: env.DEV_MAILBOX_DIR || ".dev-mailbox",
+    publicWebUrl: parseUrl(
+      env,
+      "PUBLIC_WEB_URL",
+      ["http:", "https:"],
+      "http://localhost:3001",
+    ) as string,
+    auth: parseAuthPolicy(env),
   });
 }

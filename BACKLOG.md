@@ -93,10 +93,12 @@
 
 ### Feature E2.F1 — Public registration and verification
 
-**Story ID-1:** *As a student, I want to register with my email and confirm it, so that I can create an account that only I control.*
+**Story ID-1 — Done for development (#50; production needs E0-1 review and E0-4 values):** *As a student, I want to register with my email and confirm it, so that I can create an account that only I control.*
 - **AC:** (REQ-001 AC-1) Given a new email, when I register, then I receive a verification link and the response is identical whether or not the address exists; given a valid token, when I set my name and password, then my account is active with the `student` role; given an expired or used token, then activation fails with a generic error.
 - **Tasks:** provider-neutral `EmailSender` port + dev adapter (logs to local mailbox, never to stdout in prod); `POST /auth/register`, `POST /auth/verify-email`; enumeration-safe responses and timing; rate limits per IP and per address (Redis, fail closed); seed `student` role and permissions migration; contract tests; registration threat-model review.
 - **Dependencies:** TD-2, E0-4 (lifetimes), E0-1 (security review) · **Priority:** P1 · **Complexity:** L · **Risk:** High · **Effort:** 5 d
+- **Delivered (#50):** endpoints, `EmailSender` port with dev mailbox adapter, Redis limits that fail closed, `student` role seed (migration 0005), contract and DB tests, [draft threat model](docs/security/registration-threat-model.md). Policy values are placeholders in config.
+- **Follow-ups:** production email adapter (needs provider, E0-4); "you already have an account" notice; decide whether reissue revokes earlier links; `trust proxy` for the hosting topology (E0-5); web sign-up and verify pages (part of TS-4/web auth work).
 
 ### Feature E2.F2 — Sign-in and sessions
 

@@ -12,6 +12,18 @@ test("defaults apply when nothing is set", () => {
       authEnabled: false,
       databaseUrl: undefined,
       databasePoolMax: 10,
+      redisUrl: undefined,
+      emailAdapter: "none",
+      devMailboxDir: ".dev-mailbox",
+      publicWebUrl: "http://localhost:3001",
+      auth: {
+        verificationTtlSeconds: 3600,
+        passwordMinLength: 8,
+        rateLimitWindowSeconds: 3600,
+        registerLimitPerIp: 10,
+        registerLimitPerEmail: 3,
+        verifyLimitPerIp: 20,
+      },
     },
   );
   assert.ok(Object.isFrozen(config));
@@ -32,6 +44,37 @@ test("valid values are parsed", () => {
   assert.equal(config.databasePoolMax, 25);
 });
 
+test("auth policy, Redis and email settings can be changed", () => {
+  const config = loadConfig({
+    REDIS_URL: "redis://:secret@localhost:6379/0",
+    EMAIL_ADAPTER: "dev-mailbox",
+    DEV_MAILBOX_DIR: "/tmp/mailbox",
+    PUBLIC_WEB_URL: "https://app.example.test",
+    AUTH_VERIFICATION_TTL_SECONDS: "900",
+    AUTH_PASSWORD_MIN_LENGTH: "12",
+    AUTH_RATE_LIMIT_WINDOW_SECONDS: "600",
+    AUTH_REGISTER_LIMIT_PER_IP: "5",
+    AUTH_REGISTER_LIMIT_PER_EMAIL: "2",
+    AUTH_VERIFY_LIMIT_PER_IP: "7",
+  });
+  assert.equal(config.redisUrl, "redis://:secret@localhost:6379/0");
+  assert.equal(config.emailAdapter, "dev-mailbox");
+  assert.equal(config.devMailboxDir, "/tmp/mailbox");
+  assert.equal(config.publicWebUrl, "https://app.example.test");
+  assert.deepEqual(
+    { ...config.auth },
+    {
+      verificationTtlSeconds: 900,
+      passwordMinLength: 12,
+      rateLimitWindowSeconds: 600,
+      registerLimitPerIp: 5,
+      registerLimitPerEmail: 2,
+      verifyLimitPerIp: 7,
+    },
+  );
+  assert.ok(Object.isFrozen(config.auth));
+});
+
 test("an empty DATABASE_URL means not configured", () => {
   assert.equal(loadConfig({ DATABASE_URL: "" }).databaseUrl, undefined);
 });
@@ -46,6 +89,33 @@ test("invalid values fail with the key name", () => {
     [{ DATABASE_URL: "postgresql://localhost" }, /^DATABASE_URL /],
     [{ DATABASE_POOL_MAX: "0" }, /^DATABASE_POOL_MAX /],
     [{ DATABASE_POOL_MAX: "101" }, /^DATABASE_POOL_MAX /],
+    [{ REDIS_URL: "http://localhost:6379" }, /^REDIS_URL /],
+    [{ REDIS_URL: "::" }, /^REDIS_URL /],
+    [{ EMAIL_ADAPTER: "smtp" }, /^EMAIL_ADAPTER /],
+    [
+      { EMAIL_ADAPTER: "dev-mailbox", NODE_ENV: "production" },
+      /^EMAIL_ADAPTER /,
+    ],
+    [{ PUBLIC_WEB_URL: "ftp://example.test" }, /^PUBLIC_WEB_URL /],
+    [
+      { AUTH_VERIFICATION_TTL_SECONDS: "299" },
+      /^AUTH_VERIFICATION_TTL_SECONDS /,
+    ],
+    [
+      { AUTH_VERIFICATION_TTL_SECONDS: "86401" },
+      /^AUTH_VERIFICATION_TTL_SECONDS /,
+    ],
+    [{ AUTH_PASSWORD_MIN_LENGTH: "7" }, /^AUTH_PASSWORD_MIN_LENGTH /],
+    [
+      { AUTH_RATE_LIMIT_WINDOW_SECONDS: "59" },
+      /^AUTH_RATE_LIMIT_WINDOW_SECONDS /,
+    ],
+    [{ AUTH_REGISTER_LIMIT_PER_IP: "0" }, /^AUTH_REGISTER_LIMIT_PER_IP /],
+    [
+      { AUTH_REGISTER_LIMIT_PER_EMAIL: "101" },
+      /^AUTH_REGISTER_LIMIT_PER_EMAIL /,
+    ],
+    [{ AUTH_VERIFY_LIMIT_PER_IP: "abc" }, /^AUTH_VERIFY_LIMIT_PER_IP /],
   ];
   for (const [env, pattern] of cases) {
     assert.throws(

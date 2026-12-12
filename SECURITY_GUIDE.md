@@ -27,6 +27,7 @@ The design-level security architecture is in [`docs/06-offline-and-operations.md
 | Scoped authorization | `question.author` must be granted for the specific exam; global grants do not count | `question-author-access.ts` |
 | Content integrity | Published exam versions and nodes immutable (DB triggers) | migration `0001` |
 | Error hygiene | Fixed error messages; correlation IDs; 5xx logs record the exception type only, never its message or request data | `http-exception.filter.ts` |
+| Registration abuse | Enumeration-safe `202` for any well-formed email with work done after the response; per-IP and per-address limits in Redis that fail closed (503); verify-email rate limited before scrypt | `auth.controller.ts`, `rate-limiter.ts`; [threat model](docs/security/registration-threat-model.md) |
 | Request logs | One JSON line per request with route template (no raw URL or query), status, duration and correlation ID; inbound `X-Request-Id` accepted only if it matches a safe pattern (no log injection) | `request-context.ts` |
 | Local exposure | Compose ports bound to `127.0.0.1` | `compose.yaml` |
 | Container | Non-root `node` user; production-only dependencies in runtime stage | `apps/api/Dockerfile` |
