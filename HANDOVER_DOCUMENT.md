@@ -18,7 +18,7 @@ Foundation stage. The API has health endpoints plus internal, well-tested servic
 
 ## 3. Where to start
 
-**Engineering:** Sprint 1 in [`PROJECT_STATUS_REPORT.md`](PROJECT_STATUS_REPORT.md#recommended-next-sprint). TD-1 is done (ADR 0005, #45). TD-2 (Nest composition root with one shared pool) and TD-3 (validated configuration) are done (#46). Next are TD-6/TD-7 (pinning), OBS-1/OBS-3 (request logging and error codes), then ID-1 (public registration and verification with rate limiting), which needs the E0-4 auth policy values.
+**Engineering:** Sprint 1 in [`PROJECT_STATUS_REPORT.md`](PROJECT_STATUS_REPORT.md#recommended-next-sprint). TD-1 is done (ADR 0005, #45). TD-2 (Nest composition root with one shared pool) and TD-3 (validated configuration) are done (#46). TD-6/TD-7 (pinning) are done (#47). Next are OBS-1/OBS-3 (request logging and error codes), then ID-1 (public registration and verification with rate limiting), which needs the E0-4 auth policy values.
 
 **People (in parallel):** backlog epic E0. Assign owners, decide the jurisdiction and minors' consent rules, set the content licensing and auth policy values, and choose hosting. These gate any real-user launch.
 

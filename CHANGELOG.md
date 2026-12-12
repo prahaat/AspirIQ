@@ -5,6 +5,8 @@ All notable changes to AspirIQ. The format follows [Keep a Changelog](https://ke
 ## [Unreleased]
 
 ### Changed
+- Web: dev dependencies pinned to exact versions (`@types/node` 20.19.43, `@types/react` 19.3.3, `@types/react-dom` 19.3.0, `eslint` 10.16.0, `typescript` 5.9.3), matching the lockfile (#47, backlog TD-6).
+- Containers: API base image pinned to `node:24.16.0-alpine` by digest and Compose Redis to `redis:7.4.12-alpine` by digest (#47, backlog TD-7).
 - API: one Nest composition root. `PlatformModule` provides validated config and a single shared `pg.Pool`; `IdentityModule` and `QuestionBankModule` register the services as providers; readiness uses the shared pool (#46, backlog TD-2).
 - API: configuration is validated at startup and errors name the key, never the value; new `DATABASE_POOL_MAX` setting (#46, backlog TD-3).
 - API: features moved to `src/features/identity/` and `src/features/question-bank/` with a `feature.md` each; ADR 0005 records the layout (#45, backlog TD-1).

@@ -62,7 +62,7 @@ Business rules found in code:
 |---|---|
 | Hosting | Not selected. Design targets containers behind CDN/WAF/TLS, managed PostgreSQL with PITR, Redis, private S3, OpenSearch; Kubernetes optional |
 | Local environment | `compose.yaml`: PostgreSQL 17 (digest-pinned), Redis 7 (tag only), API container; loopback-only ports; `.env.example` with local-only credentials |
-| Containers | `apps/api/Dockerfile` multi-stage, non-root `node` user; base image tag not digest-pinned. No web or mobile container |
+| Containers | `apps/api/Dockerfile` multi-stage, non-root `node` user; base image tag not digest-pinned (fixed in #47: `node:24.16.0-alpine@sha256:…`). No web or mobile container |
 | CI | `ci.yml`: route → optional gate → API, mobile, web, database, policy (doc checker), security (Gitleaks) jobs or a bundled self-hosted job → `CI result`. Actions pinned by SHA |
 | Other workflows | `doc.yml` (relative link check), `build-apk.yml` (debug-signed preview APK, 7-day artifact), reusable `route.yml` and `gate.yml` |
 | Runners | Two self-hosted runners on one PC (Windows and WSL) plus GitHub-hosted first. Gate and deploy labels unmatched; provisioning evidence missing |

@@ -42,7 +42,7 @@ Severity: **Critical** blocks the first real-user release · **High** must be cl
 | SG-7 | No audit trail for privileged actions | Compliance | High | AZ-1 |
 | SG-8 | No security headers, CORS policy, request-size or timeout configuration in the API bootstrap | Transport | Medium | ID-2 |
 | SG-9 | Production secret store, TLS and key rotation undefined | Secret management | High (before staging) | E0-5, OPS-1 |
-| SG-10 | Redis and Node base images not digest-pinned; web dev dependency ranges not pinned | Supply chain | Low | TD-6, TD-7 |
+| SG-10 | Redis and Node base images not digest-pinned; web dev dependency ranges not pinned | Supply chain | Low | TD-6, TD-7 (closed #47) |
 | SG-11 | No SAST, licence scan, SBOM or DAST; only Gitleaks and `npm audit` (high) | Supply chain | Medium | CI-1 |
 | SG-12 | Jurisdiction, child/guardian consent, retention, deletion/export duties undecided; likely minors among users | Compliance | Critical | E0-2 |
 | SG-13 | Registration pre-hijacking threat review still open; earlier verification challenges stay valid after reissue | Authentication | Medium | ID-1 |
