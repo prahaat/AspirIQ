@@ -74,14 +74,14 @@ flowchart TB
 | Component | Path | Built | Key files |
 |---|---|---|---|
 | API process | `apps/api` | Nest bootstrap, `/api/v1` prefix, global error filter, Swagger at `/api/docs`, production-auth guard | `src/main.ts`, `src/platform/*` |
-| Identity services | `apps/api/src/features/identity` | Registration, email verification, password hashing/authentication, session creation (plain classes taking a `pg.Pool`) | `registration.ts`, `email-verification.ts`, `password.ts`, `password-authentication.ts` |
-| Question services | `apps/api/src/features/question-bank` | Single-choice validation, draft repository, exam-scoped author check | `single-choice.ts`, `question-drafts.ts`, `question-author-access.ts` |
+| Identity services | `apps/api/src/features/identity` | Registration, email verification, password hashing/authentication, session creation (Nest providers in `IdentityModule`, built from the shared pool) | `registration.ts`, `email-verification.ts`, `password.ts`, `password-authentication.ts` |
+| Question services | `apps/api/src/features/question-bank` | Single-choice validation, draft repository (provider in `QuestionBankModule`), exam-scoped author check | `single-choice.ts`, `question-drafts.ts`, `question-author-access.ts` |
 | Migrations | `apps/api/migrations` | Exam catalog, identity/RBAC, question drafts, email verification | `0001`–`0004` |
 | Web app | `apps/web/src/app` | Home dashboard, `/practice` synthetic player, `/preview` status page | `practice/PracticeDemo.tsx`, `practice/practice-model.ts` |
 | Mobile app | `apps/mobile/src` | Encrypted storage bootstrap, eligibility, scoring, attempt persistence, import commit, single practice screen | `practice/StandalonePracticeApp.tsx`, `storage/*`, `importing/commit.ts` |
 | Pipeline | `.github`, `scripts`, `pipeline` | CI, Doc, APK build, routing, run-order gate, doc-link checker | `workflows/*.yml`, `scripts/resolve-runner.py` |
 
-**Integration gap:** only `HealthController` and `DatabaseReadinessService` are registered in `AppModule`. The identity and question services are not Nest providers, have no controllers and are exercised only by tests.
+**Integration gap:** since TD-2 the identity and question services are Nest providers resolved from one shared pool, but they still have no controllers. Only the health endpoints are reachable over HTTP.
 
 ## 4. Module architecture
 
@@ -89,10 +89,17 @@ flowchart TB
 
 ```mermaid
 flowchart LR
-  main[main.ts] --> AppModule
+  main[main.ts] --> Config[loadConfig]
+  main --> AppModule
+  AppModule --> Platform[PlatformModule: APP_CONFIG, Database]
   AppModule --> Health[HealthController]
   Health --> Ready[DatabaseReadinessService]
-  subgraph "Not wired into AppModule"
+  Ready --> Platform
+  AppModule --> IdM[IdentityModule]
+  AppModule --> QbM[QuestionBankModule]
+  IdM --> Platform
+  QbM --> Platform
+  subgraph "Providers without controllers"
     Reg[Registration] --> EV[issueEmailVerification]
     EVS[EmailVerification] --> PW[password.ts]
     PA[PasswordAuthentication] --> PW

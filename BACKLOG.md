@@ -46,14 +46,15 @@
 - **Tasks:** write ADR-0005 (keep `src/<feature>` or move to `src/features/<feature>`); move `identity` and `questions` accordingly; add `feature.md` for each; update `docs/features.md`.
 - **Dependencies:** none · **Priority:** P0 · **Complexity:** S · **Risk:** Low · **Effort:** 1 d
 
-**Story TD-2:** *As a developer, I want domain services wired into Nest dependency injection with one shared connection pool, so that controllers can use them.*
+**Story TD-2 — Done (#PR):** *As a developer, I want domain services wired into Nest dependency injection with one shared connection pool, so that controllers can use them.*
 - **AC:** Given the API starts with `DATABASE_URL`, then one `pg.Pool` provider is created, injected into readiness, identity and question services, and closed on shutdown; existing tests still pass.
 - **Tasks:** `DatabaseModule` providing `Pool`; `IdentityModule`, `QuestionsModule`; refactor `DatabaseReadinessService` to use the shared pool with a short query timeout; pool sizing from config.
 - **Dependencies:** TD-1 · **Priority:** P0 · **Complexity:** M · **Risk:** Low · **Effort:** 1.5 d
 
-**Story TD-3:** *As a developer, I want validated configuration, so that the API fails fast on bad settings.*
+**Story TD-3 — Done (#PR):** *As a developer, I want validated configuration, so that the API fails fast on bad settings.*
 - **AC:** Missing/invalid `DATABASE_URL`, `PORT`, `AUTH_ENABLED`, lifetimes → startup error naming the key, never the value.
 - **Tasks:** config schema module; replace direct `process.env` reads; document keys in README.
+- **Note:** token lifetimes are not configuration yet; they stay as bounded call arguments until E0-4 approves values, and ID-1 adds them to `loadConfig`. `assertProductionAuthDisabled` still reads `process.env` on purpose so the guard works without the config module.
 - **Priority:** P0 · **Complexity:** S · **Risk:** Low · **Effort:** 1 d
 
 ### Feature E1.F2 — Documentation corrections (audit)

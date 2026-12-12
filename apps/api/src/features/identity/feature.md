@@ -4,16 +4,18 @@
 **Status:** Internal services, tested; no HTTP endpoints yet. Production authentication is disabled by `auth-config.ts`.
 **Contract:** planned endpoints in [`docs/api/v1.md` §15.2 and §16](../../../../../docs/api/v1.md#16-authentication-flow)
 
+**Wiring:** `IdentityModule` (`identity.module.ts`) registers the services as Nest providers built from the shared `Database.pool` (TD-2).
+
 ## Public surface (today)
 
-| Export | File | Purpose |
-|---|---|---|
-| `Registration.createPending(input, lifetime)` | `registration.ts` | Email-only pending account plus verification challenge |
-| `EmailVerification.issue / reissue / verify` | `email-verification.ts` | Single-use hashed challenges; the token holder sets name and password; activates and grants `student` |
-| `PasswordAuthentication.authenticate / createSession` | `password-authentication.ts` | Password check with dummy-hash timing; atomic session creation with a hashed refresh token |
-| `hashPassword`, `verifyPassword`, `verifyPasswordWithDummy` | `password.ts` | scrypt hashing |
-| `assertProductionAuthDisabled` | `auth-config.ts` | Startup guard |
-| `normalizeEmail`, `normalizeDisplayName` | `identity-input.ts` | Pure input rules |
+| Export                                                      | File                         | Purpose                                                                                               |
+| ----------------------------------------------------------- | ---------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `Registration.createPending(input, lifetime)`               | `registration.ts`            | Email-only pending account plus verification challenge                                                |
+| `EmailVerification.issue / reissue / verify`                | `email-verification.ts`      | Single-use hashed challenges; the token holder sets name and password; activates and grants `student` |
+| `PasswordAuthentication.authenticate / createSession`       | `password-authentication.ts` | Password check with dummy-hash timing; atomic session creation with a hashed refresh token            |
+| `hashPassword`, `verifyPassword`, `verifyPasswordWithDummy` | `password.ts`                | scrypt hashing                                                                                        |
+| `assertProductionAuthDisabled`                              | `auth-config.ts`             | Startup guard                                                                                         |
+| `normalizeEmail`, `normalizeDisplayName`                    | `identity-input.ts`          | Pure input rules                                                                                      |
 
 ## Rules
 

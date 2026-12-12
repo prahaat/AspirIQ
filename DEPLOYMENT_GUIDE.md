@@ -47,6 +47,8 @@ No automatic production deployment is permitted.
 
 Environments must use separate accounts or networks, keys and data, and data services must sit on private subnets.
 
+The API refuses to start when a setting is invalid (`PORT`, `DATABASE_URL`, `DATABASE_POOL_MAX`, `NODE_ENV`, `AUTH_ENABLED`; rules in [`SETUP_GUIDE.md`](SETUP_GUIDE.md)). Size `DATABASE_POOL_MAX` per instance so that instances × pool size stays below the database connection limit.
+
 ## 5. Mobile release (target)
 
 Release signing, AAB (Play) and IPA/XCArchive (App Store) workflows are marked "Not Applicable for now" in [`docs/pipeline/workflows.md`](docs/pipeline/workflows.md). They become required when store distribution is planned.

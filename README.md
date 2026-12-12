@@ -28,7 +28,7 @@ npm run build
 npm start
 ```
 
-The process listens on port 3000 by default; `PORT` accepts an integer from 1 to 65535. Liveness is available at `http://localhost:3000/api/v1/health/live`; PostgreSQL readiness is available at `http://localhost:3000/api/v1/health/ready`; generated OpenAPI is at `http://localhost:3000/api/docs`. Readiness requires `DATABASE_URL` and a responding PostgreSQL server; it does not check Redis or signify production readiness.
+The process listens on port 3000 by default; `PORT` accepts an integer from 1 to 65535. All API settings are validated at startup; the keys and their rules are listed in [`SETUP_GUIDE.md`](SETUP_GUIDE.md). Liveness is available at `http://localhost:3000/api/v1/health/live`; PostgreSQL readiness is available at `http://localhost:3000/api/v1/health/ready`; generated OpenAPI is at `http://localhost:3000/api/docs`. Readiness requires `DATABASE_URL` and a responding PostgreSQL server; it does not check Redis or signify production readiness.
 
 For the web preview, run `npm ci` and `npm run dev -- --port 3001` from `apps\web`, then open `http://localhost:3001`. `/practice` provides a short local sample with synthetic single-choice, multi-correct, assertion-reason, and numerical questions, a question palette, a local countdown, and tab-memory bookmarks. Multi-correct answers require an exact option match; numerical answers use exact numeric matching with no tolerance; assertion-reason uses single-choice scoring. These are preview rules, not exam scoring policies. Results are unofficial; dashboard totals and bookmarks clear on refresh, and no attempt data is persisted or sent to a server. Authentication, reviewed NEET content, API-backed tests, and saved student data are not implemented.
 

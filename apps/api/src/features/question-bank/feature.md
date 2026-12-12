@@ -4,14 +4,16 @@
 **Status:** Internal single-choice draft repository, tested; no HTTP endpoints, review or publication yet.
 **Contract:** planned admin endpoints in [`docs/api/v1.md` §15.2](../../../../../docs/api/v1.md#152-endpoint-inventory)
 
+**Wiring:** `QuestionBankModule` (`question-bank.module.ts`) registers the services as Nest providers built from the shared `Database.pool` (TD-2).
+
 ## Public surface (today)
 
-| Export | File | Purpose |
-|---|---|---|
-| `validateSingleChoiceQuestion(content, answerKey)` | `single-choice.ts` | Pure validation of stem, options and answer key |
-| `QuestionDraftRepository.create(actorId, input)` | `question-drafts.ts` | Transactional insert of question, version 1 draft and answer key |
-| `QuestionDraftRepository.update(actorId, versionId, expectedRevision, content)` | `question-drafts.ts` | Revision-checked edit (optimistic concurrency) |
-| `requireQuestionAuthorAccess(client, actorId, examId)` | `question-author-access.ts` | Exam-scoped `question.author` check with row locks |
+| Export                                                                          | File                        | Purpose                                                          |
+| ------------------------------------------------------------------------------- | --------------------------- | ---------------------------------------------------------------- |
+| `validateSingleChoiceQuestion(content, answerKey)`                              | `single-choice.ts`          | Pure validation of stem, options and answer key                  |
+| `QuestionDraftRepository.create(actorId, input)`                                | `question-drafts.ts`        | Transactional insert of question, version 1 draft and answer key |
+| `QuestionDraftRepository.update(actorId, versionId, expectedRevision, content)` | `question-drafts.ts`        | Revision-checked edit (optimistic concurrency)                   |
+| `requireQuestionAuthorAccess(client, actorId, examId)`                          | `question-author-access.ts` | Exam-scoped `question.author` check with row locks               |
 
 ## Rules
 

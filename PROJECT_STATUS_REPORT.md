@@ -64,8 +64,8 @@ R-1 launch blocked by governance; R-2 no licensed content; R-3 minors' data with
 | # | Item | Estimate |
 |---|---|---|
 | 1 | TD-1 ADR-0005 and folder layout decision: **done (#45)** | 1 d |
-| 2 | TD-2 Nest modules + shared `Pool` provider | 1.5 d |
-| 3 | TD-3 validated configuration | 1 d |
+| 2 | TD-2 Nest modules + shared `Pool` provider: **done (#PR)** | 1.5 d |
+| 3 | TD-3 validated configuration: **done (#PR)** | 1 d |
 | 4 | TD-6, TD-7 dependency and image pinning | 0.5 d |
 | 5 | CI-3 branch protection with required `CI result` | 0.25 d |
 | 6 | OBS-1 structured request logging with correlation IDs; OBS-3 error codes | 1.5 d |
