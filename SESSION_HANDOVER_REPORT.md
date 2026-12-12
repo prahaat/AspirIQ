@@ -1,66 +1,61 @@
 # Session Handover Report
 
-**Session:** 2026-12-11, project takeover audit (Claude, requested by Prabhi)
-**Branch / PR:** `claude/project-thread-l4nhys` → [#42](https://github.com/prahaat/AspirIQ/pull/42) (not merged)
+**Session:** 2026-12-12, Sprint 1 platform foundation (Claude, requested by Prabhi)
+**Branches / PRs:** `feat/td1-feature-folders` → [#45](https://github.com/prahaat/AspirIQ/pull/45) (open); `feat/td2-composition-root` → [#46](https://github.com/prahaat/AspirIQ/pull/46) (open, stacked on #45)
 **Overwrite this file at the end of every session.**
 
 ## Session Summary
 
 ### Completed Tasks
-- Phases 1–8 of the takeover brief: discovery and audit, documentation inventory, architecture reconstruction, feature inventory, backlog reconstruction, gap analysis, health assessment, and the full Phase 8 knowledge base.
-- Phase 9/10 governance encoded in `CONTRIBUTING.md` (impact check, mandatory document synchronisation, quality gates, session handover).
-- Verified the build and every test suite on a fresh clone.
-- Corrected stale statements in existing docs (backlog TD-4).
-- No feature development, per the brief.
+- Recorded that #42 (takeover audit), #43 and #44 (Expo patch bumps) merged.
+- **TD-1** (#45): API features moved to `src/features/identity` and `src/features/question-bank` with a `feature.md` each; ADR 0005 (Proposed).
+- **TD-2** (#46): Nest composition root. `PlatformModule` provides validated config (`APP_CONFIG`) and `Database`, which owns the single `pg.Pool`; `IdentityModule` and `QuestionBankModule` register the services as providers; readiness uses the shared pool.
+- **TD-3** (#46): `loadConfig()` validates `PORT`, `DATABASE_URL`, `DATABASE_POOL_MAX` (new), `NODE_ENV`, `AUTH_ENABLED`; errors name the key, never the value.
 
 ## Files Modified
-
-**Created:** `PROJECT_OVERVIEW.md`, `ARCHITECTURE.md`, `SYSTEM_DESIGN.md`, `DATABASE_DESIGN.md`, `API_DOCUMENTATION.md`, `SETUP_GUIDE.md`, `DEPLOYMENT_GUIDE.md`, `TESTING_GUIDE.md`, `SECURITY_GUIDE.md`, `CONTRIBUTING.md`, `CODING_STANDARDS.md`, `BACKLOG.md`, `ROADMAP.md`, `CHANGELOG.md`, `RELEASE_NOTES.md`, `TECHNICAL_DEBT_REGISTER.md`, `RISK_REGISTER.md`, `ADR_DECISION_LOG.md`, `HANDOVER_DOCUMENT.md`, `PROJECT_STATUS_REPORT.md`, `SESSION_HANDOVER_REPORT.md`, `docs/takeover/README.md`, `docs/takeover/TAKEOVER_REPORT.md`, `docs/takeover/01-discovery-audit.md`, `docs/takeover/02-documentation-inventory.md`, `docs/takeover/04-feature-inventory.md`, `docs/takeover/06-gap-analysis.md`, `docs/takeover/07-health-assessment.md`.
-
-**Modified:** `README.md` (links), `STACK.md` (web row, status), `docs/context.md` (mobile row), `docs/01-product-and-requirements.md` (REQ-001 summary, US-01), `docs/features.md` (as-built note), `docs/standards/engineering-standard-adoption.md` (status).
-
-No source code, configuration, workflow or migration was changed.
+- **#45:** `apps/api/src/identity` → `src/features/identity`, `src/questions` → `src/features/question-bank`, test import paths, ADR 0005, `feature.md` files, plus doc sync.
+- **#46 created:** `apps/api/src/platform/{config,database,platform.module}.ts`, `src/features/identity/identity.module.ts`, `src/features/question-bank/question-bank.module.ts`, `test/config.test.mjs`.
+- **#46 modified:** `src/main.ts`, `src/platform/app.module.ts`, `src/platform/database-readiness.service.ts`, `test/api.test.mjs`, `test-db/api-readiness.test.mjs`.
 
 ## Documents Updated
-See Files Modified. All are documentation.
+`SETUP_GUIDE.md`, `SYSTEM_DESIGN.md`, `ARCHITECTURE.md`, `DEPLOYMENT_GUIDE.md`, `README.md`, `API_DOCUMENTATION.md`, `SECURITY_GUIDE.md`, `CODING_STANDARDS.md`, `ADR_DECISION_LOG.md`, `docs/decisions/`, `docs/features.md`, `docs/context.md`, both `feature.md`, `BACKLOG.md`, `TECHNICAL_DEBT_REGISTER.md`, `CHANGELOG.md`, `PROJECT_STATUS_REPORT.md`, `HANDOVER_DOCUMENT.md`, `docs/takeover/04` and `06`, `docs/testing/test-map.md`, this report.
 
 ## Features Completed
-None (an audit session).
+None user-facing. Platform foundation only (no new endpoints).
 
 ## Backlog Changes
-- **Added:** the whole decomposed backlog in `BACKLOG.md` (epics E0–E7). Audit-originated items: TD-1–TD-7, CI-1–CI-5, OBS-1–OBS-3, MB-1, plus E0 governance items made explicit.
-- **Updated:** none (first version).
-- **Closed:** TD-4 (stale document corrections) in #42.
+- **Closed:** TD-1 (#45), TD-2 and TD-3 (#46).
+- **Updated:** TD-3 notes that token lifetimes become configuration in ID-1, once E0-4 approves values.
 
-## Technical Debt Identified
-DEBT-1 folder layout drift; DEBT-2 services outside DI with multiple pools; DEBT-3 unvalidated configuration; DEBT-5 900-line UI components; DEBT-6 unpinned web dev dependencies and images; DEBT-7 preview scoring logic in clients only. DEBT-4 was closed in this session. See `TECHNICAL_DEBT_REGISTER.md`.
+## Technical Debt
+- **Closed:** DEBT-1 (#45), DEBT-2 and DEBT-3 (#46).
+- **Open:** DEBT-5 900-line UI components; DEBT-6 unpinned web dev dependencies and images; DEBT-7 preview scoring logic in clients only.
 
 ## Risks Identified
-R-1 to R-8 in `RISK_REGISTER.md`. Most important: governance and legal decisions block launch, no licensed content, minors' data, bus factor of one, and authentication abuse once endpoints open (scrypt resource exhaustion without rate limits).
+No new risks. R-5 (authentication abuse) remains the main engineering risk before ID-1.
 
 ## Pending Work
-- Review and merge PR #42 (owner).
-- E0 decisions (owners, jurisdiction and consent, content licensing, auth policy, hosting).
-- Sprint 1 as listed in `PROJECT_STATUS_REPORT.md`.
+- Review and merge #45, then #46 (retarget #46 to `main` after #45 merges).
+- Sprint 1 remainder: TD-6/TD-7 pinning, CI-3 branch protection (owner approval needed, it changes GitHub settings), OBS-1/OBS-3, ID-1.
+- E0-4 auth policy values (token lifetimes, rate limits, email provider) are needed to finish ID-1.
 
 ## Recommended Next Task
-**TD-2**: add a `DatabaseModule` with one shared `pg.Pool` provider and Nest modules for identity and question-bank, so endpoints can be added. TD-1 was completed in #45 (ADR 0005).
+**TD-6/TD-7**: pin web dev dependencies to exact versions and pin the Compose `redis` and API `node` images by digest. Then OBS-1/OBS-3.
 
 ## Current Project State
-Foundation stage; health 4.4/10. API exposes only `/health/live` and `/health/ready`. Identity and question-draft services are internal and tested. Web and mobile are synthetic local previews.
+Foundation stage; health 4.4/10 at audit. API exposes only `/health/live` and `/health/ready`, but the identity and question-draft services are now Nest providers on one shared pool, ready for controllers. Web and mobile are synthetic local previews.
 
 ## Build Status
-API, web and mobile build, lint and typecheck pass at `e20bedb` (Node 22.23 used locally; CI pins 24.16.0).
+API build, lint and format pass on #46.
 
 ## Test Status
-API 44/44 unit tests and 27/27 DB integration tests; web 22/22; mobile 30/30; pipeline tooling tests pass. Doc-link checker passes. CI for PR #42 was running when this report was written.
+API 51/51 unit tests (97.6% line coverage) and 28/28 DB tests on PostgreSQL 16 for #46. Doc-link checker passes (65 files). CI results for #45 and #46 are on the PRs.
 
 ## Deployment Status
 Not deployed; no target; not authorised. Internal Android preview APK workflow only.
 
 ## Known Issues
-- Pushes from cloud sessions are refused because the Claude GitHub App lacks write access; push from the owner's machine.
-- Expo's `expo install --check` in CI tracks Expo's live recommended versions, so new upstream patch releases can turn mobile CI red without any repo change (happened 2026-12-11 and 2026-12-12, fixed by #43 and #44; consider making it non-blocking on PRs with a scheduled bump job).
+- Expo's `expo install --check` in CI tracks Expo's live recommended versions, so upstream patch releases can turn mobile CI red without a repo change (fixed by #43 and #44). A proposal to make it non-blocking on PRs with a scheduled bump job awaits the owner.
 - Mobile `npm audit` shows moderate findings in the Expo dependency chain (accepted for now, CI-5).
 - Runner gate and deploy labels have no matching runner (documented and accepted by the owner).
 
