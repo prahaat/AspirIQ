@@ -6,12 +6,12 @@
 
 ## Public surface (today)
 
-| Export | File | Purpose |
-|---|---|---|
-| `validateSingleChoiceQuestion(content, answerKey)` | `single-choice.ts` | Pure validation of stem, options and answer key |
-| `QuestionDraftRepository.create(actorId, input)` | `question-drafts.ts` | Transactional insert of question, version 1 draft and answer key |
-| `QuestionDraftRepository.update(actorId, versionId, expectedRevision, content)` | `question-drafts.ts` | Revision-checked edit (optimistic concurrency) |
-| `requireQuestionAuthorAccess(client, actorId, examId)` | `question-author-access.ts` | Exam-scoped `question.author` check with row locks |
+| Export                                                                          | File                        | Purpose                                                          |
+| ------------------------------------------------------------------------------- | --------------------------- | ---------------------------------------------------------------- |
+| `validateSingleChoiceQuestion(content, answerKey)`                              | `single-choice.ts`          | Pure validation of stem, options and answer key                  |
+| `QuestionDraftRepository.create(actorId, input)`                                | `question-drafts.ts`        | Transactional insert of question, version 1 draft and answer key |
+| `QuestionDraftRepository.update(actorId, versionId, expectedRevision, content)` | `question-drafts.ts`        | Revision-checked edit (optimistic concurrency)                   |
+| `requireQuestionAuthorAccess(client, actorId, examId)`                          | `question-author-access.ts` | Exam-scoped `question.author` check with row locks               |
 
 ## Rules
 

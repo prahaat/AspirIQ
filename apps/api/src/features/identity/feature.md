@@ -6,14 +6,14 @@
 
 ## Public surface (today)
 
-| Export | File | Purpose |
-|---|---|---|
-| `Registration.createPending(input, lifetime)` | `registration.ts` | Email-only pending account plus verification challenge |
-| `EmailVerification.issue / reissue / verify` | `email-verification.ts` | Single-use hashed challenges; the token holder sets name and password; activates and grants `student` |
-| `PasswordAuthentication.authenticate / createSession` | `password-authentication.ts` | Password check with dummy-hash timing; atomic session creation with a hashed refresh token |
-| `hashPassword`, `verifyPassword`, `verifyPasswordWithDummy` | `password.ts` | scrypt hashing |
-| `assertProductionAuthDisabled` | `auth-config.ts` | Startup guard |
-| `normalizeEmail`, `normalizeDisplayName` | `identity-input.ts` | Pure input rules |
+| Export                                                      | File                         | Purpose                                                                                               |
+| ----------------------------------------------------------- | ---------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `Registration.createPending(input, lifetime)`               | `registration.ts`            | Email-only pending account plus verification challenge                                                |
+| `EmailVerification.issue / reissue / verify`                | `email-verification.ts`      | Single-use hashed challenges; the token holder sets name and password; activates and grants `student` |
+| `PasswordAuthentication.authenticate / createSession`       | `password-authentication.ts` | Password check with dummy-hash timing; atomic session creation with a hashed refresh token            |
+| `hashPassword`, `verifyPassword`, `verifyPasswordWithDummy` | `password.ts`                | scrypt hashing                                                                                        |
+| `assertProductionAuthDisabled`                              | `auth-config.ts`             | Startup guard                                                                                         |
+| `normalizeEmail`, `normalizeDisplayName`                    | `identity-input.ts`          | Pure input rules                                                                                      |
 
 ## Rules
 
