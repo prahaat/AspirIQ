@@ -5,6 +5,8 @@ All notable changes to AspirIQ. The format follows [Keep a Changelog](https://ke
 ## [Unreleased]
 
 ### Changed
+- API: one Nest composition root. `PlatformModule` provides validated config and a single shared `pg.Pool`; `IdentityModule` and `QuestionBankModule` register the services as providers; readiness uses the shared pool (#46, backlog TD-2).
+- API: configuration is validated at startup and errors name the key, never the value; new `DATABASE_POOL_MAX` setting (#46, backlog TD-3).
 - API: features moved to `src/features/identity/` and `src/features/question-bank/` with a `feature.md` each; ADR 0005 records the layout (#45, backlog TD-1).
 - Mobile: Expo SDK 58 patch releases (expo 58.1.2, expo-file-system 58.0.17, expo-secure-store 58.0.4, expo-status-bar 58.0.6, react-native 0.88.2) so CI's `expo install --check` passes (#43); then expo 58.1.3, expo-file-system 58.0.18, expo-sqlite 58.0.19 (#44).
 

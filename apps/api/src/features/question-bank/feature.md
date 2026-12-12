@@ -4,6 +4,8 @@
 **Status:** Internal single-choice draft repository, tested; no HTTP endpoints, review or publication yet.
 **Contract:** planned admin endpoints in [`docs/api/v1.md` §15.2](../../../../../docs/api/v1.md#152-endpoint-inventory)
 
+**Wiring:** `QuestionBankModule` (`question-bank.module.ts`) registers the services as Nest providers built from the shared `Database.pool` (TD-2).
+
 ## Public surface (today)
 
 | Export                                                                          | File                        | Purpose                                                          |

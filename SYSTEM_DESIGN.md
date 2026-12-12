@@ -4,10 +4,11 @@
 
 ## 1. API runtime
 
-- `createApp()` (`apps/api/src/main.ts`) first calls `assertProductionAuthDisabled()`, which throws if `NODE_ENV=production` and `AUTH_ENABLED=true`. It then creates the Nest app, sets the `api/v1` prefix, installs `HttpExceptionFilter`, and mounts Swagger UI at `/api/docs` with JSON at `/api/docs/openapi.json`.
-- `PORT` must be an integer 1–65535 (default 3000). The server binds `0.0.0.0`.
+- `createApp()` (`apps/api/src/main.ts`) first validates configuration with `loadConfig()` (`src/platform/config.ts`), then calls `assertProductionAuthDisabled()`, which throws if `NODE_ENV=production` and `AUTH_ENABLED=true`. It then creates the Nest app, sets the `api/v1` prefix, installs `HttpExceptionFilter`, and mounts Swagger UI at `/api/docs` with JSON at `/api/docs/openapi.json`.
+- Configuration: `PORT` 1–65535 (default 3000), `DATABASE_URL` (postgres URL naming a database, optional), `DATABASE_POOL_MAX` 1–100 (default 10), `NODE_ENV` development/test/production, `AUTH_ENABLED` true/false. `ConfigError` names the key, never the value. The config object is frozen and provided as `APP_CONFIG`. The server binds `0.0.0.0`.
+- Composition root: `AppModule` imports the global `PlatformModule` (provides `APP_CONFIG` and `Database`), `IdentityModule` (`Registration`, `EmailVerification`, `PasswordAuthentication`) and `QuestionBankModule` (`QuestionDraftRepository`). Feature services are built by factories from `Database.pool`, so the process holds exactly one `pg.Pool` (5 s connect timeout, 30 s idle timeout), which Nest closes on shutdown. Without `DATABASE_URL`, `Database.pool` is a stub whose `query`/`connect` reject with `DatabaseUnavailableError`, so the app still starts for liveness and docs.
 - `HttpExceptionFilter` catches everything, generates a fresh UUID correlation ID, logs only 5xx (message plus correlation ID, no request data), and replies with `{error:{code,message,correlationId}}` using fixed messages so internal details never leak.
-- `DatabaseReadinessService` holds a one-connection pool with 1 s connect/query/statement timeouts; `/health/ready` returns 503 if `DATABASE_URL` is unset or `SELECT 1` fails.
+- `DatabaseReadinessService` uses the shared pool and runs `SELECT 1` with a 1 s query timeout; `/health/ready` returns 503 if `DATABASE_URL` is unset or the query fails.
 
 ## 2. Transactions and concurrency
 

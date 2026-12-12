@@ -51,9 +51,12 @@ DATABASE_URL=... npm start
 | Variable | Default | Meaning |
 |---|---|---|
 | `PORT` | 3000 | Integer 1–65535 |
-| `DATABASE_URL` | unset | Required for readiness and migrations |
-| `NODE_ENV` | unset | `production` together with `AUTH_ENABLED=true` aborts startup on purpose |
-| `AUTH_ENABLED` | unset | Leave unset or `false` |
+| `DATABASE_URL` | unset | Required for readiness and migrations. Must be a `postgres://` or `postgresql://` URL that names a database |
+| `DATABASE_POOL_MAX` | 10 | Integer 1–100; size of the single shared PostgreSQL pool |
+| `NODE_ENV` | unset | `development`, `test` or `production` when set. `production` together with `AUTH_ENABLED=true` aborts startup on purpose |
+| `AUTH_ENABLED` | unset | `true` or `false`; leave unset or `false` |
+
+The API validates these keys at startup (`src/platform/config.ts`). An invalid value stops startup with an error that names the key but never prints the value.
 
 ## 5. Web preview
 

@@ -6,8 +6,8 @@ Severity guidance: debt that blocks a backlog item is paid before that item star
 
 | ID | Debt | Impact | Remedy | Backlog | Status |
 |---|---|---|---|---|---|
-| DEBT-2 | Services not in DI; multiple pools | Blocks controllers; connection sprawl | Database and feature modules | TD-2 | Open |
-| DEBT-3 | Unvalidated configuration | Late, unclear failures | Config schema | TD-3 | Open |
+| DEBT-2 | Services not in DI; multiple pools | Blocks controllers; connection sprawl | Database and feature modules | TD-2 | Closed (#46) |
+| DEBT-3 | Unvalidated configuration | Late, unclear failures | Config schema | TD-3 | Closed (#46) |
 | DEBT-5 | Monolithic UI components | Hard to extend to auth and navigation | Split into screens/components | MB-1 | Open |
 | DEBT-6 | Unpinned web dev dependencies and images | Non-reproducible builds | Exact pins and digests | TD-6, TD-7 | Open |
 | DEBT-7 | Preview scoring rules live in web and mobile clients only | Risk of divergence from server scoring | Port to server capability scorers; clients display only | TS-3 | Open |

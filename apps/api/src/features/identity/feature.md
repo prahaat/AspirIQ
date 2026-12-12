@@ -4,6 +4,8 @@
 **Status:** Internal services, tested; no HTTP endpoints yet. Production authentication is disabled by `auth-config.ts`.
 **Contract:** planned endpoints in [`docs/api/v1.md` §15.2 and §16](../../../../../docs/api/v1.md#16-authentication-flow)
 
+**Wiring:** `IdentityModule` (`identity.module.ts`) registers the services as Nest providers built from the shared `Database.pool` (TD-2).
+
 ## Public surface (today)
 
 | Export                                                      | File                         | Purpose                                                                                               |

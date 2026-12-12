@@ -5,19 +5,14 @@ import { DocumentBuilder, SwaggerModule } from "@nestjs/swagger";
 import { AppModule } from "./platform/app.module";
 import { HttpExceptionFilter } from "./platform/http-exception.filter";
 import { assertProductionAuthDisabled } from "./features/identity/auth-config";
+import { loadConfig, parsePort } from "./platform/config";
 
-export function parsePort(value: string | undefined): number {
-  if (value === undefined) return 3000;
-  if (!/^[0-9]+$/.test(value))
-    throw new Error("PORT must be an integer from 1 to 65535");
-  const port = Number(value);
-  if (!Number.isSafeInteger(port) || port < 1 || port > 65535) {
-    throw new Error("PORT must be an integer from 1 to 65535");
-  }
-  return port;
-}
+export { parsePort };
 
 export async function createApp() {
+  // Validate configuration before any module is constructed so a bad value
+  // fails startup with a message that names the key, never the value.
+  loadConfig();
   assertProductionAuthDisabled();
   const app = await NestFactory.create(AppModule);
   app.setGlobalPrefix("api/v1");
@@ -33,7 +28,7 @@ export async function createApp() {
 }
 
 async function bootstrap(): Promise<void> {
-  const port = parsePort(process.env.PORT);
+  const { port } = loadConfig();
   const app = await createApp();
   await app.listen(port, "0.0.0.0");
 }

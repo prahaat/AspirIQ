@@ -43,7 +43,7 @@ No change is complete until every affected document is updated in the same PR.
 | Document | Update when |
 |---|---|
 | [`README.md`](README.md) | Run/test commands or user-visible capability change |
-| [`BACKLOG.md`](BACKLOG.md) | Always: mark items done (`Done (#PR)`), add discovered items |
+| [`BACKLOG.md`](BACKLOG.md) | Always: mark items done (`Done (#46)`), add discovered items |
 | [`ROADMAP.md`](ROADMAP.md) | An iteration's scope or status changes |
 | [`CHANGELOG.md`](CHANGELOG.md) | Always: add a line under **Unreleased** |
 | [`HANDOVER_DOCUMENT.md`](HANDOVER_DOCUMENT.md) | Next steps, risks or the "where to start" guidance change |

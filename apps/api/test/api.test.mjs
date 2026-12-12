@@ -4,6 +4,14 @@ import { createApp, parsePort } from "../dist/main.js";
 import { HttpException } from "@nestjs/common";
 import { HttpExceptionFilter } from "../dist/platform/http-exception.filter.js";
 import { DatabaseReadinessService } from "../dist/platform/database-readiness.service.js";
+import {
+  Database,
+  DatabaseUnavailableError,
+} from "../dist/platform/database.js";
+import { Registration } from "../dist/features/identity/registration.js";
+import { EmailVerification } from "../dist/features/identity/email-verification.js";
+import { PasswordAuthentication } from "../dist/features/identity/password-authentication.js";
+import { QuestionDraftRepository } from "../dist/features/question-bank/question-drafts.js";
 
 let app;
 let base;
@@ -42,18 +50,43 @@ test("readiness returns unavailable when PostgreSQL is not configured", async ()
 });
 
 test("readiness returns unavailable when PostgreSQL cannot be reached", async () => {
-  process.env.DATABASE_URL =
-    "postgresql://test:test@127.0.0.1:1/aspiriq_unreachable";
-  const readiness = new DatabaseReadinessService();
+  const database = new Database({
+    databaseUrl: "postgresql://test:test@127.0.0.1:1/aspiriq_unreachable",
+    databasePoolMax: 1,
+  });
+  const readiness = new DatabaseReadinessService(database);
   try {
+    assert.equal(database.configured, true);
     assert.equal(await readiness.isReady(), false);
   } finally {
-    await readiness.onModuleDestroy();
-    if (originalDatabaseUrl === undefined) {
-      delete process.env.DATABASE_URL;
-    } else {
-      process.env.DATABASE_URL = originalDatabaseUrl;
-    }
+    await database.onModuleDestroy();
+  }
+});
+
+test("unconfigured database pool rejects queries without connecting", async () => {
+  const database = new Database({
+    databaseUrl: undefined,
+    databasePoolMax: 10,
+  });
+  assert.equal(database.configured, false);
+  await assert.rejects(
+    database.pool.query("SELECT 1"),
+    DatabaseUnavailableError,
+  );
+  await assert.rejects(database.pool.connect(), DatabaseUnavailableError);
+  await database.onModuleDestroy();
+});
+
+test("composition root resolves feature services against one shared pool", () => {
+  const database = app.get(Database);
+  assert.equal(database.configured, false);
+  for (const token of [
+    Registration,
+    EmailVerification,
+    PasswordAuthentication,
+    QuestionDraftRepository,
+  ]) {
+    assert.ok(app.get(token) instanceof token);
   }
 });
 

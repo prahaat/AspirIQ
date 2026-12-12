@@ -1,42 +1,29 @@
-import { Injectable, Logger, OnModuleDestroy } from "@nestjs/common";
-import { Pool } from "pg";
+import { Injectable, Logger } from "@nestjs/common";
+import type { QueryConfig } from "pg";
+import { Database } from "./database";
+
+const READINESS_QUERY = {
+  text: "SELECT 1",
+  query_timeout: 1000,
+} as QueryConfig;
 
 @Injectable()
-export class DatabaseReadinessService implements OnModuleDestroy {
+export class DatabaseReadinessService {
   private readonly logger = new Logger(DatabaseReadinessService.name);
-  private readonly pool: Pool | undefined;
+  private readonly database: Database;
 
-  constructor() {
-    const connectionString = process.env.DATABASE_URL;
-    if (connectionString) {
-      this.pool = new Pool({
-        connectionString,
-        max: 1,
-        connectionTimeoutMillis: 1000,
-        query_timeout: 1000,
-        statement_timeout: 1000,
-      });
-      this.pool.on("error", () => {
-        this.logger.warn("PostgreSQL pool connection error");
-      });
-    } else {
-      this.pool = undefined;
-    }
+  constructor(database: Database) {
+    this.database = database;
   }
 
   async isReady(): Promise<boolean> {
-    if (!this.pool) return false;
-
+    if (!this.database.configured) return false;
     try {
-      await this.pool.query("SELECT 1");
+      await this.database.pool.query(READINESS_QUERY);
       return true;
     } catch {
       this.logger.warn("PostgreSQL readiness probe failed");
       return false;
     }
-  }
-
-  async onModuleDestroy(): Promise<void> {
-    await this.pool?.end();
   }
 }

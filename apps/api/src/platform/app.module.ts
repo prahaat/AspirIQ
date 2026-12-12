@@ -11,6 +11,9 @@ import {
   ApiTags,
 } from "@nestjs/swagger";
 import { DatabaseReadinessService } from "./database-readiness.service";
+import { PlatformModule } from "./platform.module";
+import { IdentityModule } from "../features/identity/identity.module";
+import { QuestionBankModule } from "../features/question-bank/question-bank.module";
 
 @ApiTags("health")
 @Controller("health")
@@ -40,7 +43,12 @@ export class HealthController {
   }
 }
 
+/**
+ * Composition root: the platform module owns config and the shared pool;
+ * feature modules register their services against it.
+ */
 @Module({
+  imports: [PlatformModule, IdentityModule, QuestionBankModule],
   controllers: [HealthController],
   providers: [DatabaseReadinessService],
 })

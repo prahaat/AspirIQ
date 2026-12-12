@@ -20,9 +20,9 @@ Severity: **Critical** blocks the first real-user release · **High** must be cl
 
 | # | Gap | Severity | Backlog |
 |---|---|---|---|
-| TG-1 | Domain services are not Nest providers; each takes its own `Pool`. There is no composition root for product modules | High | TD-2 |
+| TG-1 | Domain services are not Nest providers; each takes its own `Pool`. There is no composition root for product modules | High | TD-2 (closed #46) |
 | TG-2 | Code structure diverges from the documented feature-folder architecture; no `feature.md` files | Medium | TD-1 |
-| TG-3 | No configuration validation; direct `process.env` reads | Medium | TD-3 |
+| TG-3 | No configuration validation; direct `process.env` reads | Medium | TD-3 (closed #46) |
 | TG-4 | No outbox/event infrastructure although ADR-0004 depends on it | Medium (before analytics) | E7 |
 | TG-5 | Redis is provisioned but unused; rate limiting (which must fail closed) has no implementation | High | ID-1 |
 | TG-6 | Large single UI components (web `PracticeDemo.tsx` 890 lines, mobile `StandalonePracticeApp.tsx` 905 lines) | Medium | MB-1 |
