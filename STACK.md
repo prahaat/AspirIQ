@@ -1,6 +1,6 @@
 # AspirIQ Stack
 
-**Status:** API, web and mobile foundations exist; application release gates are not yet in place. Reviewed in the takeover audit on 2026-12-11. Node.js 24.16.0 and npm 11.13.0 were used for local validation; the CI pins Node.js 24.16.0. Dependencies are pinned by `apps/api/package-lock.json`.
+**Status:** API, web and mobile foundations exist; application release gates are not yet in place. Reviewed in the takeover audit on 2026-12-11. Node.js 24.16.0 and npm 11.13.0 were used for local validation; the CI pins Node.js 24.16.0. Dependencies use exact versions in each app's `package.json` and lockfile. Container images are pinned by digest: `node:24.16.0-alpine` (API Dockerfile), `postgres:17-alpine` and `redis:7.4.12-alpine` (Compose). To update an image, change the tag and digest together in one PR.
 
 ## Planned components
 

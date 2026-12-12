@@ -69,8 +69,8 @@
 
 | ID | Story / task | AC | Priority | Cx | Risk | Effort |
 |---|---|---|---|---|---|---|
-| TD-6 (audit) | Pin web dev dependencies exactly (`typescript`, `eslint`, `@types/*` use caret ranges) | `package.json` has exact versions; lockfile unchanged in behaviour | P1 | S | Low | 0.25 d |
-| TD-7 (audit) | Digest-pin `redis:7-alpine` and `node:24-alpine` images | Compose and Dockerfile reference `@sha256:` digests | P1 | S | Low | 0.25 d |
+| TD-6 (audit) — Done (#47) | Pin web dev dependencies exactly (`typescript`, `eslint`, `@types/*` use caret ranges) | `package.json` has exact versions; lockfile unchanged in behaviour | P1 | S | Low | 0.25 d |
+| TD-7 (audit) — Done (#47) | Digest-pin `redis:7-alpine` and `node:24-alpine` images | Compose and Dockerfile reference `@sha256:` digests | P1 | S | Low | 0.25 d |
 | CI-1 | Add SAST (e.g. CodeQL or Semgrep) and licence scanning to CI | Job runs on PRs; findings fail at agreed severity | P1 | M | Medium | 1 d |
 | CI-2 | Changed-source-line coverage gate | Coverage reported on changed TS lines via source maps | P2 | M | Low | 1.5 d |
 | CI-3 | Branch protection and required `CI result` check | Settings recorded with date in `docs/pipeline/workflows.md` | P0 | S | Medium | 0.25 d |

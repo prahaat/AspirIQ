@@ -1,7 +1,7 @@
 # Session Handover Report
 
 **Session:** 2026-12-12, Sprint 1 platform foundation (Claude, requested by Prabhi)
-**Branches / PRs:** `feat/td1-feature-folders` → [#45](https://github.com/prahaat/AspirIQ/pull/45) (open); `feat/td2-composition-root` → [#46](https://github.com/prahaat/AspirIQ/pull/46) (open, stacked on #45)
+**Branches / PRs:** `feat/td1-feature-folders` → [#45](https://github.com/prahaat/AspirIQ/pull/45) (open); `feat/td2-composition-root` → [#46](https://github.com/prahaat/AspirIQ/pull/46) (open, stacked on #45); `chore/td6-td7-pinning` → [#47](https://github.com/prahaat/AspirIQ/pull/47) (open, stacked on #46)
 **Overwrite this file at the end of every session.**
 
 ## Session Summary
@@ -10,6 +10,7 @@
 - Recorded that #42 (takeover audit), #43 and #44 (Expo patch bumps) merged.
 - **TD-1** (#45): API features moved to `src/features/identity` and `src/features/question-bank` with a `feature.md` each; ADR 0005 (Proposed).
 - **TD-2** (#46): Nest composition root. `PlatformModule` provides validated config (`APP_CONFIG`) and `Database`, which owns the single `pg.Pool`; `IdentityModule` and `QuestionBankModule` register the services as providers; readiness uses the shared pool.
+- **TD-6/TD-7** (#47): exact web dev dependency versions; API base image and Compose Redis pinned by digest.
 - **TD-3** (#46): `loadConfig()` validates `PORT`, `DATABASE_URL`, `DATABASE_POOL_MAX` (new), `NODE_ENV`, `AUTH_ENABLED`; errors name the key, never the value.
 
 ## Files Modified
@@ -24,32 +25,32 @@
 None user-facing. Platform foundation only (no new endpoints).
 
 ## Backlog Changes
-- **Closed:** TD-1 (#45), TD-2 and TD-3 (#46).
+- **Closed:** TD-1 (#45), TD-2 and TD-3 (#46), TD-6 and TD-7 (#47).
 - **Updated:** TD-3 notes that token lifetimes become configuration in ID-1, once E0-4 approves values.
 
 ## Technical Debt
-- **Closed:** DEBT-1 (#45), DEBT-2 and DEBT-3 (#46).
-- **Open:** DEBT-5 900-line UI components; DEBT-6 unpinned web dev dependencies and images; DEBT-7 preview scoring logic in clients only.
+- **Closed:** DEBT-1 (#45), DEBT-2 and DEBT-3 (#46), DEBT-6 (#47).
+- **Open:** DEBT-5 900-line UI components; DEBT-7 preview scoring logic in clients only.
 
 ## Risks Identified
 No new risks. R-5 (authentication abuse) remains the main engineering risk before ID-1.
 
 ## Pending Work
-- Review and merge #45, then #46 (retarget #46 to `main` after #45 merges).
-- Sprint 1 remainder: TD-6/TD-7 pinning, CI-3 branch protection (owner approval needed, it changes GitHub settings), OBS-1/OBS-3, ID-1.
+- Review and merge #45, then #46, then #47 (each is stacked on the previous one; GitHub retargets the next PR when its base branch is deleted on merge, otherwise retarget it to `main`).
+- Sprint 1 remainder: CI-3 branch protection (owner approval needed, it changes GitHub settings), OBS-1/OBS-3, ID-1.
 - E0-4 auth policy values (token lifetimes, rate limits, email provider) are needed to finish ID-1.
 
 ## Recommended Next Task
-**TD-6/TD-7**: pin web dev dependencies to exact versions and pin the Compose `redis` and API `node` images by digest. Then OBS-1/OBS-3.
+**OBS-1/OBS-3**: structured request logging with correlation IDs, and richer error codes.
 
 ## Current Project State
 Foundation stage; health 4.4/10 at audit. API exposes only `/health/live` and `/health/ready`, but the identity and question-draft services are now Nest providers on one shared pool, ready for controllers. Web and mobile are synthetic local previews.
 
 ## Build Status
-API build, lint and format pass on #46.
+API build, lint and format pass on #46. Web lint, typecheck and `npm ci` pass on #47. The pinned API image was not built locally (no Docker daemon in the session).
 
 ## Test Status
-API 51/51 unit tests (97.6% line coverage) and 28/28 DB tests on PostgreSQL 16 for #46. Doc-link checker passes (65 files). CI results for #45 and #46 are on the PRs.
+API 51/51 unit tests (97.6% line coverage) and 28/28 DB tests on PostgreSQL 16 for #46. Web 22/22 on #47. Doc-link checker passes (65 files). CI results for #45 and #46 are on the PRs.
 
 ## Deployment Status
 Not deployed; no target; not authorised. Internal Android preview APK workflow only.

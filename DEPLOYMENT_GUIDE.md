@@ -6,7 +6,7 @@
 
 | Artifact | How | Use |
 |---|---|---|
-| API container image | `docker build apps/api` (multi-stage, `node:24-alpine`, runs as `node`, contains `dist/` and `migrations/`) | Local Compose only |
+| API container image | `docker build apps/api` (multi-stage, `node:24.16.0-alpine` pinned by digest, runs as `node`, contains `dist/` and `migrations/`) | Local Compose only |
 | Web production build | `npm run build` in `apps/web` | Verification only; no hosting |
 | Android preview APK | GitHub Actions **Build Android preview APK** (manual) or `apps/mobile/scripts/build-preview-apk.ps1` | Internal device testing; debug-signed, artifact kept 7 days |
 | Database schema | `npm run db:migrate` (node-pg-migrate, forward-only) | Any PostgreSQL 17 |

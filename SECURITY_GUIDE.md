@@ -29,7 +29,7 @@ The design-level security architecture is in [`docs/06-offline-and-operations.md
 | Error hygiene | Fixed error messages; correlation IDs; 5xx logs exclude request data | `http-exception.filter.ts` |
 | Local exposure | Compose ports bound to `127.0.0.1` | `compose.yaml` |
 | Container | Non-root `node` user; production-only dependencies in runtime stage | `apps/api/Dockerfile` |
-| Supply chain | Lockfiles; `npm audit --omit=dev` high gate; Actions SHA-pinned; Gitleaks with SHA-256-verified binary | `.github/` |
+| Supply chain | Exact dependency versions and lockfiles; container images pinned by digest (`apps/api/Dockerfile`, `compose.yaml`); `npm audit --omit=dev` high gate; Actions SHA-pinned; Gitleaks with SHA-256-verified binary | `.github/` |
 | Mobile at rest | SQLCipher database; 32-byte key in SecureStore (`WHEN_UNLOCKED_THIS_DEVICE_ONLY`); refuses to open on key/file mismatch | `apps/mobile/src/storage/*` |
 
 ## 3. Known gaps
