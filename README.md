@@ -58,6 +58,13 @@ Migration `0004` adds an internal email-verification challenge foundation. Inter
 
 ## Find your way
 
+- **Start here (handover):** [`HANDOVER_DOCUMENT.md`](HANDOVER_DOCUMENT.md), then [`PROJECT_STATUS_REPORT.md`](PROJECT_STATUS_REPORT.md) and [`SESSION_HANDOVER_REPORT.md`](SESSION_HANDOVER_REPORT.md)
+- Project overview: [`PROJECT_OVERVIEW.md`](PROJECT_OVERVIEW.md); plan: [`BACKLOG.md`](BACKLOG.md), [`ROADMAP.md`](ROADMAP.md)
+- Guides: [`SETUP_GUIDE.md`](SETUP_GUIDE.md), [`TESTING_GUIDE.md`](TESTING_GUIDE.md), [`DEPLOYMENT_GUIDE.md`](DEPLOYMENT_GUIDE.md), [`SECURITY_GUIDE.md`](SECURITY_GUIDE.md), [`API_DOCUMENTATION.md`](API_DOCUMENTATION.md)
+- Contributing: [`CONTRIBUTING.md`](CONTRIBUTING.md), [`CODING_STANDARDS.md`](CODING_STANDARDS.md)
+- Records: [`CHANGELOG.md`](CHANGELOG.md), [`RELEASE_NOTES.md`](RELEASE_NOTES.md), [`ADR_DECISION_LOG.md`](ADR_DECISION_LOG.md), [`TECHNICAL_DEBT_REGISTER.md`](TECHNICAL_DEBT_REGISTER.md), [`RISK_REGISTER.md`](RISK_REGISTER.md)
+- Architecture, system and database design (as built): [`ARCHITECTURE.md`](ARCHITECTURE.md), [`SYSTEM_DESIGN.md`](SYSTEM_DESIGN.md), [`DATABASE_DESIGN.md`](DATABASE_DESIGN.md)
+- Takeover audit, reconstructed backlog and gap analysis: [`docs/takeover/`](docs/takeover/README.md)
 - Product requirements: [`docs/01-product-and-requirements.md`](docs/01-product-and-requirements.md)
 - System design and data model: [`docs/02-system-architecture-and-data.md`](docs/02-system-architecture-and-data.md)
 - API, authentication, and authorization: [`docs/api/v1.md`](docs/api/v1.md)

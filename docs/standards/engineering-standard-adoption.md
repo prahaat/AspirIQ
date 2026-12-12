@@ -12,5 +12,5 @@ The standard is authoritative where this design package conflicts with it. Its r
 - A `STACK.md`, named Technical and Backup Owners in `docs/context.md`, and project workflow/test documentation before feature merges.
 - Seven canonical CI/CD workflow names in `docs/pipeline/workflows.md`; applicability and N/A decisions must be explicit and evidenced.
 
-The current docs are proposals only. The repository has no verified runtime commands or code, and owner assignments, privacy duties, and release gates are unresolved. Do not treat this adoption note as proof that any control has been implemented or passed.
+The repository now has API, web and mobile code with verified build, lint and test commands (see `TESTING_GUIDE.md`), but control-by-control evidence has not been recorded, and owner assignments, privacy duties and release gates are unresolved. Do not treat this adoption note as proof that any control has been implemented or passed.
 

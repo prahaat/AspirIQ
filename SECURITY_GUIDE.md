@@ -1,0 +1,52 @@
+# AspirIQ Security Guide
+
+The design-level security architecture is in [`docs/06-offline-and-operations.md` §27](docs/06-offline-and-operations.md#27-security-architecture) and the threat cases in [`docs/02-system-architecture-and-data.md` §7.5](docs/02-system-architecture-and-data.md#75-threat-cases-and-controls). Authorization is specified in [`docs/api/v1.md` §17](docs/api/v1.md#17-authorization-model) and data handling in [`docs/privacy.md`](docs/privacy.md). This guide covers the rules every contributor must follow and the controls that exist today.
+
+**Risk tier:** proposed **High**. The product is intended to be internet-facing and will hold personal and learning data, possibly about minors, plus answer keys and privileged admin functions.
+
+## 1. Non-negotiable rules
+
+1. **Never commit secrets.** That includes credentials, tokens, keys and real `.env` files. `.env.example` holds local-only placeholders. Gitleaks scans the full history in CI.
+2. **Never log or return** raw verification, reset or refresh tokens, passwords, password hashes, OTPs or answer keys. Store tokens only as hashes.
+3. **Never trust client identity.** Actor IDs come only from server-side authentication. The internal services accept an `actorId` that must never come from request input.
+4. **Authorize every resource access** by permission, scope and ownership, even for hard-to-guess UUIDs. Authorization never relies on a cache or search index.
+5. **No production auth before approval:** startup fails when `NODE_ENV=production` and `AUTH_ENABLED=true`. Do not remove that guard without recorded approval of the provider, jurisdiction and security policy.
+6. **No real data in development or tests.** Use synthetic data only.
+7. **Enumeration resistance:** registration, login, reissue and reset responses must not reveal whether an account exists, in their content or their timing.
+8. **Pin dependencies** with exact versions and lockfiles, pin Actions by SHA and images by digest, and do not add dependencies without a reason in the PR.
+
+## 2. Controls in place
+
+| Area | Control | Where |
+|---|---|---|
+| Password storage | scrypt N=32768, r=8, p=1, 16-byte salt, 64-byte key; timing-safe compare; 1–1,024-byte limit | `apps/api/src/identity/password.ts` |
+| Login timing | Dummy-hash derivation for unknown accounts or malformed hashes | `verifyPasswordWithDummy` |
+| Tokens | 32 random bytes; SHA-256 hash stored; raw value returned once to the caller | `email-verification.ts`, `password-authentication.ts` |
+| Pre-hijack protection | Registration takes an email only; the verified token holder sets the name and password | `registration.ts`, `email-verification.ts` |
+| Consistency | Row locks and in-transaction revalidation for activation, sessions and grants | `SYSTEM_DESIGN.md` §2 |
+| Scoped authorization | `question.author` must be granted for the specific exam; global grants do not count | `question-author-access.ts` |
+| Content integrity | Published exam versions and nodes immutable (DB triggers) | migration `0001` |
+| Error hygiene | Fixed error messages; correlation IDs; 5xx logs exclude request data | `http-exception.filter.ts` |
+| Local exposure | Compose ports bound to `127.0.0.1` | `compose.yaml` |
+| Container | Non-root `node` user; production-only dependencies in runtime stage | `apps/api/Dockerfile` |
+| Supply chain | Lockfiles; `npm audit --omit=dev` high gate; Actions SHA-pinned; Gitleaks with SHA-256-verified binary | `.github/` |
+| Mobile at rest | SQLCipher database; 32-byte key in SecureStore (`WHEN_UNLOCKED_THIS_DEVICE_ONLY`); refuses to open on key/file mismatch | `apps/mobile/src/storage/*` |
+
+## 3. Known gaps
+
+The full list is under "Security gaps" in the [gap analysis](docs/takeover/06-gap-analysis.md#security-gaps). The most important are no authentication layer or rate limiting, no refresh rotation or revocation, no RLS or role separation, no audit log, no secret store or TLS design, no SAST or licence scanning, and undecided compliance obligations (jurisdiction, minors' consent, retention).
+
+## 4. Security review triggers
+
+Request a security review (Security Owner, currently unassigned) before merging any change that:
+
+- adds or changes an authentication, session, password or token flow;
+- adds an endpoint that reads or writes another user's data or admin data;
+- changes permissions, roles, RLS policies or database roles;
+- introduces an external provider (email, AI, push, storage) or sends data off-platform;
+- changes how answer keys are stored or served;
+- changes mobile encryption, key storage or backup behaviour.
+
+## 5. Reporting a vulnerability
+
+No public disclosure channel exists yet. Until a `SECURITY.md` with a contact is published, report privately to the Technical Owner (see [`docs/context.md`](docs/context.md#owners-and-obligations)) and do not open a public issue.
