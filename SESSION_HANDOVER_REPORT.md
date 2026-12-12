@@ -60,6 +60,7 @@ Not deployed; no target; not authorised. Internal Android preview APK workflow o
 
 ## Known Issues
 - Pushes from cloud sessions are refused because the Claude GitHub App lacks write access; push from the owner's machine.
+- Expo's `expo install --check` in CI tracks Expo's live recommended versions, so new upstream patch releases can turn mobile CI red without any repo change (happened 2026-12-11, fixed by #43).
 - Mobile `npm audit` shows moderate findings in the Expo dependency chain (accepted for now, CI-5).
 - Runner gate and deploy labels have no matching runner (documented and accepted by the owner).
 
