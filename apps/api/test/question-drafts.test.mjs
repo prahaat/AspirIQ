@@ -3,8 +3,8 @@ import { test } from "node:test";
 import {
   QuestionDraftConflictError,
   QuestionDraftRepository,
-} from "../dist/questions/question-drafts.js";
-import { QuestionDraftAccessError } from "../dist/questions/question-author-access.js";
+} from "../dist/features/question-bank/question-drafts.js";
+import { QuestionDraftAccessError } from "../dist/features/question-bank/question-author-access.js";
 
 const draft = {
   content: {

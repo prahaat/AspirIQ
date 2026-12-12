@@ -74,8 +74,8 @@ flowchart TB
 | Component | Path | Built | Key files |
 |---|---|---|---|
 | API process | `apps/api` | Nest bootstrap, `/api/v1` prefix, global error filter, Swagger at `/api/docs`, production-auth guard | `src/main.ts`, `src/platform/*` |
-| Identity services | `apps/api/src/identity` | Registration, email verification, password hashing/authentication, session creation (plain classes taking a `pg.Pool`) | `registration.ts`, `email-verification.ts`, `password.ts`, `password-authentication.ts` |
-| Question services | `apps/api/src/questions` | Single-choice validation, draft repository, exam-scoped author check | `single-choice.ts`, `question-drafts.ts`, `question-author-access.ts` |
+| Identity services | `apps/api/src/features/identity` | Registration, email verification, password hashing/authentication, session creation (plain classes taking a `pg.Pool`) | `registration.ts`, `email-verification.ts`, `password.ts`, `password-authentication.ts` |
+| Question services | `apps/api/src/features/question-bank` | Single-choice validation, draft repository, exam-scoped author check | `single-choice.ts`, `question-drafts.ts`, `question-author-access.ts` |
 | Migrations | `apps/api/migrations` | Exam catalog, identity/RBAC, question drafts, email verification | `0001`–`0004` |
 | Web app | `apps/web/src/app` | Home dashboard, `/practice` synthetic player, `/preview` status page | `practice/PracticeDemo.tsx`, `practice/practice-model.ts` |
 | Mobile app | `apps/mobile/src` | Encrypted storage bootstrap, eligibility, scoring, attempt persistence, import commit, single practice screen | `practice/StandalonePracticeApp.tsx`, `storage/*`, `importing/commit.ts` |
@@ -107,7 +107,7 @@ flowchart LR
 
 Module rules observed in code: business validation is pure and framework-free (`single-choice.ts`, `identity-input.ts`); persistence classes own SQL and transactions; there are no cross-module imports between `identity` and `questions` except shared `platform/transaction`.
 
-**Drift from target:** the target layout is `src/features/<feature>/{contract,flow,rules,data,public}.*` with a `feature.md` per feature ([`docs/02` §12](docs/02-system-architecture-and-data.md#12-backend-folder-structure)). The code uses `src/identity` and `src/questions` without `feature.md`. Decide whether to migrate or to amend the design (backlog item TD-1).
+**Layout:** features live under `src/features/<feature>/` with a `feature.md` each ([ADR 0005](docs/decisions/0005-feature-folder-layout.md)); `src/platform/` holds startup and shared mechanisms. Files inside a feature move to the `contract/flow/rules/data/public` naming incrementally, as each feature gains its HTTP contract.
 
 ### 4.2 Web
 

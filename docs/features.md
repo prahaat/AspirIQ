@@ -2,7 +2,7 @@
 
 Status is **proposed** until source code, owners, executable tests, and requirement acceptance are approved.
 
-**As built (2026-12-11):** code does not yet use the planned `features/` folders. Identity lives in `apps/api/src/identity/`, question drafts in `apps/api/src/questions/`, shared mechanisms in `apps/api/src/platform/`; web practice in `apps/web/src/app/practice/`; mobile in `apps/mobile/src/{practice,storage,importing}/`. No `feature.md` files exist yet. Whether to move the code or amend the layout is backlog item TD-1. Current feature status: [`docs/takeover/04-feature-inventory.md`](takeover/04-feature-inventory.md).
+**As built (2026-12-12):** the API follows [ADR 0005](decisions/0005-feature-folder-layout.md). Identity is in [`apps/api/src/features/identity/`](../apps/api/src/features/identity/feature.md) and question drafts in [`apps/api/src/features/question-bank/`](../apps/api/src/features/question-bank/feature.md), each with a `feature.md`; shared mechanisms are in `apps/api/src/platform/`. The planned folders for other features do not exist yet. Web practice is in `apps/web/src/app/practice/`, and mobile is in `apps/mobile/src/{practice,storage,importing}/`. Current feature status: [`docs/takeover/04-feature-inventory.md`](takeover/04-feature-inventory.md).
 
 | Requirement | Feature | Planned folder | Contract/design | Test evidence |
 |---|---|---|---|---|

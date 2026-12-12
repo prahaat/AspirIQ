@@ -1,6 +1,6 @@
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 import type { Pool } from "pg";
-import { withTransaction } from "../platform/transaction";
+import { withTransaction } from "../../platform/transaction";
 import { normalizeEmail } from "./identity-input";
 import { MAX_PASSWORD_BYTES, verifyPasswordWithDummy } from "./password";
 

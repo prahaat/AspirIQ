@@ -1,6 +1,6 @@
 import { createHash, randomBytes } from "node:crypto";
 import type { Pool, PoolClient } from "pg";
-import { withTransaction } from "../platform/transaction";
+import { withTransaction } from "../../platform/transaction";
 import { normalizeDisplayName, normalizeEmail } from "./identity-input";
 import { hashPassword } from "./password";
 

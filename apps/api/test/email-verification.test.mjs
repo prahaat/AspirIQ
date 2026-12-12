@@ -5,8 +5,8 @@ import { test } from "node:test";
 import {
   EmailVerification,
   VerificationUnavailableError,
-} from "../dist/identity/email-verification.js";
-import { verifyPassword } from "../dist/identity/password.js";
+} from "../dist/features/identity/email-verification.js";
+import { verifyPassword } from "../dist/features/identity/password.js";
 
 function fakePool(results) {
   const calls = [];

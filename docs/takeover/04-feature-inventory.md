@@ -36,13 +36,13 @@ None of the 42 features is Production Ready. The core student loop (sign in → 
 
 | ID | Feature | Description | Module | Business purpose | Status | % | Dependencies | Related files | Testing | Prod-ready |
 |---|---|---|---|---|---|---:|---|---|---|---|
-| F-10 | Pending registration | Email-only pending account + verification challenge | Identity | Account creation | Tested (internal) | 40 | Email adapter, endpoint, rate limits | `src/identity/registration.ts` | `test/registration.test.mjs`, `test-db/email-verification.test.mjs` | No |
-| F-11 | Email verification and activation | Single-use hashed token; holder sets name/password; assigns `student` | Identity | Prove ownership, prevent pre-hijack | Tested (internal) | 50 | Email delivery, endpoint | `src/identity/email-verification.ts`, migration `0004` | `test/email-verification.test.mjs`, DB tests | No |
-| F-12 | Password hashing and authentication | scrypt hashing, dummy-hash timing protection | Identity | Secure sign-in | Tested (internal) | 50 | Login endpoint, rate limits | `src/identity/password.ts`, `password-authentication.ts` | `test/identity.test.mjs`, `test/password-authentication.test.mjs` | No |
+| F-10 | Pending registration | Email-only pending account + verification challenge | Identity | Account creation | Tested (internal) | 40 | Email adapter, endpoint, rate limits | `src/features/identity/registration.ts` | `test/registration.test.mjs`, `test-db/email-verification.test.mjs` | No |
+| F-11 | Email verification and activation | Single-use hashed token; holder sets name/password; assigns `student` | Identity | Prove ownership, prevent pre-hijack | Tested (internal) | 50 | Email delivery, endpoint | `src/features/identity/email-verification.ts`, migration `0004` | `test/email-verification.test.mjs`, DB tests | No |
+| F-12 | Password hashing and authentication | scrypt hashing, dummy-hash timing protection | Identity | Secure sign-in | Tested (internal) | 50 | Login endpoint, rate limits | `src/features/identity/password.ts`, `password-authentication.ts` | `test/identity.test.mjs`, `test/password-authentication.test.mjs` | No |
 | F-13 | Session creation | Atomic session with hashed refresh token | Identity | Keep users signed in | Partially Implemented | 30 | Access tokens, refresh, revoke | `password-authentication.ts`, migration `0002` | `test/session-creation.test.mjs`, DB tests | No |
 | F-14 | Refresh rotation, logout, session list/revoke | Rotate, detect replay, revoke family, list own sessions | Identity | Device control (US-01) | Planned | 0 | F-13 | Schema has `family_id`, `revoked_at` | — | No |
 | F-15 | Password reset | Enumeration-resistant reset with single-use tokens | Identity | Account recovery | Planned | 0 | Email adapter | — | — | No |
-| F-16 | RBAC and scoped grants | Roles, permissions, scoped user roles; exam-scoped author check | Authorization | Least privilege | Partially Implemented | 30 | Auth guard, seeds, admin UI | Migration `0002`, `src/questions/question-author-access.ts` | `test-db/question-drafts.test.mjs` | No |
+| F-16 | RBAC and scoped grants | Roles, permissions, scoped user roles; exam-scoped author check | Authorization | Least privilege | Partially Implemented | 30 | Auth guard, seeds, admin UI | Migration `0002`, `src/features/question-bank/question-author-access.ts` | `test-db/question-drafts.test.mjs` | No |
 | F-17 | Audit log, RLS, DB-role separation | Privileged-action audit; row isolation | Security | Compliance, forensics | Planned | 0 | F-16 | — | — | No |
 
 ### Exam and question content (REQ-002)
@@ -50,7 +50,7 @@ None of the 42 features is Production Ready. The core student loop (sign in → 
 | ID | Feature | Description | Module | Business purpose | Status | % | Dependencies | Related files | Testing | Prod-ready |
 |---|---|---|---|---|---|---:|---|---|---|---|
 | F-20 | Exam catalog schema | Exam, version, curriculum node tree; published immutability | Exam catalog | Data-driven exams | Partially Implemented | 35 | Admin API, capability registry | Migration `0001` | `test-db/exam-catalog.test.mjs` | No |
-| F-21 | Single-choice question drafts | Validation, transactional storage, revision-checked edits | Question bank | Author content | Tested (internal) | 40 | Auth, admin API | `src/questions/*`, migration `0003` | `test/single-choice.test.mjs`, `test/question-drafts.test.mjs`, DB tests | No |
+| F-21 | Single-choice question drafts | Validation, transactional storage, revision-checked edits | Question bank | Author content | Tested (internal) | 40 | Auth, admin API | `src/features/question-bank/*`, migration `0003` | `test/single-choice.test.mjs`, `test/question-drafts.test.mjs`, DB tests | No |
 | F-22 | Other question types | Multi-correct, assertion-reason, numerical (server) | Question bank | NEET coverage | Planned | 0 | Capability registry | Web preview only | — | No |
 | F-23 | Review and publication | Independent review, immutable published versions, separation of duties | Question bank | Content quality | Planned | 0 | F-21, F-17 | — | — | No |
 | F-24 | Question import (CSV/Excel/JSON) | Validated, atomic, audited imports with row errors | Question bank | Bulk content load | Planned | 0 | Import schema approval | — | — | No |

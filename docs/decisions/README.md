@@ -8,6 +8,7 @@ ADRs use four-digit, ascending IDs and are never renumbered or reused.
 | [0002](0002-data-driven-exam-capabilities.md) | Model exams as configuration over registered capabilities | Proposed |
 | [0003](0003-immutable-content-and-attempt-snapshots.md) | Preserve immutable published content and attempt snapshots | Proposed |
 | [0004](0004-source-of-truth-and-event-projections.md) | Keep PostgreSQL authoritative and use durable projections | Proposed |
+| [0005](0005-feature-folder-layout.md) | Place API features under `src/features/<feature>/` with `feature.md` | Proposed |
 
-**Next unused ADR:** `0005`. A named decision owner must accept each proposed ADR before implementation.
+**Next unused ADR:** `0006`. A named decision owner must accept each proposed ADR before implementation.
 

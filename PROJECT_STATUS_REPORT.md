@@ -1,6 +1,6 @@
 # AspirIQ Project Status Report
 
-**Live document.** Report date: 2026-12-11. Baseline: `main` at `e20bedb`, plus documentation PR #42.
+**Live document.** Report date: 2026-12-12. `main` includes the takeover docs (#42) and the Expo patch updates (#43, #44). Sprint 1 started.
 
 ## Overall
 
@@ -10,7 +10,7 @@
 | Health | **4.4 / 10**: healthy foundation, not yet a product ([assessment](docs/takeover/07-health-assessment.md)) |
 | Release | None. Internal Android preview APK only |
 | Deployment | None. Not authorised |
-| Last product change | 2026-12-08 (PR #41) |
+| Last product change | 2026-12-08 (PR #41); since then docs, dependency updates and refactoring only |
 | Velocity | 41 merged PRs in 5 days (2026-12-04 to 2026-12-08) |
 
 ## Health scores
@@ -63,7 +63,7 @@ R-1 launch blocked by governance; R-2 no licensed content; R-3 minors' data with
 
 | # | Item | Estimate |
 |---|---|---|
-| 1 | TD-1 ADR-0005 and folder layout decision | 1 d |
+| 1 | TD-1 ADR-0005 and folder layout decision: **done (#45)** | 1 d |
 | 2 | TD-2 Nest modules + shared `Pool` provider | 1.5 d |
 | 3 | TD-3 validated configuration | 1 d |
 | 4 | TD-6, TD-7 dependency and image pinning | 0.5 d |
