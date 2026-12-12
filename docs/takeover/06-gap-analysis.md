@@ -27,7 +27,7 @@ Severity: **Critical** blocks the first real-user release · **High** must be cl
 | TG-5 | Redis is provisioned but unused; rate limiting (which must fail closed) has no implementation | High | ID-1 |
 | TG-6 | Large single UI components (web `PracticeDemo.tsx` 890 lines, mobile `StandalonePracticeApp.tsx` 905 lines) | Medium | MB-1 |
 | TG-7 | Web stack in `STACK.md` (Tailwind, TanStack Query, Zustand) not adopted; decision not recorded | Low | TD-4, TD-5 |
-| TG-8 | Error envelope has three generic codes; no field-level validation errors | Medium | OBS-3 |
+| TG-8 | Error envelope has three generic codes; no field-level validation errors | Medium | OBS-3 (closed #48) |
 
 ## Security gaps
 

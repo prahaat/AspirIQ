@@ -81,9 +81,9 @@
 
 | ID | Story | AC | Priority | Cx | Effort |
 |---|---|---|---|---|---|
-| OBS-1 | Structured JSON logs with request correlation ID propagated from an inbound header | Every request log has method, route, status, duration, correlation ID; no secrets | P1 | M | 1 d |
+| OBS-1 — Done (#48) | Structured JSON logs with request correlation ID propagated from an inbound header | Every request log has method, route, status, duration, correlation ID; no secrets | P1 | M | 1 d |
 | OBS-2 | Metrics endpoint (RED metrics, pool stats) | Scrapable metrics; documented | P2 | M | 1 d |
-| OBS-3 | Error envelope: add `validation-error`, `conflict`, `unauthorized`, `forbidden`, `rate-limited` codes per `docs/api/v1.md` §15.5 | Contract tests for each code | P1 | S | 0.5 d |
+| OBS-3 — Done (#48) | Error envelope: add `validation-error`, `conflict`, `unauthorized`, `forbidden`, `rate-limited` codes per `docs/api/v1.md` §15.5 | Contract tests for each code | P1 | S | 0.5 d |
 
 ---
 

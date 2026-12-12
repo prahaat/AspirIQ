@@ -5,6 +5,7 @@ All notable changes to AspirIQ. The format follows [Keep a Changelog](https://ke
 ## [Unreleased]
 
 ### Changed
+- API: `/health/ready` 503 responses now use code `service-unavailable` instead of `internal-error` (#48, backlog OBS-3).
 - Web: dev dependencies pinned to exact versions (`@types/node` 20.19.43, `@types/react` 19.3.3, `@types/react-dom` 19.3.0, `eslint` 10.16.0, `typescript` 5.9.3), matching the lockfile (#47, backlog TD-6).
 - Containers: API base image pinned to `node:24.16.0-alpine` by digest and Compose Redis to `redis:7.4.12-alpine` by digest (#47, backlog TD-7).
 - API: one Nest composition root. `PlatformModule` provides validated config and a single shared `pg.Pool`; `IdentityModule` and `QuestionBankModule` register the services as providers; readiness uses the shared pool (#46, backlog TD-2).
@@ -13,6 +14,8 @@ All notable changes to AspirIQ. The format follows [Keep a Changelog](https://ke
 - Mobile: Expo SDK 58 patch releases (expo 58.1.2, expo-file-system 58.0.17, expo-secure-store 58.0.4, expo-status-bar 58.0.6, react-native 0.88.2) so CI's `expo install --check` passes (#43); then expo 58.1.3, expo-file-system 58.0.18, expo-sqlite 58.0.19 (#44).
 
 ### Added
+- API: JSON request logs with method, route template, status, duration and correlation ID; `X-Request-Id` accepted (when safe) and returned on every response (#48, backlog OBS-1).
+- API: error codes `unauthorized`, `forbidden`, `conflict`, `validation-error`, `rate-limited`, `service-unavailable`, and `ApiError` for endpoint-specific codes with field `details` (#48, backlog OBS-3).
 - Takeover audit and project knowledge base: `docs/takeover/`, `PROJECT_OVERVIEW.md`, `ARCHITECTURE.md`, `SYSTEM_DESIGN.md`, `DATABASE_DESIGN.md`, `API_DOCUMENTATION.md`, `SETUP_GUIDE.md`, `DEPLOYMENT_GUIDE.md`, `TESTING_GUIDE.md`, `SECURITY_GUIDE.md`, `CONTRIBUTING.md`, `CODING_STANDARDS.md`, `BACKLOG.md`, `ROADMAP.md`, `CHANGELOG.md`, `RELEASE_NOTES.md`, `TECHNICAL_DEBT_REGISTER.md`, `RISK_REGISTER.md`, `ADR_DECISION_LOG.md`, `HANDOVER_DOCUMENT.md`, `PROJECT_STATUS_REPORT.md`, `SESSION_HANDOVER_REPORT.md` (#42).
 
 ## 2026-12-08

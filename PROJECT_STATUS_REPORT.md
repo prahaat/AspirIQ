@@ -68,7 +68,7 @@ R-1 launch blocked by governance; R-2 no licensed content; R-3 minors' data with
 | 3 | TD-3 validated configuration: **done (#46)** | 1 d |
 | 4 | TD-6, TD-7 dependency and image pinning: **done (#47)** | 0.5 d |
 | 5 | CI-3 branch protection with required `CI result` | 0.25 d |
-| 6 | OBS-1 structured request logging with correlation IDs; OBS-3 error codes | 1.5 d |
+| 6 | OBS-1 structured request logging with correlation IDs; OBS-3 error codes: **done (#48)** | 1.5 d |
 | 7 | ID-1 public registration and verification (endpoints, enumeration-safe responses, Redis rate limiting, dev email adapter, role seeding, contract tests) | 5 d |
 | | **Total** | **~10.75 d** |
 
