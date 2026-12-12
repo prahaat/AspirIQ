@@ -5,13 +5,16 @@ import pg from "pg";
 import {
   EmailVerification,
   VerificationUnavailableError,
-} from "../dist/identity/email-verification.js";
-import { Registration } from "../dist/identity/registration.js";
-import { hashPassword, verifyPassword } from "../dist/identity/password.js";
+} from "../dist/features/identity/email-verification.js";
+import { Registration } from "../dist/features/identity/registration.js";
+import {
+  hashPassword,
+  verifyPassword,
+} from "../dist/features/identity/password.js";
 import {
   AuthenticationFailedError,
   PasswordAuthentication,
-} from "../dist/identity/password-authentication.js";
+} from "../dist/features/identity/password-authentication.js";
 
 const connectionString = process.env.DATABASE_URL;
 if (!connectionString)

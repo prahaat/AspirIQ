@@ -5,11 +5,11 @@ import pg from "pg";
 import {
   QuestionDraftConflictError,
   QuestionDraftRepository,
-} from "../dist/questions/question-drafts.js";
+} from "../dist/features/question-bank/question-drafts.js";
 import {
   QuestionDraftAccessError,
   requireQuestionAuthorAccess,
-} from "../dist/questions/question-author-access.js";
+} from "../dist/features/question-bank/question-author-access.js";
 
 const connectionString = process.env.DATABASE_URL;
 if (!connectionString)

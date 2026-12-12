@@ -5,6 +5,7 @@ All notable changes to AspirIQ. The format follows [Keep a Changelog](https://ke
 ## [Unreleased]
 
 ### Changed
+- API: features moved to `src/features/identity/` and `src/features/question-bank/` with a `feature.md` each; ADR 0005 records the layout (#45, backlog TD-1).
 - Mobile: Expo SDK 58 patch releases (expo 58.1.2, expo-file-system 58.0.17, expo-secure-store 58.0.4, expo-status-bar 58.0.6, react-native 0.88.2) so CI's `expo install --check` passes (#43); then expo 58.1.3, expo-file-system 58.0.18, expo-sqlite 58.0.19 (#44).
 
 ### Added

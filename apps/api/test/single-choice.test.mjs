@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { validateSingleChoiceQuestion } from "../dist/questions/single-choice.js";
+import { validateSingleChoiceQuestion } from "../dist/features/question-bank/single-choice.js";
 
 const content = {
   stem: "Which option is correct?",

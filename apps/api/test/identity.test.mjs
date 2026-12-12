@@ -1,7 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { assertProductionAuthDisabled } from "../dist/identity/auth-config.js";
-import { hashPassword, verifyPassword } from "../dist/identity/password.js";
+import { assertProductionAuthDisabled } from "../dist/features/identity/auth-config.js";
+import {
+  hashPassword,
+  verifyPassword,
+} from "../dist/features/identity/password.js";
 import { createApp } from "../dist/main.js";
 
 test("password hashes are salted and verify without exposing plaintext", async () => {

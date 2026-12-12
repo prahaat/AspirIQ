@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { Registration } from "../dist/identity/registration.js";
+import { Registration } from "../dist/features/identity/registration.js";
 
 function fakePool(results) {
   const calls = [];

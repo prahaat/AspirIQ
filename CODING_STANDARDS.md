@@ -19,7 +19,7 @@ These standards are derived from the code as it is written today and from the PK
 - **Rules are pure.** Validation and business rules take plain values and do not touch the framework, database, clock, network or environment (see `single-choice.ts`, `identity-input.ts`, `practice-model.ts`, `eligibility.ts`).
 - **Controllers are thin.** They map HTTP to a feature flow and nothing else.
 - **Shared code** goes in `platform/` (API) only when it is a mechanism used by a second feature, never a business policy.
-- **Folder layout:** the target is `src/features/<feature>/` with a `feature.md` per feature ([`docs/02` §12–14](docs/02-system-architecture-and-data.md#12-backend-folder-structure)). The current `src/identity` and `src/questions` folders are pending decision TD-1 in [`BACKLOG.md`](BACKLOG.md). Follow whichever layout ADR-0005 selects.
+- **Folder layout:** API features live in `apps/api/src/features/<feature>/`, each with a `feature.md` ([ADR 0005](docs/decisions/0005-feature-folder-layout.md)). Copy `src/features/identity/feature.md` as the template for a new feature.
 - Keep UI components small. Split screens over about 300 lines; the two 900-line preview components are debt (DEBT-5).
 
 ## 3. Data access

@@ -4,7 +4,7 @@ import { NestFactory, HttpAdapterHost } from "@nestjs/core";
 import { DocumentBuilder, SwaggerModule } from "@nestjs/swagger";
 import { AppModule } from "./platform/app.module";
 import { HttpExceptionFilter } from "./platform/http-exception.filter";
-import { assertProductionAuthDisabled } from "./identity/auth-config";
+import { assertProductionAuthDisabled } from "./features/identity/auth-config";
 
 export function parsePort(value: string | undefined): number {
   if (value === undefined) return 3000;

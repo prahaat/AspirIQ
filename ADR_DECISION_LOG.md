@@ -10,16 +10,16 @@ Index of architecture decisions. Full records live in [`docs/decisions/`](docs/d
 | [0002](docs/decisions/0002-data-driven-exam-capabilities.md) | Data-driven exams over registered capabilities | Proposed | 2026-12-04 | Exams are versioned configuration over registered question/scoring capabilities; new executable behaviour needs a release |
 | [0003](docs/decisions/0003-immutable-content-and-attempt-snapshots.md) | Preserve immutable content and attempt snapshots | Proposed | 2026-12-04 | Published versions never change; attempts reference the versions they saw |
 | [0004](docs/decisions/0004-source-of-truth-and-event-projections.md) | PostgreSQL authority and durable projections | Proposed | 2026-12-04 | PostgreSQL is authoritative; cache, search and analytics are rebuildable projections fed by an outbox |
+| [0005](docs/decisions/0005-feature-folder-layout.md) | Feature folder layout for the API | Proposed | 2026-12-12 | Features under `src/features/<feature>/` with `feature.md`; identity and question-bank moved (TD-1) |
 
 ## Decisions taken in code or docs without an ADR
 
-The takeover audit found these. Each should get an ADR (backlog TD-5), or TD-1 for the first row.
+The takeover audit found these. Each should get an ADR (backlog TD-5).
 
 | Proposed ADR | Decision as implemented | Where |
 |---|---|---|
-| 0005 Feature folder layout | Code uses `src/identity`, `src/questions`; docs specify `src/features/<feature>` with `feature.md` | `apps/api/src`, `docs/02` §12 |
 | 0006 Password-based authentication | Email + password with provider-neutral email delivery; OTP/OAuth/social login out of scope for now | `docs/01` §1.6, REQ-001 |
-| 0007 Password hashing parameters | scrypt N=32768, r=8, p=1, 16-byte salt, 64-byte key | `apps/api/src/identity/password.ts` |
+| 0007 Password hashing parameters | scrypt N=32768, r=8, p=1, 16-byte salt, 64-byte key | `apps/api/src/features/identity/password.ts` |
 | 0008 Opaque hashed tokens | Verification and refresh tokens are 32 random bytes stored as SHA-256 | `email-verification.ts`, `password-authentication.ts` |
 | 0009 Web styling and state | Plain CSS and React state, not Tailwind/TanStack/Zustand as listed in `STACK.md` | `apps/web` |
 | 0010 Mobile local encryption | SQLCipher via `expo-sqlite` with key in SecureStore | `apps/mobile/src/storage` |

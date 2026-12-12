@@ -49,7 +49,7 @@ Rules:
 - Tokens are 32 random bytes (base64url); only SHA-256 hashes are stored. Lifetime 1–86,400 s.
 - `reissue` creates an additional challenge for a still-pending identity; earlier challenges stay valid until expiry or activation (policy to be approved).
 - Activation replaces any legacy credential and assigns exactly the `student` role; it fails if the role row does not exist (no roles are seeded yet).
-- Email normalisation and display-name bounds: `src/identity/identity-input.ts`.
+- Email normalisation and display-name bounds: `src/features/identity/identity-input.ts`.
 
 ### 3.2 Password authentication and sessions
 
@@ -61,7 +61,7 @@ Rules:
 
 ## 4. Question drafts
 
-- `validateSingleChoiceQuestion` (`src/questions/single-choice.ts`) checks a nonempty stem, at least two options with unique IDs and nonempty text, and a separate answer key whose `correctOptionId` references an existing option.
+- `validateSingleChoiceQuestion` (`src/features/question-bank/single-choice.ts`) checks a nonempty stem, at least two options with unique IDs and nonempty text, and a separate answer key whose `correctOptionId` references an existing option.
 - `QuestionDraftRepository.create(actorId, input)`: in one transaction, checks the actor's exam-scoped `question.author` grant, inserts `question`, `question_version` (version 1, revision 1, `draft`, `single-choice`) and `question_answer_key`.
 - `update(actorId, versionId, expectedRevision, content)`: locks the version, re-checks the grant for the question's exam, updates only if `revision = expectedRevision`, increments the revision and replaces the answer key; a stale revision raises `QuestionDraftConflictError` (optimistic concurrency).
 - Grants: the actor must be an `active` user holding a role with `question.author` where `scope_type='exam'` and `scope_id` equals the exam. Global grants do not count.

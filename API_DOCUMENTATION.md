@@ -51,10 +51,10 @@ These are implemented and tested but not reachable over HTTP. See [`SYSTEM_DESIG
 
 | Service | File | Future endpoint(s) |
 |---|---|---|
-| `Registration.createPending` | `apps/api/src/identity/registration.ts` | `POST /auth/register` |
-| `EmailVerification.issue/reissue/verify` | `apps/api/src/identity/email-verification.ts` | `POST /auth/verify-email` (to be added to the contract) |
-| `PasswordAuthentication.createSession` | `apps/api/src/identity/password-authentication.ts` | `POST /auth/login` |
-| `QuestionDraftRepository.create/update` | `apps/api/src/questions/question-drafts.ts` | `POST /admin/questions`, `PATCH /admin/questions/{id}/draft` |
+| `Registration.createPending` | `apps/api/src/features/identity/registration.ts` | `POST /auth/register` |
+| `EmailVerification.issue/reissue/verify` | `apps/api/src/features/identity/email-verification.ts` | `POST /auth/verify-email` (to be added to the contract) |
+| `PasswordAuthentication.createSession` | `apps/api/src/features/identity/password-authentication.ts` | `POST /auth/login` |
+| `QuestionDraftRepository.create/update` | `apps/api/src/features/question-bank/question-drafts.ts` | `POST /admin/questions`, `PATCH /admin/questions/{id}/draft` |
 
 ## Rules for changing the API
 

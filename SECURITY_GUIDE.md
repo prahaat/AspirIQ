@@ -19,7 +19,7 @@ The design-level security architecture is in [`docs/06-offline-and-operations.md
 
 | Area | Control | Where |
 |---|---|---|
-| Password storage | scrypt N=32768, r=8, p=1, 16-byte salt, 64-byte key; timing-safe compare; 1–1,024-byte limit | `apps/api/src/identity/password.ts` |
+| Password storage | scrypt N=32768, r=8, p=1, 16-byte salt, 64-byte key; timing-safe compare; 1–1,024-byte limit | `apps/api/src/features/identity/password.ts` |
 | Login timing | Dummy-hash derivation for unknown accounts or malformed hashes | `verifyPasswordWithDummy` |
 | Tokens | 32 random bytes; SHA-256 hash stored; raw value returned once to the caller | `email-verification.ts`, `password-authentication.ts` |
 | Pre-hijack protection | Registration takes an email only; the verified token holder sets the name and password | `registration.ts`, `email-verification.ts` |

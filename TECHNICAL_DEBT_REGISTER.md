@@ -6,7 +6,6 @@ Severity guidance: debt that blocks a backlog item is paid before that item star
 
 | ID | Debt | Impact | Remedy | Backlog | Status |
 |---|---|---|---|---|---|
-| DEBT-1 | Folder structure vs. documented architecture | Inconsistent patterns as modules grow | ADR + move or amend docs | TD-1 | Open |
 | DEBT-2 | Services not in DI; multiple pools | Blocks controllers; connection sprawl | Database and feature modules | TD-2 | Open |
 | DEBT-3 | Unvalidated configuration | Late, unclear failures | Config schema | TD-3 | Open |
 | DEBT-5 | Monolithic UI components | Hard to extend to auth and navigation | Split into screens/components | MB-1 | Open |
@@ -17,4 +16,5 @@ Severity guidance: debt that blocks a backlog item is paid before that item star
 
 | ID | Debt | Closed by |
 |---|---|---|
+| DEBT-1 | Folder structure vs. documented architecture (moved to `src/features/<feature>/`, ADR 0005) | #45 |
 | DEBT-4 | Stale stack/context docs (`STACK.md` web row, `docs/context.md` mobile row, REQ-001 summary and US-01, feature index, standards note) | #42 |

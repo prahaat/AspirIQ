@@ -41,7 +41,7 @@
 
 ### Feature E1.F1 — Settle module structure (audit)
 
-**Story TD-1:** *As a maintainer, I want the code layout and the documented layout to agree, so that new features follow one pattern.*
+**Story TD-1 — Done (#45):** *As a maintainer, I want the code layout and the documented layout to agree, so that new features follow one pattern.*
 - **AC:** Given the decision is made, when a new feature is added, then it follows the documented folder pattern and includes `feature.md`; `docs/02` §12–14 and `docs/features.md` match the tree.
 - **Tasks:** write ADR-0005 (keep `src/<feature>` or move to `src/features/<feature>`); move `identity` and `questions` accordingly; add `feature.md` for each; update `docs/features.md`.
 - **Dependencies:** none · **Priority:** P0 · **Complexity:** S · **Risk:** Low · **Effort:** 1 d

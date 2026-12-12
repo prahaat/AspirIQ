@@ -3,11 +3,11 @@ import { test } from "node:test";
 import {
   AuthenticationFailedError,
   PasswordAuthentication,
-} from "../dist/identity/password-authentication.js";
+} from "../dist/features/identity/password-authentication.js";
 import {
   hashPassword,
   verifyPasswordWithDummy,
-} from "../dist/identity/password.js";
+} from "../dist/features/identity/password.js";
 
 const password = "student password";
 const hash = await hashPassword(password);

@@ -5,8 +5,8 @@ import { test } from "node:test";
 import {
   AuthenticationFailedError,
   PasswordAuthentication,
-} from "../dist/identity/password-authentication.js";
-import { hashPassword } from "../dist/identity/password.js";
+} from "../dist/features/identity/password-authentication.js";
+import { hashPassword } from "../dist/features/identity/password.js";
 
 const hash = await hashPassword("student password");
 const account = {

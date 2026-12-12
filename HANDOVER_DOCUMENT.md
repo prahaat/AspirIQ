@@ -1,6 +1,6 @@
 # AspirIQ Handover Document
 
-**Live document.** This is the single starting point for any person or AI taking over AspirIQ. Last updated 2026-12-11 (takeover audit, PR #42). Update it whenever the next steps, risks or guidance below change.
+**Live document.** This is the single starting point for any person or AI taking over AspirIQ. Last updated 2026-12-12 (Sprint 1 in progress; takeover docs merged in #42). Update it whenever the next steps, risks or guidance below change.
 
 ## 1. Read in this order (about 30 minutes)
 
@@ -14,17 +14,17 @@
 
 ## 2. State in one paragraph
 
-Foundation stage. The API has health endpoints plus internal, well-tested services for registration, email verification, password authentication, session creation and single-choice question drafts. None of these is reachable over HTTP yet, and they are not wired into Nest dependency injection. The PostgreSQL schema covers the exam catalog, identity/RBAC, drafts and verification. Web and mobile are local previews with synthetic questions and do not call the API. CI is thorough. Nothing is deployed, and production authentication is blocked in code. Overall health is 4.4/10 ([report](docs/takeover/07-health-assessment.md)).
+Foundation stage. The API has health endpoints plus internal, well-tested services for registration, email verification, password authentication, session creation and single-choice question drafts. None of these is reachable over HTTP yet, and they are not wired into Nest dependency injection. The PostgreSQL schema covers the exam catalog, identity/RBAC, drafts and verification. Web and mobile are local previews with synthetic questions and do not call the API. CI is thorough. Nothing is deployed, and production authentication is blocked in code. Overall health was 4.4/10 at the audit ([report](docs/takeover/07-health-assessment.md)).
 
 ## 3. Where to start
 
-**Engineering:** the recommended next sprint in [`PROJECT_STATUS_REPORT.md`](PROJECT_STATUS_REPORT.md#recommended-next-sprint). Start with TD-1 (settle the folder layout through ADR-0005), then TD-2 (wire services and a shared pool into Nest modules), then ID-1 (public registration and verification with rate limiting).
+**Engineering:** Sprint 1 in [`PROJECT_STATUS_REPORT.md`](PROJECT_STATUS_REPORT.md#recommended-next-sprint). TD-1 is done (ADR 0005, #45). Next is TD-2 (wire services and a shared pool into Nest modules), then TD-3 (validated configuration), then ID-1 (public registration and verification with rate limiting).
 
 **People (in parallel):** backlog epic E0. Assign owners, decide the jurisdiction and minors' consent rules, set the content licensing and auth policy values, and choose hosting. These gate any real-user launch.
 
 ## 4. Things that will surprise you
 
-- **No `features/` folder.** The design specifies one; the code does not use it (TD-1).
+- **API features live in `src/features/<feature>/`** with a `feature.md` each (ADR 0005). Read the feature's `feature.md` before changing it.
 - **Services take a `pg.Pool` in their constructor** and are not Nest providers. Only `HealthController` is registered.
 - **No roles or permissions are seeded.** Account activation needs a `student` role row, and authoring needs a `question.author` permission granted with `scope_type='exam'`. Tests create these themselves.
 - **`actorId` parameters must never come from request input.** They are placeholders for a future authentication layer.

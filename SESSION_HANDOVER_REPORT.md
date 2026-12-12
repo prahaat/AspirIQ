@@ -44,7 +44,7 @@ R-1 to R-8 in `RISK_REGISTER.md`. Most important: governance and legal decisions
 - Sprint 1 as listed in `PROJECT_STATUS_REPORT.md`.
 
 ## Recommended Next Task
-**TD-1**: write ADR-0005 to decide between keeping `src/identity` / `src/questions` and moving to `src/features/<feature>/`, then apply the decision and add `feature.md` files. It is small, unblocks TD-2, and prevents rework in every later module.
+**TD-2**: add a `DatabaseModule` with one shared `pg.Pool` provider and Nest modules for identity and question-bank, so endpoints can be added. TD-1 was completed in #45 (ADR 0005).
 
 ## Current Project State
 Foundation stage; health 4.4/10. API exposes only `/health/live` and `/health/ready`. Identity and question-draft services are internal and tested. Web and mobile are synthetic local previews.
