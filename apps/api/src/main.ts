@@ -4,19 +4,33 @@ import { NestFactory, HttpAdapterHost } from "@nestjs/core";
 import { DocumentBuilder, SwaggerModule } from "@nestjs/swagger";
 import { AppModule } from "./platform/app.module";
 import { HttpExceptionFilter } from "./platform/http-exception.filter";
+import {
+  type LogSink,
+  requestContext,
+  stdoutSink,
+} from "./platform/request-context";
 import { assertProductionAuthDisabled } from "./features/identity/auth-config";
 import { loadConfig, parsePort } from "./platform/config";
 
 export { parsePort };
 
-export async function createApp() {
+export interface CreateAppOptions {
+  /** Where JSON log lines go; defaults to stdout. */
+  logSink?: LogSink;
+}
+
+export async function createApp(options: CreateAppOptions = {}) {
+  const sink = options.logSink ?? stdoutSink;
   // Validate configuration before any module is constructed so a bad value
   // fails startup with a message that names the key, never the value.
   loadConfig();
   assertProductionAuthDisabled();
-  const app = await NestFactory.create(AppModule);
+  const app = await NestFactory.create(AppModule, {
+    logger: ["error", "warn"],
+  });
+  app.use(requestContext(sink));
   app.setGlobalPrefix("api/v1");
-  app.useGlobalFilters(new HttpExceptionFilter(app.get(HttpAdapterHost)));
+  app.useGlobalFilters(new HttpExceptionFilter(app.get(HttpAdapterHost), sink));
   const document = SwaggerModule.createDocument(
     app,
     new DocumentBuilder().setTitle("AspirIQ API").setVersion("1").build(),

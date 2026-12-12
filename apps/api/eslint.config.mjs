@@ -8,7 +8,12 @@ export default [
   {
     files: ["test/**/*.mjs", "test-db/**/*.mjs"],
     languageOptions: {
-      globals: { fetch: "readonly", process: "readonly", URL: "readonly" },
+      globals: {
+        fetch: "readonly",
+        process: "readonly",
+        setImmediate: "readonly",
+        URL: "readonly",
+      },
     },
   },
 ];

@@ -12,7 +12,8 @@
 | OpenAPI JSON (generated) | `http://localhost:3000/api/docs/openapi.json` |
 | IDs / timestamps | UUID; ISO 8601 UTC |
 | Success envelope | `{ "data": ... }` |
-| Error envelope | `{ "error": { "code", "message", "correlationId" } }` |
+| Error envelope | `{ "error": { "code", "message", "details"?, "correlationId" } }` |
+| Correlation ID | Send `X-Request-Id` (8–128 characters from `A-Z a-z 0-9 . _ : -`) to supply your own; otherwise the API generates a UUID. Every response returns it in `X-Request-Id`, and error bodies carry it as `correlationId` |
 
 ## Implemented endpoints
 
@@ -33,13 +34,21 @@ GET /api/v1/health/ready
 
 ## Error codes currently emitted
 
+Default codes by status (`src/platform/http-exception.filter.ts`, per [`docs/api/v1.md` §15.5](docs/api/v1.md#155-error-format-and-status-codes)):
+
 | HTTP status | `code` | `message` |
 |---|---|---|
+| 400 and unlisted 4xx | `request-error` | The request was not accepted. |
+| 401 | `unauthorized` | Authentication is required or has expired. |
+| 403 | `forbidden` | You do not have permission to do this. |
 | 404 | `not-found` | The requested resource was not found. |
-| 4xx (other) | `request-error` | The request was not accepted. |
-| 5xx | `internal-error` | The request could not be completed. |
+| 409 | `conflict` | The request conflicts with the current state of the resource. |
+| 422 | `validation-error` | The request failed validation. |
+| 429 | `rate-limited` | Too many requests. Try again later. |
+| 503 | `service-unavailable` | The service is temporarily unavailable. Try again later. |
+| other 5xx | `internal-error` | The request could not be completed. |
 
-Every error carries a fresh `correlationId` (UUID). For 5xx, the same ID is logged server-side. Messages are fixed strings and never echo request data. The richer codes in [`docs/api/v1.md` §15.5](docs/api/v1.md#155-error-format-and-status-codes) are planned (backlog OBS-3).
+Endpoints that need a more specific code (for example `response-revision-conflict`) throw `ApiError(status, code, safeMessage, details?)` from `src/platform/api-error.ts`; `details` is a list of `{field, issue}`. Messages are fixed strings and never echo request data or exception text. `/health/ready` returned `internal-error` for 503 before #48; it now returns `service-unavailable`.
 
 ## Planned endpoints
 

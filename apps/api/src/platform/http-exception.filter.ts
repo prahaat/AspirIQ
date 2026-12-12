@@ -4,44 +4,109 @@ import {
   Catch,
   ExceptionFilter,
   HttpException,
-  Logger,
 } from "@nestjs/common";
 import { HttpAdapterHost } from "@nestjs/core";
+import { ApiError, type ErrorDetail } from "./api-error";
+import {
+  type ContextRequest,
+  type LogSink,
+  stdoutSink,
+  writeJsonLog,
+} from "./request-context";
+
+interface ErrorShape {
+  code: string;
+  message: string;
+}
+
+/** Default code and safe message per status (docs/api/v1.md §15.5). */
+const OTHER_CLIENT_ERROR: ErrorShape = {
+  code: "request-error",
+  message: "The request was not accepted.",
+};
+
+const STATUS_ERRORS: Partial<Record<number, ErrorShape>> = {
+  400: OTHER_CLIENT_ERROR,
+  401: {
+    code: "unauthorized",
+    message: "Authentication is required or has expired.",
+  },
+  403: {
+    code: "forbidden",
+    message: "You do not have permission to do this.",
+  },
+  404: { code: "not-found", message: "The requested resource was not found." },
+  409: {
+    code: "conflict",
+    message: "The request conflicts with the current state of the resource.",
+  },
+  422: {
+    code: "validation-error",
+    message: "The request failed validation.",
+  },
+  429: {
+    code: "rate-limited",
+    message: "Too many requests. Try again later.",
+  },
+  503: {
+    code: "service-unavailable",
+    message: "The service is temporarily unavailable. Try again later.",
+  },
+};
+
+const INTERNAL_ERROR: ErrorShape = {
+  code: "internal-error",
+  message: "The request could not be completed.",
+};
+
+export function errorForStatus(status: number): ErrorShape {
+  return (
+    STATUS_ERRORS[status] ??
+    (status >= 500 ? INTERNAL_ERROR : OTHER_CLIENT_ERROR)
+  );
+}
 
 @Catch()
 export class HttpExceptionFilter implements ExceptionFilter {
-  private readonly logger = new Logger(HttpExceptionFilter.name);
-
   private readonly adapterHost: HttpAdapterHost;
+  private readonly sink: LogSink;
 
-  constructor(adapterHost: HttpAdapterHost) {
+  constructor(adapterHost: HttpAdapterHost, sink: LogSink = stdoutSink) {
     this.adapterHost = adapterHost;
+    this.sink = sink;
   }
 
   catch(exception: unknown, host: ArgumentsHost): void {
-    const response = host.switchToHttp().getResponse();
+    const http = host.switchToHttp();
+    const response = http.getResponse();
+    const request = http.getRequest?.() as ContextRequest | undefined;
     const status =
       exception instanceof HttpException ? exception.getStatus() : 500;
-    const correlationId = randomUUID();
+    const correlationId = request?.correlationId ?? randomUUID();
     if (status >= 500) {
-      this.logger.error(`Request failed; correlationId=${correlationId}`);
+      // Log the exception type only: messages can carry SQL or personal data.
+      writeJsonLog(this.sink, {
+        level: "error",
+        msg: "request failed",
+        status,
+        errorType:
+          exception instanceof Error ? exception.constructor.name : "unknown",
+        correlationId,
+      });
+    }
+    let shape = errorForStatus(status);
+    let details: readonly ErrorDetail[] | undefined;
+    if (exception instanceof ApiError) {
+      shape = { code: exception.code, message: exception.safeMessage };
+      details = exception.details;
     }
     this.adapterHost.httpAdapter.reply(
       response,
       {
         error: {
-          code:
-            status === 404
-              ? "not-found"
-              : status >= 500
-                ? "internal-error"
-                : "request-error",
-          message:
-            status === 404
-              ? "The requested resource was not found."
-              : status >= 500
-                ? "The request could not be completed."
-                : "The request was not accepted.",
+          code: shape.code,
+          message: shape.message,
+          ...(details === undefined ? {} : { details }),
           correlationId,
         },
       },

@@ -26,7 +26,8 @@ The design-level security architecture is in [`docs/06-offline-and-operations.md
 | Consistency | Row locks and in-transaction revalidation for activation, sessions and grants | `SYSTEM_DESIGN.md` §2 |
 | Scoped authorization | `question.author` must be granted for the specific exam; global grants do not count | `question-author-access.ts` |
 | Content integrity | Published exam versions and nodes immutable (DB triggers) | migration `0001` |
-| Error hygiene | Fixed error messages; correlation IDs; 5xx logs exclude request data | `http-exception.filter.ts` |
+| Error hygiene | Fixed error messages; correlation IDs; 5xx logs record the exception type only, never its message or request data | `http-exception.filter.ts` |
+| Request logs | One JSON line per request with route template (no raw URL or query), status, duration and correlation ID; inbound `X-Request-Id` accepted only if it matches a safe pattern (no log injection) | `request-context.ts` |
 | Local exposure | Compose ports bound to `127.0.0.1` | `compose.yaml` |
 | Container | Non-root `node` user; production-only dependencies in runtime stage | `apps/api/Dockerfile` |
 | Supply chain | Exact dependency versions and lockfiles; container images pinned by digest (`apps/api/Dockerfile`, `compose.yaml`); `npm audit --omit=dev` high gate; Actions SHA-pinned; Gitleaks with SHA-256-verified binary | `.github/` |

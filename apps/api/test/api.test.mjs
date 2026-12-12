@@ -2,7 +2,11 @@ import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
 import { createApp, parsePort } from "../dist/main.js";
 import { HttpException } from "@nestjs/common";
-import { HttpExceptionFilter } from "../dist/platform/http-exception.filter.js";
+import {
+  HttpExceptionFilter,
+  errorForStatus,
+} from "../dist/platform/http-exception.filter.js";
+import { ApiError } from "../dist/platform/api-error.js";
 import { DatabaseReadinessService } from "../dist/platform/database-readiness.service.js";
 import {
   Database,
@@ -17,9 +21,11 @@ let app;
 let base;
 const originalDatabaseUrl = process.env.DATABASE_URL;
 
+const logLines = [];
+
 before(async () => {
   delete process.env.DATABASE_URL;
-  app = await createApp();
+  app = await createApp({ logSink: (line) => logLines.push(JSON.parse(line)) });
   await app.listen(0, "127.0.0.1");
   const address = app.getHttpServer().address();
   base = `http://127.0.0.1:${address.port}`;
@@ -44,9 +50,12 @@ test("readiness returns unavailable when PostgreSQL is not configured", async ()
   const response = await fetch(`${base}/api/v1/health/ready`);
   const body = await response.json();
   assert.equal(response.status, 503);
-  assert.equal(body.error.code, "internal-error");
+  assert.equal(body.error.code, "service-unavailable");
   assert.match(body.error.correlationId, /^[0-9a-f-]{36}$/);
-  assert.equal(body.error.message, "The request could not be completed.");
+  assert.equal(
+    body.error.message,
+    "The service is temporarily unavailable. Try again later.",
+  );
 });
 
 test("readiness returns unavailable when PostgreSQL cannot be reached", async () => {
@@ -138,4 +147,140 @@ test("unexpected errors use a safe 500 envelope without exception details", () =
   assert.equal(result.status, 400);
   assert.equal(result.body.error.code, "request-error");
   assert.equal(JSON.stringify(result.body).includes("internal detail"), false);
+});
+
+function captureFilter() {
+  const out = { logs: [] };
+  const filter = new HttpExceptionFilter(
+    {
+      httpAdapter: {
+        reply: (target, body, status) => {
+          out.result = { target, body, status };
+        },
+      },
+    },
+    (line) => out.logs.push(JSON.parse(line)),
+  );
+  return { filter, out };
+}
+
+const hostFor = (request) => ({
+  switchToHttp: () => ({
+    getResponse: () => ({}),
+    getRequest: () => request,
+  }),
+});
+
+test("each documented status maps to a stable code and safe message", () => {
+  const expected = {
+    400: "request-error",
+    401: "unauthorized",
+    403: "forbidden",
+    404: "not-found",
+    405: "request-error",
+    409: "conflict",
+    422: "validation-error",
+    429: "rate-limited",
+    500: "internal-error",
+    502: "internal-error",
+    503: "service-unavailable",
+  };
+  const { filter, out } = captureFilter();
+  for (const [status, code] of Object.entries(expected)) {
+    filter.catch(
+      new HttpException("internal detail", Number(status)),
+      hostFor({ correlationId: "req-test-0001" }),
+    );
+    assert.equal(out.result.status, Number(status));
+    assert.equal(out.result.body.error.code, code);
+    assert.equal(
+      out.result.body.error.message,
+      errorForStatus(Number(status)).message,
+    );
+    assert.equal(out.result.body.error.correlationId, "req-test-0001");
+    assert.equal(
+      JSON.stringify(out.result.body).includes("internal detail"),
+      false,
+    );
+  }
+});
+
+test("ApiError carries its own code, safe message and field details", () => {
+  const { filter, out } = captureFilter();
+  filter.catch(
+    new ApiError(
+      409,
+      "response-revision-conflict",
+      "The response has changed.",
+      [{ field: "expectedRevision", issue: "stale" }],
+    ),
+    hostFor({ correlationId: "req-test-0002" }),
+  );
+  assert.equal(out.result.status, 409);
+  assert.deepEqual(out.result.body, {
+    error: {
+      code: "response-revision-conflict",
+      message: "The response has changed.",
+      details: [{ field: "expectedRevision", issue: "stale" }],
+      correlationId: "req-test-0002",
+    },
+  });
+  assert.throws(() => new ApiError(400, "Bad Code", "x"), /kebab/);
+});
+
+test("5xx errors log the error type and correlation ID, never the message", () => {
+  const { filter, out } = captureFilter();
+  filter.catch(
+    new TypeError("password=hunter2"),
+    hostFor({ correlationId: "req-test-0003" }),
+  );
+  assert.equal(out.logs.length, 1);
+  assert.equal(out.logs[0].level, "error");
+  assert.equal(out.logs[0].errorType, "TypeError");
+  assert.equal(out.logs[0].correlationId, "req-test-0003");
+  assert.equal(JSON.stringify(out.logs).includes("hunter2"), false);
+});
+
+test("requests get a correlation ID header and one structured log line", async () => {
+  logLines.length = 0;
+  const response = await fetch(`${base}/api/v1/health/live?token=secret-value`);
+  const id = response.headers.get("x-request-id");
+  assert.match(id, /^[0-9a-f-]{36}$/);
+  await new Promise((resolve) => setImmediate(resolve));
+  const line = logLines.find((entry) => entry.correlationId === id);
+  assert.ok(line);
+  assert.equal(line.msg, "request");
+  assert.equal(line.level, "info");
+  assert.equal(line.method, "GET");
+  assert.equal(line.route, "/api/v1/health/live");
+  assert.equal(line.status, 200);
+  assert.equal(typeof line.durationMs, "number");
+  assert.equal(JSON.stringify(logLines).includes("secret-value"), false);
+});
+
+test("a safe inbound X-Request-Id is propagated to the header, log and error body", async () => {
+  logLines.length = 0;
+  const response = await fetch(`${base}/api/v1/missing/abc123`, {
+    headers: { "X-Request-Id": "client-req-12345" },
+  });
+  const body = await response.json();
+  assert.equal(response.headers.get("x-request-id"), "client-req-12345");
+  assert.equal(body.error.correlationId, "client-req-12345");
+  await new Promise((resolve) => setImmediate(resolve));
+  const line = logLines.find(
+    (entry) => entry.correlationId === "client-req-12345",
+  );
+  // Nest answers unknown paths from a wildcard route; the log keeps its template.
+  assert.equal(line.route.includes("abc123"), false);
+  assert.equal(line.status, 404);
+  assert.equal(JSON.stringify(logLines).includes("abc123"), false);
+});
+
+test("an unsafe inbound X-Request-Id is replaced", async () => {
+  for (const unsafe of ["short", "has space injected!!", "x".repeat(129)]) {
+    const response = await fetch(`${base}/api/v1/health/live`, {
+      headers: { "X-Request-Id": unsafe },
+    });
+    assert.match(response.headers.get("x-request-id"), /^[0-9a-f-]{36}$/);
+  }
 });

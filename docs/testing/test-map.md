@@ -2,7 +2,7 @@
 
 Critical-journey entries below are planned unless a partial implementation is identified. Update this map alongside those tests and acceptance criteria.
 
-The API foundation has focused liveness, safe error envelope, port-validation, composition-root and generated-OpenAPI tests in `apps/api/test/api.test.mjs`, configuration validation tests in `apps/api/test/config.test.mjs`, and a shared-pool readiness check in `apps/api/test-db/api-readiness.test.mjs`. They do not satisfy any of the critical-journey acceptance criteria below.
+The API foundation has focused liveness, safe error envelope, port-validation, composition-root, error-code mapping, `ApiError`, correlation-ID propagation, structured request-log and generated-OpenAPI tests in `apps/api/test/api.test.mjs`, configuration validation tests in `apps/api/test/config.test.mjs`, and a shared-pool readiness check in `apps/api/test-db/api-readiness.test.mjs`. They do not satisfy any of the critical-journey acceptance criteria below.
 
 | Requirement / AC | Planned evidence | Current status |
 |---|---|---|

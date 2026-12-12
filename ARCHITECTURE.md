@@ -130,7 +130,7 @@ Single App Router tree: `layout.tsx`, `page.tsx` (dashboard with `WorkspaceMetri
 |---|---|---|
 | Base path | `/api/v1` | Same |
 | Endpoints | `GET /health/live`, `GET /health/ready` | ~45 endpoints across auth, profile, catalog, tests, attempts, analytics, tutor, bookmarks, offline sync, admin |
-| Error envelope | `{error:{code,message,correlationId}}`; codes `not-found`, `request-error`, `internal-error` | Richer codes (validation, conflict, rate-limit), field errors |
+| Error envelope | `{error:{code,message,details?,correlationId}}`; status codes per `docs/api/v1.md` §15.5 plus `ApiError` for specific codes; `X-Request-Id` correlation; JSON request logs | Field-level validation from DTOs; metrics (OBS-2) |
 | Documentation | Generated OpenAPI at `/api/docs/openapi.json` | `docs/api/v1.md` is the contract source of truth |
 | Versioning | URL prefix | Additive changes or new version |
 | Idempotency, pagination, rate limiting | None | Idempotency keys, cursor pagination, rate limits |
