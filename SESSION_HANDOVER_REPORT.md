@@ -1,7 +1,7 @@
 # Session Handover Report
 
 **Session:** 2026-12-12, Sprint 1 (Claude, requested by Prabhi)
-**PRs:** #45, #46, #47, #48 merged (TD-1, TD-2, TD-3, TD-6, TD-7, OBS-1, OBS-3). #49 (docs: record those merges) open. #50 (`feat/id1-registration`, ID-1) open; it contains #49's commit.
+**PRs:** #45, #46, #47, #48 merged (TD-1, TD-2, TD-3, TD-6, TD-7, OBS-1, OBS-3). #49 (docs) and #50 (ID-1) merged on 2026-12-12/13.
 **Overwrite this file at the end of every session.**
 
 ## Session Summary
@@ -35,7 +35,6 @@ Registration and email verification for local development. Not usable by real us
 R-5 partly mitigated (registration limits). New residual risks are in the threat model: fixed-window bursts, IP limits behind a proxy, dev mailbox holds raw tokens (dev only).
 
 ## Pending Work
-- Merge #49 and #50.
 - CI-3 branch protection: waiting on owner approval.
 - E0-1 security review of the threat model; E0-4 policy values (lifetimes, limits, email provider).
 
@@ -46,7 +45,7 @@ R-5 partly mitigated (registration limits). New residual risks are in the threat
 Foundation stage; health 4.4/10 at audit. Sprint 1 platform work is on `main`. Registration works locally behind a flag. Web and mobile are synthetic previews.
 
 ## Build Status
-API build, lint and format pass on #50.
+API build, lint and format pass on #50; CI green before merge.
 
 ## Test Status
 API 76/76 unit tests (96.9% line coverage), 31/31 DB tests on PostgreSQL 16 from a fresh migrate. Limiter checked against Redis 7.0; a manual end-to-end run (register → dev mailbox → verify → token reuse rejected) passed with no tokens in logs.
