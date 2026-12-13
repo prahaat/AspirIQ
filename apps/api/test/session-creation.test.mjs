@@ -117,3 +117,53 @@ test("invalid lifetime and credentials cannot create sessions", async () => {
   );
   assert.equal(fake.calls.length, 1);
 });
+
+test("session creation can also issue a hashed, shorter-lived access token", async () => {
+  const accessExpires = new Date("2029-12-31T23:15:00Z");
+  const fake = fakePool(
+    [account],
+    [
+      { rowCount: 1 },
+      {
+        rows: [
+          {
+            id: "session",
+            expires_at: expiresAt,
+            access_expires_at: accessExpires,
+          },
+        ],
+      },
+    ],
+  );
+  const result = await new PasswordAuthentication(fake.pool).createSession(
+    "student@example.test",
+    "student password",
+    3600,
+    900,
+  );
+  assert.equal(Buffer.from(result.accessToken, "base64url").length, 32);
+  assert.equal(result.accessExpiresAt, accessExpires);
+  const insert = fake.calls[3];
+  assert.match(insert.sql, /access_hash, access_expires_at/);
+  assert.equal(
+    insert.params[4],
+    createHash("sha256").update(result.accessToken, "ascii").digest("hex"),
+  );
+  assert.equal(insert.params[5], 900);
+  assert.notEqual(result.accessToken, result.refreshToken);
+});
+
+test("access lifetime must be bounded and within the session", async () => {
+  const auth = new PasswordAuthentication(fakePool([account], []).pool);
+  for (const access of [0, 3601, 1.5, 7200]) {
+    await assert.rejects(
+      auth.createSession(
+        "student@example.test",
+        "student password",
+        3600,
+        access,
+      ),
+      TypeError,
+    );
+  }
+});

@@ -116,6 +116,8 @@ test("OpenAPI includes the actual liveness route", async () => {
   assert.ok(document.paths["/api/v1/health/ready"].get);
   assert.ok(document.paths["/api/v1/auth/register"].post);
   assert.ok(document.paths["/api/v1/auth/verify-email"].post);
+  assert.ok(document.paths["/api/v1/auth/login"].post);
+  assert.ok(document.paths["/api/v1/auth/me"].get);
 });
 
 test("port parsing rejects invalid and out-of-range values", () => {
@@ -288,7 +290,9 @@ test("an unsafe inbound X-Request-Id is replaced", async () => {
 });
 
 test("auth endpoints are hidden unless AUTH_ENABLED=true", async () => {
-  for (const path of ["register", "verify-email"]) {
+  const me = await fetch(`${base}/api/v1/auth/me`);
+  assert.equal(me.status, 404);
+  for (const path of ["register", "verify-email", "login"]) {
     const response = await fetch(`${base}/api/v1/auth/${path}`, {
       method: "POST",
       headers: { "content-type": "application/json" },

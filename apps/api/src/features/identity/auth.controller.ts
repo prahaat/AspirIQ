@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Get,
   HttpCode,
   Inject,
   NotFoundException,
@@ -8,10 +9,12 @@ import {
   Req,
   Res,
   ServiceUnavailableException,
+  UseGuards,
 } from "@nestjs/common";
 import {
   ApiAcceptedResponse,
   ApiBadRequestResponse,
+  ApiBearerAuth,
   ApiBody,
   ApiNotFoundResponse,
   ApiOkResponse,
@@ -19,6 +22,7 @@ import {
   ApiServiceUnavailableResponse,
   ApiTags,
   ApiTooManyRequestsResponse,
+  ApiUnauthorizedResponse,
   ApiUnprocessableEntityResponse,
 } from "@nestjs/swagger";
 import { ApiError, type ErrorDetail } from "../../platform/api-error";
@@ -31,9 +35,20 @@ import {
   rateKey,
 } from "../../platform/rate-limiter";
 import {
+  HASH_LIMITER,
+  HashCapacityError,
+  HashLimiter,
+} from "../../platform/hash-limiter";
+import { AccessTokenGuard, type ActorRequest } from "./access-token.guard";
+import { AccessTokens } from "./access-tokens";
+import {
   EmailVerification,
   VerificationUnavailableError,
 } from "./email-verification";
+import {
+  AuthenticationFailedError,
+  PasswordAuthentication,
+} from "./password-authentication";
 import { normalizeDisplayName, normalizeEmail } from "./identity-input";
 import { MAX_PASSWORD_BYTES } from "./password";
 import { PublicRegistration } from "./public-registration";
@@ -83,17 +98,38 @@ export class AuthController {
   private readonly limiter: RateLimiter;
   private readonly registration: PublicRegistration;
   private readonly verification: EmailVerification;
+  private readonly passwords: PasswordAuthentication;
+  private readonly tokens: AccessTokens;
+  private readonly hashLimiter: HashLimiter;
 
   constructor(
     @Inject(APP_CONFIG) config: AppConfig,
     @Inject(RATE_LIMITER) limiter: RateLimiter,
     registration: PublicRegistration,
     verification: EmailVerification,
+    passwords: PasswordAuthentication,
+    tokens: AccessTokens,
+    @Inject(HASH_LIMITER) hashLimiter: HashLimiter,
   ) {
     this.config = config;
     this.limiter = limiter;
     this.registration = registration;
     this.verification = verification;
+    this.passwords = passwords;
+    this.tokens = tokens;
+    this.hashLimiter = hashLimiter;
+  }
+
+  /** Runs password-hash work under the concurrency cap; over capacity is a 503. */
+  private async hashing<T>(work: () => Promise<T>): Promise<T> {
+    try {
+      return await this.hashLimiter.run(work);
+    } catch (error) {
+      if (error instanceof HashCapacityError) {
+        throw new ServiceUnavailableException();
+      }
+      throw error;
+    }
   }
 
   private requireAuthEnabled(): void {
@@ -242,10 +278,12 @@ export class AuthController {
     }
     if (details.length > 0) throw validationError(details);
     try {
-      await this.verification.verify(fields.token as string, {
-        displayName: fields.displayName as string,
-        password: password as string,
-      });
+      await this.hashing(() =>
+        this.verification.verify(fields.token as string, {
+          displayName: fields.displayName as string,
+          password: password as string,
+        }),
+      );
     } catch (error) {
       if (error instanceof VerificationUnavailableError) {
         throw new ApiError(
@@ -257,5 +295,128 @@ export class AuthController {
       throw error;
     }
     return { data: { status: "verified" } };
+  }
+
+  @Post("login")
+  @HttpCode(200)
+  @ApiOperation({
+    summary: "Sign in with email and password",
+    description:
+      "Creates a session. Returns an opaque access token (short-lived) and refresh token. Unknown, pending, disabled and wrong-password attempts get the same 401.",
+  })
+  @ApiBody({
+    schema: {
+      type: "object",
+      required: ["email", "password"],
+      additionalProperties: false,
+      properties: {
+        email: { type: "string", format: "email", maxLength: 254 },
+        password: { type: "string", maxLength: 1024 },
+      },
+    },
+  })
+  @ApiOkResponse({ description: "Session created" })
+  @ApiUnauthorizedResponse({ description: "invalid-credentials" })
+  @ApiUnprocessableEntityResponse({ description: "validation-error" })
+  @ApiTooManyRequestsResponse({ description: "rate-limited, with Retry-After" })
+  @ApiServiceUnavailableResponse({
+    description: "Rate limiting unavailable or hashing capacity exceeded",
+  })
+  @ApiNotFoundResponse({ description: "Authentication is disabled" })
+  async login(
+    @Body() body: unknown,
+    @Req() request: ClientRequest,
+    @Res({ passthrough: true }) response: HeaderResponse,
+  ): Promise<{
+    data: {
+      accessToken: string;
+      accessTokenExpiresAt: string;
+      refreshToken: string;
+      refreshTokenExpiresAt: string;
+      tokenType: "Bearer";
+    };
+  }> {
+    this.requireAuthEnabled();
+    const policy = this.config.auth;
+    await this.limit(
+      response,
+      rateKey("login-ip", request.ip ?? "unknown"),
+      policy.loginLimitPerIp,
+    );
+    const fields = readBody(body, ["email", "password"]);
+    let email: string;
+    try {
+      email = normalizeEmail(fields.email);
+    } catch {
+      throw validationError([{ field: "email", issue: "invalid" }]);
+    }
+    const password = fields.password;
+    if (
+      typeof password !== "string" ||
+      password.length === 0 ||
+      Buffer.byteLength(password, "utf8") > MAX_PASSWORD_BYTES
+    ) {
+      throw validationError([{ field: "password", issue: "invalid" }]);
+    }
+    await this.limit(
+      response,
+      rateKey("login-email", email),
+      policy.loginLimitPerEmail,
+    );
+    let session;
+    try {
+      session = await this.hashing(() =>
+        this.passwords.createSession(
+          email,
+          password,
+          policy.sessionTtlSeconds,
+          policy.accessTokenTtlSeconds,
+        ),
+      );
+    } catch (error) {
+      if (error instanceof AuthenticationFailedError) {
+        throw new ApiError(
+          401,
+          "invalid-credentials",
+          "Email or password is incorrect.",
+        );
+      }
+      throw error;
+    }
+    if (!session.accessToken || !session.accessExpiresAt) {
+      throw new Error("Session was created without an access token");
+    }
+    response.setHeader("Cache-Control", "no-store");
+    return {
+      data: {
+        accessToken: session.accessToken,
+        accessTokenExpiresAt: session.accessExpiresAt.toISOString(),
+        refreshToken: session.refreshToken,
+        refreshTokenExpiresAt: session.expiresAt.toISOString(),
+        tokenType: "Bearer",
+      },
+    };
+  }
+
+  @Get("me")
+  @UseGuards(AccessTokenGuard)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: "The signed-in user's profile and roles" })
+  @ApiOkResponse({ description: "Profile" })
+  @ApiUnauthorizedResponse({ description: "unauthorized" })
+  @ApiNotFoundResponse({ description: "Authentication is disabled" })
+  async me(@Req() request: ActorRequest): Promise<{
+    data: { id: string; displayName: string; email: string; roles: string[] };
+  }> {
+    const actor = request.actor;
+    const profile = actor ? await this.tokens.profile(actor) : null;
+    if (!profile) {
+      throw new ApiError(
+        401,
+        "unauthorized",
+        "Authentication is required or has expired.",
+      );
+    }
+    return { data: { ...profile, roles: [...profile.roles] } };
   }
 }

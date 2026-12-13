@@ -6,6 +6,7 @@ import {
 } from "@nestjs/common";
 import { type AppConfig, loadConfig } from "./config";
 import { Database } from "./database";
+import { HASH_LIMITER, HashLimiter } from "./hash-limiter";
 import {
   DevMailboxEmailSender,
   DisabledEmailSender,
@@ -70,11 +71,17 @@ export class PlatformModule {
             : new DisabledEmailSender()),
         inject: [APP_CONFIG],
       },
+      {
+        provide: HASH_LIMITER,
+        useFactory: (config: AppConfig) =>
+          new HashLimiter(config.auth.hashConcurrency, config.auth.hashQueue),
+        inject: [APP_CONFIG],
+      },
     ];
     return {
       module: PlatformModule,
       providers,
-      exports: [APP_CONFIG, Database, RATE_LIMITER, EMAIL_SENDER],
+      exports: [APP_CONFIG, Database, RATE_LIMITER, EMAIL_SENDER, HASH_LIMITER],
     };
   }
 }

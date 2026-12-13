@@ -34,7 +34,7 @@ Authoritative backlog: [`docs/01-product-and-requirements.md` §1.6](docs/01-pro
 
 - **Web preview** (`apps/web`): synthetic practice with single-choice, multi-correct, assertion-reason and numerical questions, palette, countdown with auto-submit, bookmarks, subject/topic breakdown, explanations, retries and notes. All in memory; nothing is saved.
 - **Mobile preview** (`apps/mobile`): offline standalone practice on an encrypted on-device database with two synthetic questions, opt-in for unreviewed content, local unofficial scoring and saved attempts. Needs a native build.
-- **API** (`apps/api`): health endpoints and OpenAPI; registration and email-verification endpoints behind `AUTH_ENABLED` (development only, with Redis rate limits and a dev mailbox); internal, tested services for password authentication, session creation and single-choice question drafts that are not exposed over HTTP yet.
+- **API** (`apps/api`): health endpoints and OpenAPI; registration, email-verification, sign-in and `/auth/me` endpoints behind `AUTH_ENABLED` (development only, with Redis rate limits, a dev mailbox and opaque bearer tokens); an internal, tested single-choice question-draft repository that is not exposed over HTTP yet.
 - **Pipeline:** CI on every PR (API, web, mobile, PostgreSQL integration, doc links, secret scan), manual Android preview APK.
 
 ## Health snapshot

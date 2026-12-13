@@ -23,6 +23,12 @@ test("defaults apply when nothing is set", () => {
         registerLimitPerIp: 10,
         registerLimitPerEmail: 3,
         verifyLimitPerIp: 20,
+        accessTokenTtlSeconds: 900,
+        sessionTtlSeconds: 1209600,
+        loginLimitPerIp: 20,
+        loginLimitPerEmail: 5,
+        hashConcurrency: 4,
+        hashQueue: 16,
       },
     },
   );
@@ -56,6 +62,12 @@ test("auth policy, Redis and email settings can be changed", () => {
     AUTH_REGISTER_LIMIT_PER_IP: "5",
     AUTH_REGISTER_LIMIT_PER_EMAIL: "2",
     AUTH_VERIFY_LIMIT_PER_IP: "7",
+    AUTH_ACCESS_TOKEN_TTL_SECONDS: "300",
+    AUTH_SESSION_TTL_SECONDS: "86400",
+    AUTH_LOGIN_LIMIT_PER_IP: "9",
+    AUTH_LOGIN_LIMIT_PER_EMAIL: "4",
+    AUTH_HASH_CONCURRENCY: "2",
+    AUTH_HASH_QUEUE: "0",
   });
   assert.equal(config.redisUrl, "redis://:secret@localhost:6379/0");
   assert.equal(config.emailAdapter, "dev-mailbox");
@@ -70,6 +82,12 @@ test("auth policy, Redis and email settings can be changed", () => {
       registerLimitPerIp: 5,
       registerLimitPerEmail: 2,
       verifyLimitPerIp: 7,
+      accessTokenTtlSeconds: 300,
+      sessionTtlSeconds: 86400,
+      loginLimitPerIp: 9,
+      loginLimitPerEmail: 4,
+      hashConcurrency: 2,
+      hashQueue: 0,
     },
   );
   assert.ok(Object.isFrozen(config.auth));
@@ -116,6 +134,15 @@ test("invalid values fail with the key name", () => {
       /^AUTH_REGISTER_LIMIT_PER_EMAIL /,
     ],
     [{ AUTH_VERIFY_LIMIT_PER_IP: "abc" }, /^AUTH_VERIFY_LIMIT_PER_IP /],
+    [
+      { AUTH_ACCESS_TOKEN_TTL_SECONDS: "3601" },
+      /^AUTH_ACCESS_TOKEN_TTL_SECONDS /,
+    ],
+    [{ AUTH_SESSION_TTL_SECONDS: "3599" }, /^AUTH_SESSION_TTL_SECONDS /],
+    [{ AUTH_LOGIN_LIMIT_PER_IP: "0" }, /^AUTH_LOGIN_LIMIT_PER_IP /],
+    [{ AUTH_LOGIN_LIMIT_PER_EMAIL: "101" }, /^AUTH_LOGIN_LIMIT_PER_EMAIL /],
+    [{ AUTH_HASH_CONCURRENCY: "65" }, /^AUTH_HASH_CONCURRENCY /],
+    [{ AUTH_HASH_QUEUE: "-1" }, /^AUTH_HASH_QUEUE /],
   ];
   for (const [env, pattern] of cases) {
     assert.throws(

@@ -1,7 +1,7 @@
 # Feature: Identity
 
 **Requirements:** [REQ-001 Identity and sessions](../../../../../docs/requirements/REQ-001-identity-and-sessions.md), part of [REQ-008](../../../../../docs/requirements/REQ-008-security-authorization-and-audit.md)
-**Status:** Registration and email verification endpoints exist behind `AUTH_ENABLED` (development only, ID-1). No sign-in or sessions in use yet. Production authentication is disabled by `auth-config.ts`.
+**Status:** Registration, verification, sign-in and `/auth/me` exist behind `AUTH_ENABLED` (development only, ID-1 and ID-2). Refresh rotation and logout are not built yet (ID-3). Production authentication is disabled by `auth-config.ts`.
 **Contract:** planned endpoints in [`docs/api/v1.md` §15.2 and §16](../../../../../docs/api/v1.md#16-authentication-flow)
 
 **Wiring:** `IdentityModule` (`identity.module.ts`) registers the services as Nest providers built from the shared `Database.pool` (TD-2).
@@ -17,7 +17,7 @@
 | `assertProductionAuthDisabled`                              | `auth-config.ts`             | Startup guard                                                                                         |
 | `normalizeEmail`, `normalizeDisplayName`                    | `identity-input.ts`          | Pure input rules                                                                                      |
 
-HTTP (behind `AUTH_ENABLED`): `POST /auth/register` and `POST /auth/verify-email` in `auth.controller.ts`; `PublicRegistration` (`public-registration.ts`) runs the registration work after the response. Threat model: [`docs/security/registration-threat-model.md`](../../../../../docs/security/registration-threat-model.md).
+HTTP (behind `AUTH_ENABLED`): `POST /auth/register`, `POST /auth/verify-email`, `POST /auth/login` and `GET /auth/me` in `auth.controller.ts`; `AccessTokenGuard` and `AccessTokens` resolve bearer tokens (ADR 0006); `PublicRegistration` (`public-registration.ts`) runs the registration work after the response. Threat model: [`docs/security/registration-threat-model.md`](../../../../../docs/security/registration-threat-model.md).
 
 ## Rules
 
@@ -32,8 +32,8 @@ HTTP (behind `AUTH_ENABLED`): `POST /auth/register` and `POST /auth/verify-email
 
 ## Tests
 
-- Unit: `test/auth.test.mjs`, `test/identity.test.mjs`, `test/registration.test.mjs`, `test/email-verification.test.mjs`, `test/password-authentication.test.mjs`, `test/session-creation.test.mjs`
-- Database: `test-db/auth-registration.test.mjs`, `test-db/identity-foundation.test.mjs`, `test-db/email-verification.test.mjs`
+- Unit: `test/auth.test.mjs`, `test/sign-in.test.mjs`, `test/identity.test.mjs`, `test/registration.test.mjs`, `test/email-verification.test.mjs`, `test/password-authentication.test.mjs`, `test/session-creation.test.mjs`
+- Database: `test-db/auth-registration.test.mjs`, `test-db/sign-in.test.mjs`, `test-db/identity-foundation.test.mjs`, `test-db/email-verification.test.mjs`
 - Traceability: [`docs/testing/test-map.md`](../../../../../docs/testing/test-map.md) (REQ-001 rows)
 
 ## Open work

@@ -24,7 +24,7 @@ Severity: **Critical** blocks the first real-user release · **High** must be cl
 | TG-2 | Code structure diverges from the documented feature-folder architecture; no `feature.md` files | Medium | TD-1 |
 | TG-3 | No configuration validation; direct `process.env` reads | Medium | TD-3 (closed #46) |
 | TG-4 | No outbox/event infrastructure although ADR-0004 depends on it | Medium (before analytics) | E7 |
-| TG-5 | Redis is provisioned but unused; rate limiting (which must fail closed) has no implementation | High | ID-1 (registration limits added #50; login limits with ID-2) |
+| TG-5 | Redis is provisioned but unused; rate limiting (which must fail closed) has no implementation | High | ID-1 (#50), ID-2 (#52): Redis limits on registration, verification and login |
 | TG-6 | Large single UI components (web `PracticeDemo.tsx` 890 lines, mobile `StandalonePracticeApp.tsx` 905 lines) | Medium | MB-1 |
 | TG-7 | Web stack in `STACK.md` (Tailwind, TanStack Query, Zustand) not adopted; decision not recorded | Low | TD-4, TD-5 |
 | TG-8 | Error envelope has three generic codes; no field-level validation errors | Medium | OBS-3 (closed #48) |
@@ -33,9 +33,9 @@ Severity: **Critical** blocks the first real-user release · **High** must be cl
 
 | # | Gap | Category | Severity | Backlog |
 |---|---|---|---|---|
-| SG-1 | No authentication layer: no access token, guard or trusted actor resolution | Authentication | Critical | ID-2 |
-| SG-2 | No rate limiting or lockout on registration, verification or password checks | Authentication | Critical | ID-1 (registration and verification limited #50; login with ID-2) |
-| SG-3 | scrypt with N=32768, r=8 uses ~32 MiB and significant CPU per hash on the default 4-thread libuv pool; unthrottled login/registration is a resource-exhaustion vector | Authentication / availability | High | ID-1, ID-2 |
+| SG-1 | No authentication layer: no access token, guard or trusted actor resolution | Authentication | Critical | ID-2 (development sign-in, guard and actor resolution added #52) |
+| SG-2 | No rate limiting or lockout on registration, verification or password checks | Authentication | Critical | ID-1 (#50), ID-2 (#52): all three limited |
+| SG-3 | scrypt with N=32768, r=8 uses ~32 MiB and significant CPU per hash on the default 4-thread libuv pool; unthrottled login/registration is a resource-exhaustion vector | Authentication / availability | High | ID-1, ID-2 (rate limits plus a hashing concurrency cap #52) |
 | SG-4 | Refresh rotation, replay detection and revocation not implemented (schema ready) | Authentication | High | ID-3 |
 | SG-5 | No roles or permissions seeded; no admin grant flow; no API-level authorization | Authorization | High | AZ-2 |
 | SG-6 | No RLS and no separate runtime/migration DB roles | Authorization | High | AZ-3 |
