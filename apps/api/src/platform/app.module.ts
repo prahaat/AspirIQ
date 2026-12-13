@@ -1,5 +1,6 @@
 import {
   Controller,
+  type DynamicModule,
   Get,
   Module,
   ServiceUnavailableException,
@@ -11,7 +12,7 @@ import {
   ApiTags,
 } from "@nestjs/swagger";
 import { DatabaseReadinessService } from "./database-readiness.service";
-import { PlatformModule } from "./platform.module";
+import { PlatformModule, type PlatformOverrides } from "./platform.module";
 import { IdentityModule } from "../features/identity/identity.module";
 import { QuestionBankModule } from "../features/question-bank/question-bank.module";
 
@@ -48,8 +49,18 @@ export class HealthController {
  * feature modules register their services against it.
  */
 @Module({
-  imports: [PlatformModule, IdentityModule, QuestionBankModule],
   controllers: [HealthController],
   providers: [DatabaseReadinessService],
 })
-export class AppModule {}
+export class AppModule {
+  static forRoot(overrides: PlatformOverrides = {}): DynamicModule {
+    return {
+      module: AppModule,
+      imports: [
+        PlatformModule.forRoot(overrides),
+        IdentityModule,
+        QuestionBankModule,
+      ],
+    };
+  }
+}

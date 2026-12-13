@@ -3,6 +3,7 @@ import { Logger } from "@nestjs/common";
 import { NestFactory, HttpAdapterHost } from "@nestjs/core";
 import { DocumentBuilder, SwaggerModule } from "@nestjs/swagger";
 import { AppModule } from "./platform/app.module";
+import type { PlatformOverrides } from "./platform/platform.module";
 import { HttpExceptionFilter } from "./platform/http-exception.filter";
 import {
   type LogSink,
@@ -17,6 +18,8 @@ export { parsePort };
 export interface CreateAppOptions {
   /** Where JSON log lines go; defaults to stdout. */
   logSink?: LogSink;
+  /** Replacement infrastructure adapters (tests only). */
+  overrides?: PlatformOverrides;
 }
 
 export async function createApp(options: CreateAppOptions = {}) {
@@ -25,7 +28,7 @@ export async function createApp(options: CreateAppOptions = {}) {
   // fails startup with a message that names the key, never the value.
   loadConfig();
   assertProductionAuthDisabled();
-  const app = await NestFactory.create(AppModule, {
+  const app = await NestFactory.create(AppModule.forRoot(options.overrides), {
     logger: ["error", "warn"],
   });
   app.use(requestContext(sink));

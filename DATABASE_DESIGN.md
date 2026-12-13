@@ -1,6 +1,6 @@
 # AspirIQ Database Design
 
-**Status:** As-built schema from migrations `0001`–`0004` at `e20bedb` (2026-12-11). The full target model (tests, attempts, results, learning, quality, offline, notifications, plans, gamification, audit) is in [`docs/02-system-architecture-and-data.md` §10–11](docs/02-system-architecture-and-data.md#10-database-er-diagram) and is **not yet built**.
+**Status:** As-built schema from migrations `0001`–`0005` at `e20bedb` (2026-12-11). The full target model (tests, attempts, results, learning, quality, offline, notifications, plans, gamification, audit) is in [`docs/02-system-architecture-and-data.md` §10–11](docs/02-system-architecture-and-data.md#10-database-er-diagram) and is **not yet built**.
 
 ## 1. Platform and conventions
 
@@ -81,6 +81,10 @@ No roles or permissions are seeded. Activation expects a `student` role and the 
 | Table | Columns | Constraints and indexes |
 |---|---|---|
 | `email_verification_challenge` | `id`, `identity_id`, `email_snapshot`, `token_hash` (32-byte SHA-256), `expires_at`, `consumed_at`, `created_at` | `token_hash` unique; expiry after creation; index on `identity_id` |
+
+### 3.5 Seed data (`0005_seed_student_role.sql`)
+
+Inserts the `student` role (idempotent `ON CONFLICT (code) DO NOTHING`). Email verification grants it on activation. No permissions are attached yet (AZ-2).
 
 ## 4. Sensitive data in the schema
 

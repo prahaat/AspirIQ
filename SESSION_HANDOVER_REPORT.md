@@ -1,66 +1,64 @@
 # Session Handover Report
 
-**Session:** 2026-12-12, Sprint 1 platform foundation (Claude, requested by Prabhi)
-**Branches / PRs:** `feat/td1-feature-folders` → [#45](https://github.com/prahaat/AspirIQ/pull/45) (open); `feat/td2-composition-root` → [#46](https://github.com/prahaat/AspirIQ/pull/46) (open, stacked on #45); `chore/td6-td7-pinning` → [#47](https://github.com/prahaat/AspirIQ/pull/47) (open, stacked on #46); `feat/obs-request-logging` → [#48](https://github.com/prahaat/AspirIQ/pull/48) (open, stacked on #47)
+**Session:** 2026-12-12, Sprint 1 (Claude, requested by Prabhi)
+**PRs:** #45, #46, #47, #48 merged (TD-1, TD-2, TD-3, TD-6, TD-7, OBS-1, OBS-3). #49 (docs: record those merges) open. #50 (`feat/id1-registration`, ID-1) open; it contains #49's commit.
 **Overwrite this file at the end of every session.**
 
 ## Session Summary
 
 ### Completed Tasks
-- Recorded that #42 (takeover audit), #43 and #44 (Expo patch bumps) merged.
-- **TD-1** (#45): API features moved to `src/features/identity` and `src/features/question-bank` with a `feature.md` each; ADR 0005 (Proposed).
-- **TD-2** (#46): Nest composition root. `PlatformModule` provides validated config (`APP_CONFIG`) and `Database`, which owns the single `pg.Pool`; `IdentityModule` and `QuestionBankModule` register the services as providers; readiness uses the shared pool.
-- **TD-6/TD-7** (#47): exact web dev dependency versions; API base image and Compose Redis pinned by digest.
-- **OBS-1/OBS-3** (#48): JSON request logs with `X-Request-Id` correlation; status-based error codes per `docs/api/v1.md` §15.5 and `ApiError` for specific codes with details.
-- **TD-3** (#46): `loadConfig()` validates `PORT`, `DATABASE_URL`, `DATABASE_POOL_MAX` (new), `NODE_ENV`, `AUTH_ENABLED`; errors name the key, never the value.
+- **TD-1** (#45): API features under `src/features/` with a `feature.md` each (ADR 0005, Proposed).
+- **TD-2/TD-3** (#46): Nest composition root, one shared `pg.Pool`, validated config.
+- **TD-6/TD-7** (#47): exact web dev dependency versions; API Node and Compose Redis images pinned by digest.
+- **OBS-1/OBS-3** (#48): JSON request logs with `X-Request-Id`; status-based error codes and `ApiError`.
+- **ID-1** (#50, development only): `POST /auth/register` and `POST /auth/verify-email` behind `AUTH_ENABLED`; enumeration-safe 202 with background work; Redis rate limits per IP and per address that fail closed; `EmailSender` port with a file-based dev mailbox; placeholder auth policy in config; migration `0005` seeds `student`; draft threat model in `docs/security/registration-threat-model.md`.
 
-## Files Modified
-- **#45:** `apps/api/src/identity` → `src/features/identity`, `src/questions` → `src/features/question-bank`, test import paths, ADR 0005, `feature.md` files, plus doc sync.
-- **#46 created:** `apps/api/src/platform/{config,database,platform.module}.ts`, `src/features/identity/identity.module.ts`, `src/features/question-bank/question-bank.module.ts`, `test/config.test.mjs`.
-- **#48:** `src/platform/request-context.ts`, `src/platform/api-error.ts` (new), `http-exception.filter.ts`, `main.ts`, `test/api.test.mjs`, `eslint.config.mjs`.
-- **#46 modified:** `src/main.ts`, `src/platform/app.module.ts`, `src/platform/database-readiness.service.ts`, `test/api.test.mjs`, `test-db/api-readiness.test.mjs`.
+## Files Modified (ID-1, #50)
+- **Created:** `apps/api/src/features/identity/{auth.controller,public-registration}.ts`, `src/platform/{rate-limiter,email-sender}.ts`, `migrations/0005_seed_student_role.sql`, `test/auth.test.mjs`, `test-db/auth-registration.test.mjs`, `docs/security/registration-threat-model.md`.
+- **Modified:** `src/platform/{config,platform.module,app.module,http-exception.filter}.ts`, `src/main.ts`, `src/features/identity/identity.module.ts`, `package.json` and lockfile (`@redis/client` 6.4.0), `test/{api,config}.test.mjs`, `test-db/email-verification.test.mjs` (uses the seeded role), `compose.yaml`, `.gitignore`.
 
 ## Documents Updated
-`SETUP_GUIDE.md`, `SYSTEM_DESIGN.md`, `ARCHITECTURE.md`, `DEPLOYMENT_GUIDE.md`, `README.md`, `API_DOCUMENTATION.md`, `SECURITY_GUIDE.md`, `CODING_STANDARDS.md`, `ADR_DECISION_LOG.md`, `docs/decisions/`, `docs/features.md`, `docs/context.md`, both `feature.md`, `BACKLOG.md`, `TECHNICAL_DEBT_REGISTER.md`, `CHANGELOG.md`, `PROJECT_STATUS_REPORT.md`, `HANDOVER_DOCUMENT.md`, `docs/takeover/04` and `06`, `docs/testing/test-map.md`, this report.
+`README.md`, `PROJECT_OVERVIEW.md`, `ARCHITECTURE.md`, `SYSTEM_DESIGN.md`, `DATABASE_DESIGN.md`, `API_DOCUMENTATION.md`, `docs/api/v1.md`, `SETUP_GUIDE.md` (env table, local registration walkthrough), `SECURITY_GUIDE.md`, `STACK.md`, `BACKLOG.md`, `RISK_REGISTER.md`, `CHANGELOG.md`, `PROJECT_STATUS_REPORT.md`, `HANDOVER_DOCUMENT.md`, `docs/context.md`, `docs/01-product-and-requirements.md`, `docs/requirements/REQ-001`, `docs/testing/test-map.md`, `docs/takeover/04` and `06`, identity `feature.md`, this report.
 
 ## Features Completed
-None user-facing. Platform foundation only (no new endpoints).
+Registration and email verification for local development. Not usable by real users: production auth stays disabled and there is no web sign-up page or sign-in.
 
 ## Backlog Changes
-- **Closed:** TD-1 (#45), TD-2 and TD-3 (#46), TD-6 and TD-7 (#47), OBS-1 and OBS-3 (#48).
-- **Updated:** TD-3 notes that token lifetimes become configuration in ID-1, once E0-4 approves values.
+- **Closed:** TD-1, TD-2, TD-3, TD-6, TD-7, OBS-1, OBS-3; ID-1 done for development.
+- **Added as ID-1 follow-ups:** production email adapter, existing-account notice, reissue revocation decision, `trust proxy` for hosting, web sign-up/verify pages.
 
 ## Technical Debt
-- **Closed:** DEBT-1 (#45), DEBT-2 and DEBT-3 (#46), DEBT-6 (#47).
+- **Closed:** DEBT-1, DEBT-2, DEBT-3, DEBT-6.
 - **Open:** DEBT-5 900-line UI components; DEBT-7 preview scoring logic in clients only.
 
 ## Risks Identified
-No new risks. R-5 (authentication abuse) remains the main engineering risk before ID-1.
+R-5 partly mitigated (registration limits). New residual risks are in the threat model: fixed-window bursts, IP limits behind a proxy, dev mailbox holds raw tokens (dev only).
 
 ## Pending Work
-- Review and merge #45, #46, #47, then #48 (each is stacked on the previous one; GitHub retargets the next PR when its base branch is deleted on merge, otherwise retarget it to `main`).
-- Sprint 1 remainder: CI-3 branch protection (owner approval needed, it changes GitHub settings) and ID-1.
-- E0-4 auth policy values (token lifetimes, rate limits, email provider) are needed to finish ID-1.
+- Merge #49 and #50.
+- CI-3 branch protection: waiting on owner approval.
+- E0-1 security review of the threat model; E0-4 policy values (lifetimes, limits, email provider).
 
 ## Recommended Next Task
-**ID-1** public registration and verification, once E0-4 values arrive (it can start with configurable bounds and a dev email adapter, production auth stays disabled). CI-3 if the owner approves.
+**ID-2 sign-in** (`POST /auth/login`) with per-account and per-IP limits and a scrypt concurrency cap, reusing the rate limiter and `PasswordAuthentication`; then ID-3 sessions (refresh rotation).
 
 ## Current Project State
-Foundation stage; health 4.4/10 at audit. API exposes only `/health/live` and `/health/ready`, but the identity and question-draft services are now Nest providers on one shared pool, ready for controllers. Web and mobile are synthetic local previews.
+Foundation stage; health 4.4/10 at audit. Sprint 1 platform work is on `main`. Registration works locally behind a flag. Web and mobile are synthetic previews.
 
 ## Build Status
-API build, lint and format pass on #46. Web lint, typecheck and `npm ci` pass on #47. The pinned API image was not built locally (no Docker daemon in the session).
+API build, lint and format pass on #50.
 
 ## Test Status
-API 51/51 unit tests (97.6% line coverage) and 28/28 DB tests on PostgreSQL 16 for #46. Web 22/22 on #47. API 57/57 unit and 28/28 DB tests on #48. Doc-link checker passes (65 files). CI results for #45 and #46 are on the PRs.
+API 76/76 unit tests (96.9% line coverage), 31/31 DB tests on PostgreSQL 16 from a fresh migrate. Limiter checked against Redis 7.0; a manual end-to-end run (register → dev mailbox → verify → token reuse rejected) passed with no tokens in logs.
 
 ## Deployment Status
-Not deployed; no target; not authorised. Internal Android preview APK workflow only.
+Not deployed; no target; not authorised.
 
 ## Known Issues
-- Expo's `expo install --check` in CI tracks Expo's live recommended versions, so upstream patch releases can turn mobile CI red without a repo change (fixed by #43 and #44). A proposal to make it non-blocking on PRs with a scheduled bump job awaits the owner.
-- Mobile `npm audit` shows moderate findings in the Expo dependency chain (accepted for now, CI-5).
-- Runner gate and deploy labels have no matching runner (documented and accepted by the owner).
+- Expo's `expo install --check` can turn mobile CI red when Expo ships patches (non-blocking proposal awaits the owner).
+- The APK workflow's latest main run failed at the runner's Maven Central connectivity check (environment, not code).
+- Mobile `npm audit` moderate findings in the Expo chain (accepted, CI-5).
+- Merged branches are not auto-deleted; retarget stacked PRs to `main` after each merge.
 
 ## Important Architectural Notes
 - PostgreSQL is the source of truth. Published exam content is immutable via triggers; corrections create new versions.

@@ -29,7 +29,7 @@ const verification = new EmailVerification(pool);
 const registration = new Registration(pool);
 const authentication = new PasswordAuthentication(pool);
 const users = [];
-const roleId = randomUUID();
+let roleId;
 const extraRoleId = randomUUID();
 const details = { displayName: "Student", password: "student password" };
 
@@ -54,9 +54,12 @@ async function createPendingUser() {
 }
 
 before(async () => {
-  await pool.query("INSERT INTO role (id, code) VALUES ($1, 'student')", [
-    roleId,
-  ]);
+  // Migration 0005 seeds the student role.
+  const student = await pool.query(
+    "SELECT id FROM role WHERE code = 'student'",
+  );
+  assert.equal(student.rowCount, 1, "migration 0005 seeds the student role");
+  roleId = student.rows[0].id;
   await pool.query("INSERT INTO role (id, code) VALUES ($1, $2)", [
     extraRoleId,
     `extra_${extraRoleId}`,
@@ -87,10 +90,8 @@ after(async () => {
     await pool.query("DELETE FROM app_user WHERE id = ANY($1::uuid[])", [
       users,
     ]);
-    await pool.query("DELETE FROM role WHERE id IN ($1, $2)", [
-      roleId,
-      extraRoleId,
-    ]);
+    // Keep the seeded student role; remove only the role this test created.
+    await pool.query("DELETE FROM role WHERE id = $1", [extraRoleId]);
   } finally {
     await pool.end();
   }

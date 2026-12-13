@@ -21,6 +21,8 @@
 |---|---|---|---|---|
 | GET | `/health/live` | Public | `200 {"data":{"status":"ok"}}` | Process liveness only; no dependency checks |
 | GET | `/health/ready` | Public | `200 {"data":{"status":"ok"}}`, `503` error envelope | Runs `SELECT 1` against PostgreSQL with 1 s timeouts; `503` if `DATABASE_URL` is unset or the database does not respond. Redis is not checked |
+| POST | `/auth/register` | Public, only when `AUTH_ENABLED=true` (else `404`) | `202 {"data":{"status":"accepted"}}`; `422 validation-error`; `429 rate-limited` with `Retry-After`; `503` if rate limiting is unavailable | Body `{"email"}` only. Same response whether or not the address exists; the account work and email happen after the response. New or pending addresses get a verification email; active ones get nothing |
+| POST | `/auth/verify-email` | Public, only when `AUTH_ENABLED=true` (else `404`) | `200 {"data":{"status":"verified"}}`; `400 verification-failed`; `422 validation-error`; `429`; `503` | Body `{"token","displayName","password"}` only. Single-use token; activates the account with the `student` role. Rate limited per IP before any password hashing |
 
 Example:
 
@@ -52,7 +54,7 @@ Endpoints that need a more specific code (for example `response-revision-conflic
 
 ## Planned endpoints
 
-About 45 endpoints are specified but **not implemented**. They cover authentication, profile and sessions, catalog, tests and attempts, analytics, readiness, tutor, bookmarks, notifications, leaderboards, offline sync and administration. See [`docs/api/v1.md` §15.2](docs/api/v1.md#152-endpoint-inventory). Delivery order follows [`BACKLOG.md`](BACKLOG.md): the auth endpoints come first (ID-1 to ID-4), then admin content (CT-1 to CT-3), then tests and attempts (TS-1 to TS-3).
+About 43 endpoints are specified but **not implemented**. They cover authentication, profile and sessions, catalog, tests and attempts, analytics, readiness, tutor, bookmarks, notifications, leaderboards, offline sync and administration. See [`docs/api/v1.md` §15.2](docs/api/v1.md#152-endpoint-inventory). Delivery order follows [`BACKLOG.md`](BACKLOG.md): the auth endpoints come first (ID-1 to ID-4), then admin content (CT-1 to CT-3), then tests and attempts (TS-1 to TS-3).
 
 ## Internal services awaiting endpoints
 

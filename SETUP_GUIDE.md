@@ -54,9 +54,35 @@ DATABASE_URL=... npm start
 | `DATABASE_URL` | unset | Required for readiness and migrations. Must be a `postgres://` or `postgresql://` URL that names a database |
 | `DATABASE_POOL_MAX` | 10 | Integer 1–100; size of the single shared PostgreSQL pool |
 | `NODE_ENV` | unset | `development`, `test` or `production` when set. `production` together with `AUTH_ENABLED=true` aborts startup on purpose |
-| `AUTH_ENABLED` | unset | `true` or `false`; leave unset or `false` |
+| `AUTH_ENABLED` | unset | `true` or `false`. `true` turns on the registration endpoints (local development only; refused in production) |
+| `REDIS_URL` | unset | `redis://` or `rediss://`. Needed by the auth rate limiter; without it the auth endpoints answer 503 (fail closed) |
+| `EMAIL_ADAPTER` | `none` | `none` or `dev-mailbox`. `dev-mailbox` writes messages as files and is refused when `NODE_ENV=production` |
+| `DEV_MAILBOX_DIR` | `.dev-mailbox` | Folder the dev mailbox writes to (git-ignored) |
+| `PUBLIC_WEB_URL` | `http://localhost:3001` | `http(s)` base for links in emails |
+| `AUTH_VERIFICATION_TTL_SECONDS` | 3600 | 300–86,400. Placeholder, not approved policy (E0-4) |
+| `AUTH_PASSWORD_MIN_LENGTH` | 8 | 8–128 characters. Placeholder |
+| `AUTH_RATE_LIMIT_WINDOW_SECONDS` | 3600 | 60–86,400. Placeholder |
+| `AUTH_REGISTER_LIMIT_PER_IP` | 10 | 1–1000 per window. Placeholder |
+| `AUTH_REGISTER_LIMIT_PER_EMAIL` | 3 | 1–100 per window. Placeholder |
+| `AUTH_VERIFY_LIMIT_PER_IP` | 20 | 1–1000 per window. Placeholder |
 
 The API validates these keys at startup (`src/platform/config.ts`). An invalid value stops startup with an error that names the key but never prints the value.
+
+### Try registration locally
+
+Development only. With PostgreSQL migrated and Redis running (`docker compose up postgres redis`):
+
+```bash
+cd apps/api
+AUTH_ENABLED=true EMAIL_ADAPTER=dev-mailbox REDIS_URL=redis://:<redis-password>@localhost:6379/0 \
+  DATABASE_URL=postgresql://aspiriq_dev:<password>@localhost:5432/aspiriq_dev npm start
+curl -X POST localhost:3000/api/v1/auth/register -H 'content-type: application/json' -d '{"email":"me@example.test"}'
+# Open the newest file in apps/api/.dev-mailbox and copy the token, then:
+curl -X POST localhost:3000/api/v1/auth/verify-email -H 'content-type: application/json' \
+  -d '{"token":"<token>","displayName":"Me","password":"a long passphrase"}'
+```
+
+There is no web sign-up page yet, so the emailed link has nowhere to open.
 
 ## 5. Web preview
 

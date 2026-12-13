@@ -1,7 +1,12 @@
 import { Module } from "@nestjs/common";
+import type { AppConfig } from "../../platform/config";
 import { Database } from "../../platform/database";
+import { EMAIL_SENDER, type EmailSender } from "../../platform/email-sender";
+import { APP_CONFIG } from "../../platform/platform.module";
+import { AuthController } from "./auth.controller";
 import { EmailVerification } from "./email-verification";
 import { PasswordAuthentication } from "./password-authentication";
+import { PublicRegistration } from "./public-registration";
 import { Registration } from "./registration";
 
 const poolFactory = <T>(create: (database: Database) => T) => ({
@@ -10,6 +15,7 @@ const poolFactory = <T>(create: (database: Database) => T) => ({
 });
 
 @Module({
+  controllers: [AuthController],
   providers: [
     {
       provide: Registration,
@@ -23,7 +29,23 @@ const poolFactory = <T>(create: (database: Database) => T) => ({
       provide: PasswordAuthentication,
       ...poolFactory((db) => new PasswordAuthentication(db.pool)),
     },
+    {
+      provide: PublicRegistration,
+      useFactory: (
+        registration: Registration,
+        verification: EmailVerification,
+        email: EmailSender,
+        config: AppConfig,
+      ) =>
+        new PublicRegistration(registration, verification, email, config.auth),
+      inject: [Registration, EmailVerification, EMAIL_SENDER, APP_CONFIG],
+    },
   ],
-  exports: [Registration, EmailVerification, PasswordAuthentication],
+  exports: [
+    Registration,
+    EmailVerification,
+    PasswordAuthentication,
+    PublicRegistration,
+  ],
 })
 export class IdentityModule {}
