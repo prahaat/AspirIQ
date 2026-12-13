@@ -1,7 +1,7 @@
 # Session Handover Report
 
 **Session:** 2026-12-12 to 2026-12-13, Sprint 1 and Iteration 1 identity (Claude, requested by Prabhi)
-**PRs:** #45–#50 merged (TD-1, TD-2, TD-3, TD-6, TD-7, OBS-1, OBS-3, ID-1). #51 (docs: ID-1 merged) open. #52 (`feat/id2-sign-in`, ID-2) open; it contains #51's commit.
+**PRs:** #45–#50 merged (TD-1, TD-2, TD-3, TD-6, TD-7, OBS-1, OBS-3, ID-1). #51 (docs: ID-1 merged) merged. #52 (`feat/id2-sign-in`, ID-2) open, up to date with `main`.
 **Overwrite this file at the end of every session.**
 
 ## Session Summary
@@ -33,7 +33,7 @@ Registration, verification, sign-in and `/auth/me` for local development. Not us
 R-5 further mitigated (login limits, hashing cap). New residual risks in the threat model: targeted lockout via the per-address login limit, per-process hashing cap, tokens in JSON bodies until the web cookie transport exists.
 
 ## Pending Work
-- Merge #51 and #52 (#52 includes #51).
+- Merge #52.
 - CI-3 branch protection: waiting on owner approval.
 - E0-1 security review (threat model, ADR 0006); E0-4 policy values.
 
