@@ -60,12 +60,13 @@ test("access token lookup returns the actor from the server row", async () => {
     query: async (sql, params) => {
       assert.match(sql, /revoked_at IS NULL/);
       assert.match(params[0], /^[0-9a-f]{64}$/);
-      return { rows: [{ id: "s1", user_id: "u1" }] };
+      return { rows: [{ id: "s1", user_id: "u1", family_id: "f1" }] };
     },
   });
   assert.deepEqual(await tokens.resolve("A".repeat(43)), {
     userId: "u1",
     sessionId: "s1",
+    familyId: "f1",
   });
 });
 
@@ -156,4 +157,41 @@ test("/me requires a bearer token", async () => {
     assert.equal(response.headers.get("www-authenticate"), "Bearer");
     assert.equal(json.error.code, "unauthorized");
   }
+});
+
+const refresh = (body) =>
+  fetch(`${base}/refresh`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(body),
+  });
+
+test("refresh validates its body and is rate limited per IP", async () => {
+  counts.clear();
+  for (const body of [
+    {},
+    { refreshToken: "short" },
+    { refreshToken: "A".repeat(43), x: 1 },
+  ]) {
+    assert.equal((await refresh(body)).status, 422);
+  }
+  counts.clear();
+  let last;
+  for (let i = 0; i <= 60; i++) last = await refresh({});
+  assert.equal(last.status, 429);
+});
+
+test("logout and session endpoints require a bearer token", async () => {
+  const logout = await fetch(`${base}/logout`, { method: "POST" });
+  assert.equal(logout.status, 401);
+  const root = base.replace("/auth", "");
+  const list = await fetch(`${root}/me/sessions`);
+  assert.equal(list.status, 401);
+  const revoke = await fetch(
+    `${root}/me/sessions/${"0".repeat(8)}-0000-0000-0000-${"0".repeat(12)}`,
+    {
+      method: "DELETE",
+    },
+  );
+  assert.equal(revoke.status, 401);
 });

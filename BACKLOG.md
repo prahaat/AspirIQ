@@ -109,10 +109,12 @@
 - **Delivered (#52):** [ADR 0006](docs/decisions/0006-opaque-access-tokens.md) opaque access tokens; migration 0006; `POST /auth/login`; `AccessTokenGuard`; `GET /auth/me`; per-IP and per-address login limits; scrypt concurrency cap; contract and DB tests; threat model updated.
 - **Follow-ups:** web cookie transport for refresh tokens and mobile SecureStore wiring (with the client auth work); `PATCH /me`; `last_used_at` updates; ID-3 refresh rotation.
 
-**Story ID-3:** *As a student, I want to see and revoke my sessions.*
+**Story ID-3 — Done for development (#54; production needs E0-1 review and E0-4 values):** *As a student, I want to see and revoke my sessions.*
 - **AC:** (REQ-001 AC-3) I can list and revoke only my own sessions; a revoked or rotated refresh token cannot be used; reuse of a rotated token revokes the whole family.
 - **Tasks:** `POST /auth/refresh` with rotation and replay detection on `family_id`; `POST /auth/logout`; `GET/DELETE /me/sessions`; cross-user negative tests.
 - **Dependencies:** ID-2 · **Priority:** P1 · **Complexity:** M · **Risk:** High · **Effort:** 3 d
+- **Delivered (#54):** `POST /auth/refresh` (rotation, family revocation on reuse, fixed absolute expiry), `POST /auth/logout`, `GET /me/sessions`, `DELETE /me/sessions/{sessionId}`, unit, contract and DB tests including cross-user denial and a concurrent-refresh race.
+- **Follow-ups:** decide on a short reuse grace period for flaky mobile networks (today a double refresh revokes the session); security-event table and alerting for reuse (with AZ-1 audit); device names on sessions.
 
 **Story ID-4:** *As a student, I want to reset a forgotten password.*
 - **AC:** (REQ-001 AC-2) Enumeration-resistant request; single-use expiring token; all sessions revoked on reset.

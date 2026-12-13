@@ -1,6 +1,6 @@
 # AspirIQ Project Status Report
 
-**Live document.** Report date: 2026-12-13. `main` includes the takeover docs (#42), the Expo patch updates (#43, #44), the Sprint 1 platform work (#45–#48: TD-1, TD-2, TD-3, TD-6, TD-7, OBS-1, OBS-3) and ID-1 registration for development (#50). Remaining Sprint 1 item: CI-3 (needs owner approval). ID-2 sign-in is done for development (#52). Production auth needs E0-1 review and E0-4 values.
+**Live document.** Report date: 2026-12-13. `main` includes the takeover docs (#42), the Expo patch updates (#43, #44), the Sprint 1 platform work (#45–#48: TD-1, TD-2, TD-3, TD-6, TD-7, OBS-1, OBS-3) and ID-1 registration for development (#50). Remaining Sprint 1 item: CI-3 (needs owner approval). ID-2 sign-in is done for development (#52, merged). ID-3 sessions (refresh, logout, session list) is done for development (#54). Production auth needs E0-1 review and E0-4 values.
 
 ## Overall
 

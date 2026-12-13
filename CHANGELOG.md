@@ -5,6 +5,7 @@ All notable changes to AspirIQ. The format follows [Keep a Changelog](https://ke
 ## [Unreleased]
 
 ### Changed
+- API: `npm run test:db` runs test files one at a time, because they share a database and one test changes the seeded `student` role (#54).
 - API: `/health/ready` 503 responses now use code `service-unavailable` instead of `internal-error` (#48, backlog OBS-3).
 - Web: dev dependencies pinned to exact versions (`@types/node` 20.19.43, `@types/react` 19.3.3, `@types/react-dom` 19.3.0, `eslint` 10.16.0, `typescript` 5.9.3), matching the lockfile (#47, backlog TD-6).
 - Containers: API base image pinned to `node:24.16.0-alpine` by digest and Compose Redis to `redis:7.4.12-alpine` by digest (#47, backlog TD-7).
@@ -14,6 +15,7 @@ All notable changes to AspirIQ. The format follows [Keep a Changelog](https://ke
 - Mobile: Expo SDK 58 patch releases (expo 58.1.2, expo-file-system 58.0.17, expo-secure-store 58.0.4, expo-status-bar 58.0.6, react-native 0.88.2) so CI's `expo install --check` passes (#43); then expo 58.1.3, expo-file-system 58.0.18, expo-sqlite 58.0.19 (#44).
 
 ### Added
+- API: `POST /auth/refresh` (rotation; reusing a used token revokes the session), `POST /auth/logout`, `GET /me/sessions` and `DELETE /me/sessions/{sessionId}` behind `AUTH_ENABLED` (development only) (#54, backlog ID-3).
 - API: `POST /auth/login` and `GET /auth/me` behind `AUTH_ENABLED` (development only): opaque access tokens hashed on the session (ADR 0006, migration 0006), same 401 for every failed sign-in, per-IP and per-address limits, password-hash concurrency cap, bearer-token guard (#52, backlog ID-2).
 - API: `POST /auth/register` and `POST /auth/verify-email` behind `AUTH_ENABLED` (development only): enumeration-safe responses, Redis rate limits per IP and per address that fail closed, `EmailSender` port with a file-based dev mailbox, placeholder auth policy in config, migration `0005` seeding the `student` role, draft threat model (#50, backlog ID-1).
 - API: JSON request logs with method, route template, status, duration and correlation ID; `X-Request-Id` accepted (when safe) and returned on every response (#48, backlog OBS-1).

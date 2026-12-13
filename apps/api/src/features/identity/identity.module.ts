@@ -10,6 +10,8 @@ import { EmailVerification } from "./email-verification";
 import { PasswordAuthentication } from "./password-authentication";
 import { PublicRegistration } from "./public-registration";
 import { Registration } from "./registration";
+import { SessionsController } from "./sessions.controller";
+import { Sessions } from "./sessions";
 
 const poolFactory = <T>(create: (database: Database) => T) => ({
   useFactory: create,
@@ -17,7 +19,7 @@ const poolFactory = <T>(create: (database: Database) => T) => ({
 });
 
 @Module({
-  controllers: [AuthController],
+  controllers: [AuthController, SessionsController],
   providers: [
     {
       provide: Registration,
@@ -36,6 +38,7 @@ const poolFactory = <T>(create: (database: Database) => T) => ({
       ...poolFactory((db) => new AccessTokens(db.pool)),
     },
     AccessTokenGuard,
+    { provide: Sessions, ...poolFactory((db) => new Sessions(db.pool)) },
     {
       provide: PublicRegistration,
       useFactory: (
@@ -55,6 +58,7 @@ const poolFactory = <T>(create: (database: Database) => T) => ({
     PublicRegistration,
     AccessTokens,
     AccessTokenGuard,
+    Sessions,
   ],
 })
 export class IdentityModule {}

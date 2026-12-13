@@ -1,8 +1,8 @@
-# Registration, Email Verification and Sign-in: Threat Model (draft)
+# Registration, Sign-in and Sessions: Threat Model (draft)
 
-**Status:** Draft written with backlog ID-1 (#50) on 2026-12-12; sign-in rows (T11–T15) added with ID-2 (#52) on 2026-12-13. **Needs security review (E0-1) before any real user uses it.** Production authentication stays disabled: startup refuses `AUTH_ENABLED=true` with `NODE_ENV=production`, and the endpoints answer 404 unless `AUTH_ENABLED=true`.
+**Status:** Draft written with backlog ID-1 (#50) on 2026-12-12; sign-in rows (T11–T15) added with ID-2 (#52) and session rows (T16–T18) with ID-3 (#54) on 2026-12-13. **Needs security review (E0-1) before any real user uses it.** Production authentication stays disabled: startup refuses `AUTH_ENABLED=true` with `NODE_ENV=production`, and the endpoints answer 404 unless `AUTH_ENABLED=true`.
 
-**Scope:** `POST /api/v1/auth/register`, `POST /api/v1/auth/verify-email`, `POST /api/v1/auth/login` and `GET /api/v1/auth/me` (`apps/api/src/features/identity/auth.controller.ts`), the background flow in `public-registration.ts`, the rate limiter (`src/platform/rate-limiter.ts`) and the email port (`src/platform/email-sender.ts`).
+**Scope:** `POST /api/v1/auth/register`, `POST /api/v1/auth/verify-email`, `POST /api/v1/auth/login`, `GET /api/v1/auth/me`, `POST /api/v1/auth/refresh`, `POST /api/v1/auth/logout` and `/api/v1/me/sessions` (`apps/api/src/features/identity/auth.controller.ts`), the background flow in `public-registration.ts`, the rate limiter (`src/platform/rate-limiter.ts`) and the email port (`src/platform/email-sender.ts`).
 
 ## Assets
 
@@ -27,10 +27,13 @@ Account ownership (who controls an email's account), email addresses (personal d
 | T13 | **scrypt exhaustion through login** (SG-3) | `HashLimiter`: at most `AUTH_HASH_CONCURRENCY` (4) hashes at once and `AUTH_HASH_QUEUE` (16) waiting; beyond that 503. Rate limits run before any hashing | Per-process only; with several instances each has its own cap |
 | T14 | **Access token theft or replay** | Opaque 32-byte tokens, only SHA-256 stored ([ADR 0006](../decisions/0006-opaque-access-tokens.md)); 15-minute placeholder lifetime capped at 1 hour and at the session; checked on every request against session revocation and user status; `Cache-Control: no-store` on the token response | Tokens are returned in the JSON body; the web client must move the refresh token to an `HttpOnly` cookie before launch. No refresh rotation or logout until ID-3 |
 | T15 | **Actor spoofing** | The guard sets `request.actor` only from the database row; no endpoint accepts a user ID from input | Authorization beyond "signed in" (roles, scopes) comes with AZ-2/AZ-3 |
+| T16 | **Stolen refresh token** | Rotation on every use; presenting a used token revokes every live token in the family and logs a warning; the family keeps one absolute expiry (placeholder 14 days), so stealing a token never extends a session | No grace period: a client that retries a refresh after a network error loses its session. No security-event store or alerting yet (AZ-1) |
+| T17 | **Revoking or listing another user's sessions** | Queries are scoped by the actor's user ID from the token; another user's session ID answers the same 404 as an unknown one | — |
+| T18 | **Refresh flooding** | Per-IP limit (`AUTH_REFRESH_LIMIT_PER_IP`, placeholder 60 per window); refresh does no password hashing | — |
 
 ## Placeholder policy values
 
-All values are environment settings with safe bounds (`SETUP_GUIDE.md`). They are **not approved policy**; E0-4 must confirm or replace them: verification lifetime, password minimum length, rate-limit window and per-IP and per-address limits (registration, verification and login), access and session lifetimes, lockout policy, and the email provider.
+All values are environment settings with safe bounds (`SETUP_GUIDE.md`). They are **not approved policy**; E0-4 must confirm or replace them: verification lifetime, password minimum length, rate-limit window and per-IP and per-address limits (registration, verification and login), access and session lifetimes, lockout policy, refresh reuse grace period, and the email provider.
 
 ## Before production
 
