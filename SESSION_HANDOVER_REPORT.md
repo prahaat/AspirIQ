@@ -1,7 +1,7 @@
 # Session Handover Report
 
 **Session:** 2026-12-12 to 2026-12-13, Sprint 1 and Iteration 1 identity (Claude, requested by Prabhi)
-**PRs:** #45–#50 merged (TD-1, TD-2, TD-3, TD-6, TD-7, OBS-1, OBS-3, ID-1). #51 (docs: ID-1 merged) merged. #52 (`feat/id2-sign-in`, ID-2) open, up to date with `main`.
+**PRs:** #45–#50 merged (TD-1, TD-2, TD-3, TD-6, TD-7, OBS-1, OBS-3, ID-1). #51 (docs: ID-1 merged) merged. #52 (ID-2) merged on 2026-12-13.
 **Overwrite this file at the end of every session.**
 
 ## Session Summary
@@ -33,7 +33,6 @@ Registration, verification, sign-in and `/auth/me` for local development. Not us
 R-5 further mitigated (login limits, hashing cap). New residual risks in the threat model: targeted lockout via the per-address login limit, per-process hashing cap, tokens in JSON bodies until the web cookie transport exists.
 
 ## Pending Work
-- Merge #52.
 - CI-3 branch protection: waiting on owner approval.
 - E0-1 security review (threat model, ADR 0006); E0-4 policy values.
 
@@ -41,7 +40,7 @@ R-5 further mitigated (login limits, hashing cap). New residual risks in the thr
 **ID-3 sessions:** `POST /auth/refresh` with rotation and replay detection on `family_id`, `POST /auth/logout`, `GET/DELETE /me/sessions`, cross-user negative tests.
 
 ## Current Project State
-Foundation stage; health 4.4/10 at audit. Sprint 1 platform work and ID-1 are on `main`; ID-2 in review. Web and mobile are synthetic previews.
+Foundation stage; health 4.4/10 at audit. Sprint 1 platform work, ID-1 and ID-2 are on `main`; ID-3 in progress. Web and mobile are synthetic previews.
 
 ## Build Status
 API build, lint and format pass on #52.

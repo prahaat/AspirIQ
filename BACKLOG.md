@@ -109,7 +109,7 @@
 - **Delivered (#52):** [ADR 0006](docs/decisions/0006-opaque-access-tokens.md) opaque access tokens; migration 0006; `POST /auth/login`; `AccessTokenGuard`; `GET /auth/me`; per-IP and per-address login limits; scrypt concurrency cap; contract and DB tests; threat model updated.
 - **Follow-ups:** web cookie transport for refresh tokens and mobile SecureStore wiring (with the client auth work); `PATCH /me`; `last_used_at` updates; ID-3 refresh rotation.
 
-**Story ID-3:** *As a student, I want to see and revoke my sessions.*
+**Story ID-3 — In progress:** *As a student, I want to see and revoke my sessions.*
 - **AC:** (REQ-001 AC-3) I can list and revoke only my own sessions; a revoked or rotated refresh token cannot be used; reuse of a rotated token revokes the whole family.
 - **Tasks:** `POST /auth/refresh` with rotation and replay detection on `family_id`; `POST /auth/logout`; `GET/DELETE /me/sessions`; cross-user negative tests.
 - **Dependencies:** ID-2 · **Priority:** P1 · **Complexity:** M · **Risk:** High · **Effort:** 3 d
