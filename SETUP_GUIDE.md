@@ -65,6 +65,12 @@ DATABASE_URL=... npm start
 | `AUTH_REGISTER_LIMIT_PER_IP` | 10 | 1–1000 per window. Placeholder |
 | `AUTH_REGISTER_LIMIT_PER_EMAIL` | 3 | 1–100 per window. Placeholder |
 | `AUTH_VERIFY_LIMIT_PER_IP` | 20 | 1–1000 per window. Placeholder |
+| `AUTH_LOGIN_LIMIT_PER_IP` | 20 | 1–1000 per window. Placeholder |
+| `AUTH_LOGIN_LIMIT_PER_EMAIL` | 5 | 1–100 per window. Placeholder |
+| `AUTH_ACCESS_TOKEN_TTL_SECONDS` | 900 | 60–3600. Placeholder |
+| `AUTH_SESSION_TTL_SECONDS` | 1209600 (14 days) | 3600–2,592,000. Placeholder |
+| `AUTH_HASH_CONCURRENCY` | 4 | 1–64 password hashes at once (match the libuv thread pool) |
+| `AUTH_HASH_QUEUE` | 16 | 0–1000 hashes waiting; beyond this the API answers 503 |
 
 The API validates these keys at startup (`src/platform/config.ts`). An invalid value stops startup with an error that names the key but never prints the value.
 
@@ -80,9 +86,13 @@ curl -X POST localhost:3000/api/v1/auth/register -H 'content-type: application/j
 # Open the newest file in apps/api/.dev-mailbox and copy the token, then:
 curl -X POST localhost:3000/api/v1/auth/verify-email -H 'content-type: application/json' \
   -d '{"token":"<token>","displayName":"Me","password":"a long passphrase"}'
+curl -X POST localhost:3000/api/v1/auth/login -H 'content-type: application/json' \
+  -d '{"email":"me@example.test","password":"a long passphrase"}'
+# Copy data.accessToken, then:
+curl localhost:3000/api/v1/auth/me -H 'authorization: Bearer <accessToken>'
 ```
 
-There is no web sign-up page yet, so the emailed link has nowhere to open.
+There are no web sign-up or sign-in pages yet, so the emailed link has nowhere to open.
 
 ## 5. Web preview
 

@@ -23,6 +23,12 @@ export interface AuthPolicy {
   readonly registerLimitPerIp: number;
   readonly registerLimitPerEmail: number;
   readonly verifyLimitPerIp: number;
+  readonly accessTokenTtlSeconds: number;
+  readonly sessionTtlSeconds: number;
+  readonly loginLimitPerIp: number;
+  readonly loginLimitPerEmail: number;
+  readonly hashConcurrency: number;
+  readonly hashQueue: number;
 }
 
 export class ConfigError extends Error {
@@ -169,6 +175,36 @@ function parseAuthPolicy(env: NodeJS.ProcessEnv): AuthPolicy {
       1,
       1000,
     ),
+    accessTokenTtlSeconds: boundedInteger(
+      env,
+      "AUTH_ACCESS_TOKEN_TTL_SECONDS",
+      900,
+      60,
+      3600,
+    ),
+    sessionTtlSeconds: boundedInteger(
+      env,
+      "AUTH_SESSION_TTL_SECONDS",
+      1_209_600,
+      3600,
+      2_592_000,
+    ),
+    loginLimitPerIp: boundedInteger(
+      env,
+      "AUTH_LOGIN_LIMIT_PER_IP",
+      20,
+      1,
+      1000,
+    ),
+    loginLimitPerEmail: boundedInteger(
+      env,
+      "AUTH_LOGIN_LIMIT_PER_EMAIL",
+      5,
+      1,
+      100,
+    ),
+    hashConcurrency: boundedInteger(env, "AUTH_HASH_CONCURRENCY", 4, 1, 64),
+    hashQueue: boundedInteger(env, "AUTH_HASH_QUEUE", 16, 0, 1000),
   });
 }
 

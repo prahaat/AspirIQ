@@ -76,12 +76,12 @@ flowchart TB
 | API process | `apps/api` | Nest bootstrap, `/api/v1` prefix, global error filter, Swagger at `/api/docs`, production-auth guard | `src/main.ts`, `src/platform/*` |
 | Identity services | `apps/api/src/features/identity` | Registration, email verification, password hashing/authentication, session creation (Nest providers in `IdentityModule`, built from the shared pool) | `registration.ts`, `email-verification.ts`, `password.ts`, `password-authentication.ts` |
 | Question services | `apps/api/src/features/question-bank` | Single-choice validation, draft repository (provider in `QuestionBankModule`), exam-scoped author check | `single-choice.ts`, `question-drafts.ts`, `question-author-access.ts` |
-| Migrations | `apps/api/migrations` | Exam catalog, identity/RBAC, question drafts, email verification | `0001`–`0005` |
+| Migrations | `apps/api/migrations` | Exam catalog, identity/RBAC, question drafts, email verification | `0001`–`0006` |
 | Web app | `apps/web/src/app` | Home dashboard, `/practice` synthetic player, `/preview` status page | `practice/PracticeDemo.tsx`, `practice/practice-model.ts` |
 | Mobile app | `apps/mobile/src` | Encrypted storage bootstrap, eligibility, scoring, attempt persistence, import commit, single practice screen | `practice/StandalonePracticeApp.tsx`, `storage/*`, `importing/commit.ts` |
 | Pipeline | `.github`, `scripts`, `pipeline` | CI, Doc, APK build, routing, run-order gate, doc-link checker | `workflows/*.yml`, `scripts/resolve-runner.py` |
 
-**Integration gap:** since TD-2 the identity and question services are Nest providers resolved from one shared pool, and since ID-1 the identity feature has `AuthController` (`/auth/register`, `/auth/verify-email`) behind `AUTH_ENABLED`. Question services have no controllers yet.
+**Integration gap:** since TD-2 the identity and question services are Nest providers resolved from one shared pool, and since ID-1 the identity feature has `AuthController` (`/auth/register`, `/auth/verify-email`) behind `AUTH_ENABLED`, plus `/auth/login` and `/auth/me` with a bearer-token guard (ID-2). Question services have no controllers yet.
 
 ## 4. Module architecture
 
@@ -155,7 +155,7 @@ Threat cases and target controls: [`docs/02` §7.5](docs/02-system-architecture-
 
 ## 7. Database architecture
 
-PostgreSQL 17 (CI) is the system of record; migrations are forward-only SQL via `node-pg-migrate`. Five migrations create 15 tables and seed the `student` role across the exam catalog, identity/RBAC, question drafts and email verification. Published exam content is protected by triggers. No attempts, results, audit, outbox or analytics tables exist yet. Full detail: [`DATABASE_DESIGN.md`](DATABASE_DESIGN.md).
+PostgreSQL 17 (CI) is the system of record; migrations are forward-only SQL via `node-pg-migrate`. Six migrations create 15 tables, seed the `student` role and add session access tokens across the exam catalog, identity/RBAC, question drafts and email verification. Published exam content is protected by triggers. No attempts, results, audit, outbox or analytics tables exist yet. Full detail: [`DATABASE_DESIGN.md`](DATABASE_DESIGN.md).
 
 Mobile keeps a separate SQLCipher-encrypted SQLite database (`standalone-practice.db`) for standalone practice.
 

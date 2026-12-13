@@ -1,6 +1,6 @@
 # AspirIQ Database Design
 
-**Status:** As-built schema from migrations `0001`–`0005` at `e20bedb` (2026-12-11). The full target model (tests, attempts, results, learning, quality, offline, notifications, plans, gamification, audit) is in [`docs/02-system-architecture-and-data.md` §10–11](docs/02-system-architecture-and-data.md#10-database-er-diagram) and is **not yet built**.
+**Status:** As-built schema from migrations `0001`–`0006` at `e20bedb` (2026-12-11). The full target model (tests, attempts, results, learning, quality, offline, notifications, plans, gamification, audit) is in [`docs/02-system-architecture-and-data.md` §10–11](docs/02-system-architecture-and-data.md#10-database-er-diagram) and is **not yet built**.
 
 ## 1. Platform and conventions
 
@@ -86,13 +86,17 @@ No roles or permissions are seeded. Activation expects a `student` role and the 
 
 Inserts the `student` role (idempotent `ON CONFLICT (code) DO NOTHING`). Email verification grants it on activation. No permissions are attached yet (AZ-2).
 
+### 3.6 Session access tokens (`0006_session_access_tokens.sql`)
+
+Adds `auth_session.access_hash` (SHA-256 hex, unique) and `access_expires_at`. Checks: both set or both null, and the access token never outlives the session. See [ADR 0006](docs/decisions/0006-opaque-access-tokens.md).
+
 ## 4. Sensitive data in the schema
 
 | Column | Classification | Handling |
 |---|---|---|
 | `user_identity.email`, `email_verification_challenge.email_snapshot` | Personal | Retention policy pending |
 | `password_credential.password_hash` | Highly restricted | scrypt; never logged |
-| `auth_session.refresh_hash`, `email_verification_challenge.token_hash` | Highly restricted | Hashes only; raw tokens never stored |
+| `auth_session.refresh_hash`, `auth_session.access_hash`, `email_verification_challenge.token_hash` | Highly restricted | Hashes only; raw tokens never stored |
 | `question_answer_key.answer_json` | Highly restricted | Separate table; role separation pending |
 
 Full inventory: [`docs/privacy.md`](docs/privacy.md).

@@ -11,6 +11,7 @@ Index of architecture decisions. Full records live in [`docs/decisions/`](docs/d
 | [0003](docs/decisions/0003-immutable-content-and-attempt-snapshots.md) | Preserve immutable content and attempt snapshots | Proposed | 2026-12-04 | Published versions never change; attempts reference the versions they saw |
 | [0004](docs/decisions/0004-source-of-truth-and-event-projections.md) | PostgreSQL authority and durable projections | Proposed | 2026-12-04 | PostgreSQL is authoritative; cache, search and analytics are rebuildable projections fed by an outbox |
 | [0005](docs/decisions/0005-feature-folder-layout.md) | Feature folder layout for the API | Proposed | 2026-12-12 | Features under `src/features/<feature>/` with `feature.md`; identity and question-bank moved (TD-1) |
+| [0006](docs/decisions/0006-opaque-access-tokens.md) | Opaque access tokens bound to sessions | Proposed | 2026-12-13 | Random bearer tokens, SHA-256 stored on `auth_session`, short-lived, revoked with the session; no JWT signing key (ID-2) |
 
 ## Decisions taken in code or docs without an ADR
 

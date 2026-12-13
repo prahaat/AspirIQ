@@ -14,6 +14,7 @@ All notable changes to AspirIQ. The format follows [Keep a Changelog](https://ke
 - Mobile: Expo SDK 58 patch releases (expo 58.1.2, expo-file-system 58.0.17, expo-secure-store 58.0.4, expo-status-bar 58.0.6, react-native 0.88.2) so CI's `expo install --check` passes (#43); then expo 58.1.3, expo-file-system 58.0.18, expo-sqlite 58.0.19 (#44).
 
 ### Added
+- API: `POST /auth/login` and `GET /auth/me` behind `AUTH_ENABLED` (development only): opaque access tokens hashed on the session (ADR 0006, migration 0006), same 401 for every failed sign-in, per-IP and per-address limits, password-hash concurrency cap, bearer-token guard (#52, backlog ID-2).
 - API: `POST /auth/register` and `POST /auth/verify-email` behind `AUTH_ENABLED` (development only): enumeration-safe responses, Redis rate limits per IP and per address that fail closed, `EmailSender` port with a file-based dev mailbox, placeholder auth policy in config, migration `0005` seeding the `student` role, draft threat model (#50, backlog ID-1).
 - API: JSON request logs with method, route template, status, duration and correlation ID; `X-Request-Id` accepted (when safe) and returned on every response (#48, backlog OBS-1).
 - API: error codes `unauthorized`, `forbidden`, `conflict`, `validation-error`, `rate-limited`, `service-unavailable`, and `ApiError` for endpoint-specific codes with field `details` (#48, backlog OBS-3).

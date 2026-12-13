@@ -1,8 +1,8 @@
-# Registration and Email Verification: Threat Model (draft)
+# Registration, Email Verification and Sign-in: Threat Model (draft)
 
-**Status:** Draft written with backlog ID-1 (#50) on 2026-12-12. **Needs security review (E0-1) before any real user uses it.** Production authentication stays disabled: startup refuses `AUTH_ENABLED=true` with `NODE_ENV=production`, and the endpoints answer 404 unless `AUTH_ENABLED=true`.
+**Status:** Draft written with backlog ID-1 (#50) on 2026-12-12; sign-in rows (T11–T15) added with ID-2 (#52) on 2026-12-13. **Needs security review (E0-1) before any real user uses it.** Production authentication stays disabled: startup refuses `AUTH_ENABLED=true` with `NODE_ENV=production`, and the endpoints answer 404 unless `AUTH_ENABLED=true`.
 
-**Scope:** `POST /api/v1/auth/register` and `POST /api/v1/auth/verify-email` (`apps/api/src/features/identity/auth.controller.ts`), the background flow in `public-registration.ts`, the rate limiter (`src/platform/rate-limiter.ts`) and the email port (`src/platform/email-sender.ts`).
+**Scope:** `POST /api/v1/auth/register`, `POST /api/v1/auth/verify-email`, `POST /api/v1/auth/login` and `GET /api/v1/auth/me` (`apps/api/src/features/identity/auth.controller.ts`), the background flow in `public-registration.ts`, the rate limiter (`src/platform/rate-limiter.ts`) and the email port (`src/platform/email-sender.ts`).
 
 ## Assets
 
@@ -22,10 +22,15 @@ Account ownership (who controls an email's account), email addresses (personal d
 | T8 | **Personal data in logs or Redis** | Rate-limit keys are SHA-256 of the lower-cased identifier; logs carry no body, query or email; background failures log only the error class | Redis keys are still linkable by anyone who can hash a guessed address |
 | T9 | **Mass assignment / unexpected input** | Bodies must be plain objects with exactly the allowed keys; anything else is `422 validation-error` with field names but no values | — |
 | T10 | **Role escalation at activation** | Activation grants only the seeded `student` role (migration 0005) and refuses accounts with any other assignment | Role catalogue and admin grants come with AZ-2 |
+| T11 | **Credential stuffing / password guessing** | Per-IP (`AUTH_LOGIN_LIMIT_PER_IP`, placeholder 20) and per-address (`AUTH_LOGIN_LIMIT_PER_EMAIL`, placeholder 5) limits per window; Redis failure fails closed | The per-address limit lets an attacker lock a known user out for one window (targeted denial of service). Review lockout policy and add breached-password checks under E0-4 |
+| T12 | **Account enumeration through sign-in** | Wrong password, unknown, pending and disabled accounts all get the same `401 invalid-credentials` body; unknown accounts still do a dummy scrypt hash | Timing similarity is by design but not measured; add a timing test before production |
+| T13 | **scrypt exhaustion through login** (SG-3) | `HashLimiter`: at most `AUTH_HASH_CONCURRENCY` (4) hashes at once and `AUTH_HASH_QUEUE` (16) waiting; beyond that 503. Rate limits run before any hashing | Per-process only; with several instances each has its own cap |
+| T14 | **Access token theft or replay** | Opaque 32-byte tokens, only SHA-256 stored ([ADR 0006](../decisions/0006-opaque-access-tokens.md)); 15-minute placeholder lifetime capped at 1 hour and at the session; checked on every request against session revocation and user status; `Cache-Control: no-store` on the token response | Tokens are returned in the JSON body; the web client must move the refresh token to an `HttpOnly` cookie before launch. No refresh rotation or logout until ID-3 |
+| T15 | **Actor spoofing** | The guard sets `request.actor` only from the database row; no endpoint accepts a user ID from input | Authorization beyond "signed in" (roles, scopes) comes with AZ-2/AZ-3 |
 
 ## Placeholder policy values
 
-All values are environment settings with safe bounds (`SETUP_GUIDE.md`). They are **not approved policy**; E0-4 must confirm or replace them: verification lifetime, password minimum length, rate-limit window and per-IP and per-address limits, and the email provider.
+All values are environment settings with safe bounds (`SETUP_GUIDE.md`). They are **not approved policy**; E0-4 must confirm or replace them: verification lifetime, password minimum length, rate-limit window and per-IP and per-address limits (registration, verification and login), access and session lifetimes, lockout policy, and the email provider.
 
 ## Before production
 

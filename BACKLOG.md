@@ -102,10 +102,12 @@
 
 ### Feature E2.F2 — Sign-in and sessions
 
-**Story ID-2 — In progress:** *As a student, I want to sign in and stay signed in on my device.*
+**Story ID-2 — Done for development (#52; production needs E0-1 review and E0-4 values):** *As a student, I want to sign in and stay signed in on my device.*
 - **AC:** Given valid credentials, a session with access token and refresh token is created; invalid credentials return the same error and similar timing as unknown accounts; locked/disabled accounts cannot sign in.
 - **Tasks:** choose access-token format (ADR: opaque vs. signed JWT); `POST /auth/login`; auth guard that resolves the actor server-side; `GET /me`; secure cookie (web) and SecureStore (mobile) storage design.
 - **Dependencies:** ID-1 · **Priority:** P1 · **Complexity:** L · **Risk:** High · **Effort:** 4 d
+- **Delivered (#52):** [ADR 0006](docs/decisions/0006-opaque-access-tokens.md) opaque access tokens; migration 0006; `POST /auth/login`; `AccessTokenGuard`; `GET /auth/me`; per-IP and per-address login limits; scrypt concurrency cap; contract and DB tests; threat model updated.
+- **Follow-ups:** web cookie transport for refresh tokens and mobile SecureStore wiring (with the client auth work); `PATCH /me`; `last_used_at` updates; ID-3 refresh rotation.
 
 **Story ID-3:** *As a student, I want to see and revoke my sessions.*
 - **AC:** (REQ-001 AC-3) I can list and revoke only my own sessions; a revoked or rotated refresh token cannot be used; reuse of a rotated token revokes the whole family.
