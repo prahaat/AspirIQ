@@ -36,7 +36,7 @@ Severity: **Critical** blocks the first real-user release · **High** must be cl
 | SG-1 | No authentication layer: no access token, guard or trusted actor resolution | Authentication | Critical | ID-2 (development sign-in, guard and actor resolution added #52) |
 | SG-2 | No rate limiting or lockout on registration, verification or password checks | Authentication | Critical | ID-1 (#50), ID-2 (#52): all three limited |
 | SG-3 | scrypt with N=32768, r=8 uses ~32 MiB and significant CPU per hash on the default 4-thread libuv pool; unthrottled login/registration is a resource-exhaustion vector | Authentication / availability | High | ID-1, ID-2 (rate limits plus a hashing concurrency cap #52) |
-| SG-4 | Refresh rotation, replay detection and revocation not implemented (schema ready) | Authentication | High | ID-3 |
+| SG-4 | Refresh rotation, replay detection and revocation not implemented (schema ready) | Authentication | High | ID-3 (implemented for development #54) |
 | SG-5 | No roles or permissions seeded; no admin grant flow; no API-level authorization | Authorization | High | AZ-2 |
 | SG-6 | No RLS and no separate runtime/migration DB roles | Authorization | High | AZ-3 |
 | SG-7 | No audit trail for privileged actions | Compliance | High | AZ-1 |

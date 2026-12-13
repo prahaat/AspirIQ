@@ -4,6 +4,8 @@ import { hashOpaqueToken } from "./password-authentication";
 export interface Actor {
   readonly userId: string;
   readonly sessionId: string;
+  /** The stable session ID shown to users (token family). */
+  readonly familyId: string;
 }
 
 export interface Profile {
@@ -29,8 +31,12 @@ export class AccessTokens {
 
   async resolve(token: string): Promise<Actor | null> {
     if (!TOKEN_PATTERN.test(token)) return null;
-    const result = await this.pool.query<{ user_id: string; id: string }>(
-      `SELECT s.id, s.user_id
+    const result = await this.pool.query<{
+      user_id: string;
+      id: string;
+      family_id: string;
+    }>(
+      `SELECT s.id, s.user_id, s.family_id
        FROM auth_session s JOIN app_user u ON u.id = s.user_id
        WHERE s.access_hash = $1
          AND s.access_expires_at > clock_timestamp()
@@ -40,7 +46,9 @@ export class AccessTokens {
       [hashOpaqueToken(token)],
     );
     const row = result.rows[0];
-    return row ? { userId: row.user_id, sessionId: row.id } : null;
+    return row
+      ? { userId: row.user_id, sessionId: row.id, familyId: row.family_id }
+      : null;
   }
 
   async profile(actor: Actor): Promise<Profile | null> {

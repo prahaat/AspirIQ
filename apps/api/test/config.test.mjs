@@ -29,6 +29,7 @@ test("defaults apply when nothing is set", () => {
         loginLimitPerEmail: 5,
         hashConcurrency: 4,
         hashQueue: 16,
+        refreshLimitPerIp: 60,
       },
     },
   );
@@ -68,6 +69,7 @@ test("auth policy, Redis and email settings can be changed", () => {
     AUTH_LOGIN_LIMIT_PER_EMAIL: "4",
     AUTH_HASH_CONCURRENCY: "2",
     AUTH_HASH_QUEUE: "0",
+    AUTH_REFRESH_LIMIT_PER_IP: "100",
   });
   assert.equal(config.redisUrl, "redis://:secret@localhost:6379/0");
   assert.equal(config.emailAdapter, "dev-mailbox");
@@ -88,6 +90,7 @@ test("auth policy, Redis and email settings can be changed", () => {
       loginLimitPerEmail: 4,
       hashConcurrency: 2,
       hashQueue: 0,
+      refreshLimitPerIp: 100,
     },
   );
   assert.ok(Object.isFrozen(config.auth));
@@ -143,6 +146,7 @@ test("invalid values fail with the key name", () => {
     [{ AUTH_LOGIN_LIMIT_PER_EMAIL: "101" }, /^AUTH_LOGIN_LIMIT_PER_EMAIL /],
     [{ AUTH_HASH_CONCURRENCY: "65" }, /^AUTH_HASH_CONCURRENCY /],
     [{ AUTH_HASH_QUEUE: "-1" }, /^AUTH_HASH_QUEUE /],
+    [{ AUTH_REFRESH_LIMIT_PER_IP: "0" }, /^AUTH_REFRESH_LIMIT_PER_IP /],
   ];
   for (const [env, pattern] of cases) {
     assert.throws(

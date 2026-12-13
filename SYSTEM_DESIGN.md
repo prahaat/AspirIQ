@@ -15,6 +15,8 @@
 
 - Sign-in (ID-2, development only): `login` checks the per-IP limit, validates `{email,password}`, checks the per-address limit, then runs `PasswordAuthentication.createSession(email, password, sessionTtl, accessTtl)` inside `HashLimiter` (default 4 concurrent, 16 queued, else 503). The session row stores SHA-256 hashes of a refresh token and an opaque access token (`access_hash`, `access_expires_at`, migration 0006). `AccessTokenGuard` reads `Authorization: Bearer`, and `AccessTokens.resolve` accepts only an unrevoked, unexpired session of an active, verified user; the actor is set on the request. `GET /auth/me` returns profile and role codes. `verify-email` also runs under the hash limiter.
 
+- Sessions (ID-3, development only): a user-visible session is an `auth_session.family_id`. `Sessions.refresh` locks the row by refresh hash (`FOR UPDATE`); a revoked row means reuse, so it revokes every live row in the family, commits and rejects; an expired session or inactive user is rejected; otherwise it revokes the row and inserts a new row in the same family with the same `expires_at`, new refresh and access hashes, and `access_expires_at = LEAST(now + access TTL, expires_at)`. `POST /auth/logout` and `DELETE /me/sessions/{id}` revoke live rows of one family for the acting user only; `GET /me/sessions` lists live rows with the family's first `created_at`. The actor carries `familyId` so the current session is marked.
+
 ## 2. Transactions and concurrency
 
 All multi-statement writes use `withTransaction(pool, work)` (`src/platform/transaction.ts`): `BEGIN` → work → `COMMIT`, or `ROLLBACK` on error. If rollback itself fails, the connection is destroyed rather than returned to the pool, and both errors are raised as an `AggregateError`.

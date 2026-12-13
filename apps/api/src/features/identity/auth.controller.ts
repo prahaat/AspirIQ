@@ -4,6 +4,7 @@ import {
   Get,
   HttpCode,
   Inject,
+  Logger,
   NotFoundException,
   Post,
   Req,
@@ -52,6 +53,7 @@ import {
 import { normalizeDisplayName, normalizeEmail } from "./identity-input";
 import { MAX_PASSWORD_BYTES } from "./password";
 import { PublicRegistration } from "./public-registration";
+import { RefreshRejectedError, Sessions } from "./sessions";
 
 interface ClientRequest {
   ip?: string;
@@ -101,6 +103,8 @@ export class AuthController {
   private readonly passwords: PasswordAuthentication;
   private readonly tokens: AccessTokens;
   private readonly hashLimiter: HashLimiter;
+  private readonly sessions: Sessions;
+  private readonly logger = new Logger(AuthController.name);
 
   constructor(
     @Inject(APP_CONFIG) config: AppConfig,
@@ -110,7 +114,9 @@ export class AuthController {
     passwords: PasswordAuthentication,
     tokens: AccessTokens,
     @Inject(HASH_LIMITER) hashLimiter: HashLimiter,
+    sessions: Sessions,
   ) {
+    this.sessions = sessions;
     this.config = config;
     this.limiter = limiter;
     this.registration = registration;
@@ -418,5 +424,99 @@ export class AuthController {
       );
     }
     return { data: { ...profile, roles: [...profile.roles] } };
+  }
+
+  @Post("refresh")
+  @HttpCode(200)
+  @ApiOperation({
+    summary: "Exchange a refresh token for new tokens",
+    description:
+      "Rotates the refresh token: the presented token stops working and a new pair is returned. Presenting an already-used token revokes the whole session.",
+  })
+  @ApiBody({
+    schema: {
+      type: "object",
+      required: ["refreshToken"],
+      additionalProperties: false,
+      properties: {
+        refreshToken: { type: "string", pattern: "^[A-Za-z0-9_-]{43}$" },
+      },
+    },
+  })
+  @ApiOkResponse({ description: "New token pair" })
+  @ApiUnauthorizedResponse({ description: "invalid-refresh-token" })
+  @ApiUnprocessableEntityResponse({ description: "validation-error" })
+  @ApiTooManyRequestsResponse({ description: "rate-limited, with Retry-After" })
+  @ApiServiceUnavailableResponse({ description: "Rate limiting unavailable" })
+  @ApiNotFoundResponse({ description: "Authentication is disabled" })
+  async refresh(
+    @Body() body: unknown,
+    @Req() request: ClientRequest,
+    @Res({ passthrough: true }) response: HeaderResponse,
+  ): Promise<{
+    data: {
+      accessToken: string;
+      accessTokenExpiresAt: string;
+      refreshToken: string;
+      refreshTokenExpiresAt: string;
+      tokenType: "Bearer";
+    };
+  }> {
+    this.requireAuthEnabled();
+    await this.limit(
+      response,
+      rateKey("refresh-ip", request.ip ?? "unknown"),
+      this.config.auth.refreshLimitPerIp,
+    );
+    const fields = readBody(body, ["refreshToken"]);
+    if (
+      typeof fields.refreshToken !== "string" ||
+      !/^[A-Za-z0-9_-]{43}$/.test(fields.refreshToken)
+    ) {
+      throw validationError([{ field: "refreshToken", issue: "invalid" }]);
+    }
+    let rotated;
+    try {
+      rotated = await this.sessions.refresh(
+        fields.refreshToken,
+        this.config.auth.accessTokenTtlSeconds,
+      );
+    } catch (error) {
+      if (error instanceof RefreshRejectedError) {
+        if (error.reuseDetected) {
+          this.logger.warn("Refresh token reuse detected; session revoked");
+        }
+        throw new ApiError(
+          401,
+          "invalid-refresh-token",
+          "The session has expired. Sign in again.",
+        );
+      }
+      throw error;
+    }
+    response.setHeader("Cache-Control", "no-store");
+    return {
+      data: {
+        accessToken: rotated.accessToken,
+        accessTokenExpiresAt: rotated.accessExpiresAt.toISOString(),
+        refreshToken: rotated.refreshToken,
+        refreshTokenExpiresAt: rotated.expiresAt.toISOString(),
+        tokenType: "Bearer",
+      },
+    };
+  }
+
+  @Post("logout")
+  @HttpCode(204)
+  @UseGuards(AccessTokenGuard)
+  @ApiBearerAuth()
+  @ApiOperation({
+    summary: "Sign out this device (revokes the current session)",
+  })
+  @ApiUnauthorizedResponse({ description: "unauthorized" })
+  @ApiNotFoundResponse({ description: "Authentication is disabled" })
+  async logout(@Req() request: ActorRequest): Promise<void> {
+    const actor = request.actor;
+    if (actor) await this.sessions.revoke(actor.userId, actor.familyId);
   }
 }

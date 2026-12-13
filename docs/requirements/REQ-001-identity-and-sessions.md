@@ -1,6 +1,6 @@
 # REQ-001 — Identity and Sessions
 
-**Status:** In progress — registration and email-verification endpoints for development (ID-1, #50; rate limited, dev mailbox), sign-in with opaque access tokens and `/auth/me` for development (ID-2, #52); production email delivery, refresh rotation, logout, session management and user flows remain pending
+**Status:** In progress — registration and email-verification endpoints for development (ID-1, #50; rate limited, dev mailbox), sign-in with opaque access tokens and `/auth/me` for development (ID-2, #52); refresh rotation with reuse detection, logout and own-session management for development (ID-3, #54); production email delivery, password reset and user flows remain pending
 **Priority:** Must  
 **Actor:** Student; provider-neutral email delivery adapter
 **Reason:** Students need secure, recoverable access to their own exam preparation data.

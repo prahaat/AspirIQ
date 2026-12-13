@@ -81,7 +81,7 @@ flowchart TB
 | Mobile app | `apps/mobile/src` | Encrypted storage bootstrap, eligibility, scoring, attempt persistence, import commit, single practice screen | `practice/StandalonePracticeApp.tsx`, `storage/*`, `importing/commit.ts` |
 | Pipeline | `.github`, `scripts`, `pipeline` | CI, Doc, APK build, routing, run-order gate, doc-link checker | `workflows/*.yml`, `scripts/resolve-runner.py` |
 
-**Integration gap:** since TD-2 the identity and question services are Nest providers resolved from one shared pool, and since ID-1 the identity feature has `AuthController` (`/auth/register`, `/auth/verify-email`) behind `AUTH_ENABLED`, plus `/auth/login` and `/auth/me` with a bearer-token guard (ID-2). Question services have no controllers yet.
+**Integration gap:** since TD-2 the identity and question services are Nest providers resolved from one shared pool, and since ID-1 the identity feature has `AuthController` (`/auth/register`, `/auth/verify-email`) behind `AUTH_ENABLED`, plus `/auth/login` and `/auth/me` with a bearer-token guard (ID-2), and `/auth/refresh`, `/auth/logout` and `/me/sessions` (ID-3). Question services have no controllers yet.
 
 ## 4. Module architecture
 

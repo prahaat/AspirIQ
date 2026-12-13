@@ -10,7 +10,7 @@
     "start": "node dist/main.js",
     "test": "node --test --experimental-test-coverage --test-coverage-include=dist/**/*.js --test-coverage-lines=80 test/*.test.mjs",
     "db:migrate": "node-pg-migrate up --migrations-dir migrations --no-single-transaction",
-    "test:db": "node --test test-db/*.test.mjs",
+    "test:db": "node --test --test-concurrency=1 test-db/*.test.mjs",
     "lint": "eslint src test test-db",
     "format:check": "prettier --check src test test-db package.json tsconfig.json eslint.config.mjs"
   },

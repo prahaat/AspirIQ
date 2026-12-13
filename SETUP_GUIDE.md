@@ -71,6 +71,7 @@ DATABASE_URL=... npm start
 | `AUTH_SESSION_TTL_SECONDS` | 1209600 (14 days) | 3600–2,592,000. Placeholder |
 | `AUTH_HASH_CONCURRENCY` | 4 | 1–64 password hashes at once (match the libuv thread pool) |
 | `AUTH_HASH_QUEUE` | 16 | 0–1000 hashes waiting; beyond this the API answers 503 |
+| `AUTH_REFRESH_LIMIT_PER_IP` | 60 | 1–10,000 refreshes per window. Placeholder |
 
 The API validates these keys at startup (`src/platform/config.ts`). An invalid value stops startup with an error that names the key but never prints the value.
 
@@ -90,6 +91,9 @@ curl -X POST localhost:3000/api/v1/auth/login -H 'content-type: application/json
   -d '{"email":"me@example.test","password":"a long passphrase"}'
 # Copy data.accessToken, then:
 curl localhost:3000/api/v1/auth/me -H 'authorization: Bearer <accessToken>'
+curl localhost:3000/api/v1/me/sessions -H 'authorization: Bearer <accessToken>'
+curl -X POST localhost:3000/api/v1/auth/refresh -H 'content-type: application/json' -d '{"refreshToken":"<refreshToken>"}'
+curl -X POST localhost:3000/api/v1/auth/logout -H 'authorization: Bearer <accessToken>'
 ```
 
 There are no web sign-up or sign-in pages yet, so the emailed link has nowhere to open.

@@ -24,6 +24,10 @@
 | POST | `/auth/register` | Public, only when `AUTH_ENABLED=true` (else `404`) | `202 {"data":{"status":"accepted"}}`; `422 validation-error`; `429 rate-limited` with `Retry-After`; `503` if rate limiting is unavailable | Body `{"email"}` only. Same response whether or not the address exists; the account work and email happen after the response. New or pending addresses get a verification email; active ones get nothing |
 | POST | `/auth/verify-email` | Public, only when `AUTH_ENABLED=true` (else `404`) | `200 {"data":{"status":"verified"}}`; `400 verification-failed`; `422 validation-error`; `429`; `503` | Body `{"token","displayName","password"}` only. Single-use token; activates the account with the `student` role. Rate limited per IP before any password hashing |
 | POST | `/auth/login` | Public, only when `AUTH_ENABLED=true` (else `404`) | `200 {"data":{"accessToken","accessTokenExpiresAt","refreshToken","refreshTokenExpiresAt","tokenType":"Bearer"}}` with `Cache-Control: no-store`; `401 invalid-credentials`; `422`; `429`; `503` | Body `{"email","password"}` only. Wrong password, unknown, pending and disabled accounts all get the same 401. Rate limited per IP and per address; password hashing is concurrency-capped. Opaque tokens ([ADR 0006](docs/decisions/0006-opaque-access-tokens.md)) |
+| POST | `/auth/refresh` | Public, only when `AUTH_ENABLED=true` | `200` same shape as login, `Cache-Control: no-store`; `401 invalid-refresh-token`; `422`; `429`; `503` | Body `{"refreshToken"}` only. Rotates: the presented token stops working and the new pair keeps the session's original expiry. Reusing a used token revokes the whole session (both tokens) |
+| POST | `/auth/logout` | Bearer access token | `204`; `401` | Revokes the current session (this device) |
+| GET | `/me/sessions` | Bearer access token | `200 {"data":[{"id","createdAt","lastUsedAt","expiresAt","current"}]}`; `401` | Your live sessions, newest first. `id` stays the same across refreshes |
+| DELETE | `/me/sessions/{sessionId}` | Bearer access token | `204`; `404 not-found`; `401` | Revokes one of your sessions. Another user's session ID gives the same 404 as an unknown one |
 | GET | `/auth/me` | `Authorization: Bearer <accessToken>`, only when `AUTH_ENABLED=true` | `200 {"data":{"id","displayName","email","roles"}}`; `401 unauthorized` with `WWW-Authenticate: Bearer` | Actor resolved server-side from an unrevoked, unexpired session of an active user |
 
 Example:
@@ -56,7 +60,7 @@ Endpoints that need a more specific code (for example `response-revision-conflic
 
 ## Planned endpoints
 
-About 41 endpoints are specified but **not implemented**. They cover authentication, profile and sessions, catalog, tests and attempts, analytics, readiness, tutor, bookmarks, notifications, leaderboards, offline sync and administration. See [`docs/api/v1.md` §15.2](docs/api/v1.md#152-endpoint-inventory). Delivery order follows [`BACKLOG.md`](BACKLOG.md): the auth endpoints come first (ID-1 to ID-4), then admin content (CT-1 to CT-3), then tests and attempts (TS-1 to TS-3).
+About 37 endpoints are specified but **not implemented**. They cover authentication, profile and sessions, catalog, tests and attempts, analytics, readiness, tutor, bookmarks, notifications, leaderboards, offline sync and administration. See [`docs/api/v1.md` §15.2](docs/api/v1.md#152-endpoint-inventory). Delivery order follows [`BACKLOG.md`](BACKLOG.md): the auth endpoints come first (ID-1 to ID-4), then admin content (CT-1 to CT-3), then tests and attempts (TS-1 to TS-3).
 
 ## Internal services awaiting endpoints
 
