@@ -1,6 +1,6 @@
 # AspirIQ Project Status Report
 
-**Live document.** Report date: 2026-12-12. `main` includes the takeover docs (#42), the Expo patch updates (#43, #44) and the Sprint 1 platform work (#45–#48: TD-1, TD-2, TD-3, TD-6, TD-7, OBS-1, OBS-3). Remaining Sprint 1 items: CI-3 (needs owner approval) and ID-1 (needs E0-4 auth policy values).
+**Live document.** Report date: 2026-12-13. `main` includes the takeover docs (#42), the Expo patch updates (#43, #44), the Sprint 1 platform work (#45–#48: TD-1, TD-2, TD-3, TD-6, TD-7, OBS-1, OBS-3) and ID-1 registration for development (#50). Remaining Sprint 1 item: CI-3 (needs owner approval). ID-2 sign-in is in progress. Production auth needs E0-1 review and E0-4 values.
 
 ## Overall
 
@@ -72,7 +72,7 @@ R-1 launch blocked by governance; R-2 no licensed content; R-3 minors' data with
 | 7 | ID-1 public registration and verification: **done for development (#50)**, production needs E0-1 review and E0-4 values; (endpoints, enumeration-safe responses, Redis rate limiting, dev email adapter, role seeding, contract tests) | 5 d |
 | | **Total** | **~10.75 d** |
 
-In parallel (people): E0-1 owners, E0-4 auth policy values (needed to finish ID-1), E0-5 hosting.
+In parallel (people): E0-1 owners, E0-4 auth policy values (needed before production auth), E0-5 hosting.
 
 Definition of done: CI green; test map, backlog, changelog, status report and handover updated; security review requested for ID-1.
 
