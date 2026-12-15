@@ -5,6 +5,8 @@ All notable changes to AspirIQ. The format follows [Keep a Changelog](https://ke
 ## [Unreleased]
 
 ### Changed
+- API: the strict request-body helpers (`readBody`, `validationError`) moved from the auth controller to `src/platform/request-body.ts` so features share them (#55).
+- DB: migration `0007` allows at most one draft version per exam (#55, backlog CT-1).
 - API: `npm run test:db` runs test files one at a time, because they share a database and one test changes the seeded `student` role (#54).
 - API: `/health/ready` 503 responses now use code `service-unavailable` instead of `internal-error` (#48, backlog OBS-3).
 - Web: dev dependencies pinned to exact versions (`@types/node` 20.19.43, `@types/react` 19.3.3, `@types/react-dom` 19.3.0, `eslint` 10.16.0, `typescript` 5.9.3), matching the lockfile (#47, backlog TD-6).
@@ -15,6 +17,7 @@ All notable changes to AspirIQ. The format follows [Keep a Changelog](https://ke
 - Mobile: Expo SDK 58 patch releases (expo 58.1.2, expo-file-system 58.0.17, expo-secure-store 58.0.4, expo-status-bar 58.0.6, react-native 0.88.2) so CI's `expo install --check` passes (#43); then expo 58.1.3, expo-file-system 58.0.18, expo-sqlite 58.0.19 (#44).
 
 ### Added
+- API: exam catalog (#55, backlog CT-1). Public `GET /exams`, `GET /exams/{examId}` and `GET /exams/{examId}/curriculum` serve the newest published version of each active exam. Behind `AUTH_ENABLED` (development only), `/admin/exams` creates exams, starts draft versions, edits curricula (subject → chapter → topic) and publishes, checked against global or exam-scoped `exam.configure` / `exam.publish` grants. Migration `0007` seeds those permissions and the `exam_administrator` and `exam_publisher` roles. Capability registry stub for ADR 0002.
 - API: `POST /auth/refresh` (rotation; reusing a used token revokes the session), `POST /auth/logout`, `GET /me/sessions` and `DELETE /me/sessions/{sessionId}` behind `AUTH_ENABLED` (development only) (#54, backlog ID-3).
 - API: `POST /auth/login` and `GET /auth/me` behind `AUTH_ENABLED` (development only): opaque access tokens hashed on the session (ADR 0006, migration 0006), same 401 for every failed sign-in, per-IP and per-address limits, password-hash concurrency cap, bearer-token guard (#52, backlog ID-2).
 - API: `POST /auth/register` and `POST /auth/verify-email` behind `AUTH_ENABLED` (development only): enumeration-safe responses, Redis rate limits per IP and per address that fail closed, `EmailSender` port with a file-based dev mailbox, placeholder auth policy in config, migration `0005` seeding the `student` role, draft threat model (#50, backlog ID-1).

@@ -7,7 +7,7 @@ Index of architecture decisions. Full records live in [`docs/decisions/`](docs/d
 | ADR | Title | Status | Date | Summary |
 |---|---|---|---|---|
 | [0001](docs/decisions/0001-modular-monolith.md) | Start with a modular monolith | Proposed | 2026-12-04 | One deployable API with strict feature boundaries; extract services only under measured need |
-| [0002](docs/decisions/0002-data-driven-exam-capabilities.md) | Data-driven exams over registered capabilities | Proposed | 2026-12-04 | Exams are versioned configuration over registered question/scoring capabilities; new executable behaviour needs a release |
+| [0002](docs/decisions/0002-data-driven-exam-capabilities.md) | Data-driven exams over registered capabilities | Proposed | 2026-12-04 | Exams are versioned configuration over registered question/scoring capabilities; new executable behaviour needs a release. Registry stub exists since CT-1 (#55) |
 | [0003](docs/decisions/0003-immutable-content-and-attempt-snapshots.md) | Preserve immutable content and attempt snapshots | Proposed | 2026-12-04 | Published versions never change; attempts reference the versions they saw |
 | [0004](docs/decisions/0004-source-of-truth-and-event-projections.md) | PostgreSQL authority and durable projections | Proposed | 2026-12-04 | PostgreSQL is authoritative; cache, search and analytics are rebuildable projections fed by an outbox |
 | [0005](docs/decisions/0005-feature-folder-layout.md) | Feature folder layout for the API | Proposed | 2026-12-12 | Features under `src/features/<feature>/` with `feature.md`; identity and question-bank moved (TD-1) |

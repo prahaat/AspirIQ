@@ -13,6 +13,7 @@ import {
 } from "@nestjs/swagger";
 import { DatabaseReadinessService } from "./database-readiness.service";
 import { PlatformModule, type PlatformOverrides } from "./platform.module";
+import { ExamCatalogModule } from "../features/exam-catalog/exam-catalog.module";
 import { IdentityModule } from "../features/identity/identity.module";
 import { QuestionBankModule } from "../features/question-bank/question-bank.module";
 
@@ -59,6 +60,7 @@ export class AppModule {
       imports: [
         PlatformModule.forRoot(overrides),
         IdentityModule,
+        ExamCatalogModule,
         QuestionBankModule,
       ],
     };

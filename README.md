@@ -1,6 +1,6 @@
 # AspirIQ
 
-AspirIQ is a competitive examination preparation platform planned to begin with NEET. The repository contains a Next.js web shell with a local synthetic practice preview, an initial NestJS API foundation, and an early Expo mobile preview with limited offline practice using synthetic examples. Identity/authentication, reviewed exam content, server-managed tests, saved web attempts, real content collection, and production features are not implemented.
+AspirIQ is a competitive examination preparation platform planned to begin with NEET. The repository contains a Next.js web shell with a local synthetic practice preview, an initial NestJS API foundation, and an early Expo mobile preview with limited offline practice using synthetic examples. Registration, sign-in, sessions and exam/curriculum configuration exist in the API for local development only (behind `AUTH_ENABLED`). Production authentication, reviewed question content, server-managed tests, saved web attempts, real content collection, and production features are not implemented.
 
 ## Run locally
 

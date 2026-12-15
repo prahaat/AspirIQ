@@ -75,13 +75,14 @@ flowchart TB
 |---|---|---|---|
 | API process | `apps/api` | Nest bootstrap, `/api/v1` prefix, global error filter, Swagger at `/api/docs`, production-auth guard | `src/main.ts`, `src/platform/*` |
 | Identity services | `apps/api/src/features/identity` | Registration, email verification, password hashing/authentication, session creation (Nest providers in `IdentityModule`, built from the shared pool) | `registration.ts`, `email-verification.ts`, `password.ts`, `password-authentication.ts` |
+| Exam catalog | `apps/api/src/features/exam-catalog` | Public `GET /exams*`; `/admin/exams` configuration and publish behind the bearer guard; capability registry stub (CT-1) | `exam-catalog.ts`, `exams.controller.ts`, `admin-exams.controller.ts`, `capabilities.ts` |
 | Question services | `apps/api/src/features/question-bank` | Single-choice validation, draft repository (provider in `QuestionBankModule`), exam-scoped author check | `single-choice.ts`, `question-drafts.ts`, `question-author-access.ts` |
-| Migrations | `apps/api/migrations` | Exam catalog, identity/RBAC, question drafts, email verification | `0001`–`0006` |
+| Migrations | `apps/api/migrations` | Exam catalog, identity/RBAC, question drafts, email verification, access tokens, exam roles | `0001`–`0007` |
 | Web app | `apps/web/src/app` | Home dashboard, `/practice` synthetic player, `/preview` status page | `practice/PracticeDemo.tsx`, `practice/practice-model.ts` |
 | Mobile app | `apps/mobile/src` | Encrypted storage bootstrap, eligibility, scoring, attempt persistence, import commit, single practice screen | `practice/StandalonePracticeApp.tsx`, `storage/*`, `importing/commit.ts` |
 | Pipeline | `.github`, `scripts`, `pipeline` | CI, Doc, APK build, routing, run-order gate, doc-link checker | `workflows/*.yml`, `scripts/resolve-runner.py` |
 
-**Integration gap:** since TD-2 the identity and question services are Nest providers resolved from one shared pool, and since ID-1 the identity feature has `AuthController` (`/auth/register`, `/auth/verify-email`) behind `AUTH_ENABLED`, plus `/auth/login` and `/auth/me` with a bearer-token guard (ID-2), and `/auth/refresh`, `/auth/logout` and `/me/sessions` (ID-3). Question services have no controllers yet.
+**Integration gap:** since TD-2 the identity and question services are Nest providers resolved from one shared pool, and since ID-1 the identity feature has `AuthController` (`/auth/register`, `/auth/verify-email`) behind `AUTH_ENABLED`, plus `/auth/login` and `/auth/me` with a bearer-token guard (ID-2), and `/auth/refresh`, `/auth/logout` and `/me/sessions` (ID-3). The exam catalog has public and admin controllers (CT-1). Question services have no controllers yet.
 
 ## 4. Module architecture
 

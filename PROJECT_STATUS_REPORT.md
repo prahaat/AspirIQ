@@ -1,6 +1,6 @@
 # AspirIQ Project Status Report
 
-**Live document.** Report date: 2026-12-13. `main` includes the takeover docs (#42), the Expo patch updates (#43, #44), the Sprint 1 platform work (#45–#48: TD-1, TD-2, TD-3, TD-6, TD-7, OBS-1, OBS-3) and ID-1 registration for development (#50). Remaining Sprint 1 item: CI-3 (needs owner approval). ID-2 sign-in is done for development (#52, merged). ID-3 sessions (refresh, logout, session list) is done for development (#54). Production auth needs E0-1 review and E0-4 values.
+**Live document.** Report date: 2026-12-15. `main` includes the takeover docs (#42), the Expo patch updates (#43, #44), the Sprint 1 platform work (#45–#48: TD-1, TD-2, TD-3, TD-6, TD-7, OBS-1, OBS-3) and ID-1 registration for development (#50). Remaining Sprint 1 item: CI-3 (needs owner approval). ID-2 sign-in is done for development (#52, merged). ID-3 sessions (refresh, logout, session list) is done for development (#54, merged). CT-1 exam configuration and the public catalog are done for development (#55). Production auth needs E0-1 review and E0-4 values.
 
 ## Overall
 
@@ -36,7 +36,7 @@
 | Iteration | Status | Notes |
 |---|---|---|
 | 0 Foundation | In progress | Missing: auth endpoints, email delivery, DI wiring, environments, monitoring |
-| 1 MVP Alpha | In progress | Internal identity and draft services only; no endpoints, content or tests |
+| 1 MVP Alpha | In progress | Identity endpoints ID-1 to ID-3 and exam configuration CT-1 done for development; no question publishing, tests or attempts yet |
 | 2 MVP Beta | Preview only | Web synthetic player covers the UX |
 | 3 v1.0 | Preview only | Explanations, retries and notes in the preview |
 | 4–15 | Not started | |
@@ -71,6 +71,8 @@ R-1 launch blocked by governance; R-2 no licensed content; R-3 minors' data with
 | 6 | OBS-1 structured request logging with correlation IDs; OBS-3 error codes: **done (#48)** | 1.5 d |
 | 7 | ID-1 public registration and verification: **done for development (#50)**, production needs E0-1 review and E0-4 values; (endpoints, enumeration-safe responses, Redis rate limiting, dev email adapter, role seeding, contract tests) | 5 d |
 | | **Total** | **~10.75 d** |
+
+**After Sprint 1 (Iteration 1 so far):** ID-2 (#52), ID-3 (#54) and CT-1 (#55) are done for development. Next: AZ-1 audit events, then CT-2 question drafts API and CT-3 review/publish, which unlock TS-1.
 
 In parallel (people): E0-1 owners, E0-4 auth policy values (needed before production auth), E0-5 hosting.
 

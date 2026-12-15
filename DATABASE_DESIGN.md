@@ -1,6 +1,6 @@
 # AspirIQ Database Design
 
-**Status:** As-built schema from migrations `0001`–`0006` at `e20bedb` (2026-12-11). The full target model (tests, attempts, results, learning, quality, offline, notifications, plans, gamification, audit) is in [`docs/02-system-architecture-and-data.md` §10–11](docs/02-system-architecture-and-data.md#10-database-er-diagram) and is **not yet built**.
+**Status:** As-built schema from migrations `0001`–`0007` (0007 added 2026-12-13 for CT-1). The full target model (tests, attempts, results, learning, quality, offline, notifications, plans, gamification, audit) is in [`docs/02-system-architecture-and-data.md` §10–11](docs/02-system-architecture-and-data.md#10-database-er-diagram) and is **not yet built**.
 
 ## 1. Platform and conventions
 
@@ -90,6 +90,10 @@ Inserts the `student` role (idempotent `ON CONFLICT (code) DO NOTHING`). Email v
 
 Adds `auth_session.access_hash` (SHA-256 hex, unique) and `access_expires_at`. Checks: both set or both null, and the access token never outlives the session. See [ADR 0006](docs/decisions/0006-opaque-access-tokens.md).
 
+### 3.7 Exam configuration (`0007_exam_configuration.sql`)
+
+Seeds permissions `exam.configure` and `exam.publish` and roles `exam_administrator` and `exam_publisher` with those permissions (idempotent). No user is granted them. Adds the partial unique index `exam_version_one_draft` on `exam_version (exam_id) WHERE status = 'draft'`, so each exam has at most one draft. Used by the exam catalog feature (CT-1).
+
 ## 4. Sensitive data in the schema
 
 | Column | Classification | Handling |
@@ -105,8 +109,8 @@ Full inventory: [`docs/privacy.md`](docs/privacy.md).
 
 | Target area (docs/02 §11.2) | Built |
 |---|---|
-| Identity, RBAC | Yes (no seeds, no audit) |
-| Exam catalog | Yes (no papers/PYQ tables) |
+| Identity, RBAC | Yes (seeded `student`, `exam_administrator`, `exam_publisher`; no audit) |
+| Exam catalog | Yes, with admin and public API (CT-1); no papers/PYQ tables |
 | Question bank | Drafts only; no options/explanations/assets/node mapping tables, no publication |
 | Tests, attempts, results | No |
 | Learning (bookmarks, analytics, readiness) | No |

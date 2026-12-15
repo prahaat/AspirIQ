@@ -28,6 +28,7 @@ import {
 } from "@nestjs/swagger";
 import { ApiError, type ErrorDetail } from "../../platform/api-error";
 import type { AppConfig } from "../../platform/config";
+import { readBody, validationError } from "../../platform/request-body";
 import { APP_CONFIG } from "../../platform/platform.module";
 import {
   RATE_LIMITER,
@@ -64,34 +65,6 @@ interface HeaderResponse {
 }
 
 const TOKEN_PATTERN = /^[A-Za-z0-9_-]{43}$/;
-
-function validationError(details: ErrorDetail[]): ApiError {
-  return new ApiError(
-    422,
-    "validation-error",
-    "The request failed validation.",
-    details,
-  );
-}
-
-/** Rejects anything but a plain object with exactly the allowed keys. */
-function readBody(
-  body: unknown,
-  allowed: readonly string[],
-): Record<string, unknown> {
-  if (typeof body !== "object" || body === null || Array.isArray(body)) {
-    throw validationError([{ field: "body", issue: "must-be-object" }]);
-  }
-  const unknown = Object.keys(body).filter((key) => !allowed.includes(key));
-  if (unknown.length > 0) {
-    throw validationError(
-      unknown
-        .slice(0, 5)
-        .map(() => ({ field: "body", issue: "unknown-field" })),
-    );
-  }
-  return body as Record<string, unknown>;
-}
 
 @ApiTags("auth")
 @Controller("auth")

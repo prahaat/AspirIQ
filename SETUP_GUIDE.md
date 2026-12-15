@@ -98,6 +98,25 @@ curl -X POST localhost:3000/api/v1/auth/logout -H 'authorization: Bearer <access
 
 There are no web sign-up or sign-in pages yet, so the emailed link has nowhere to open.
 
+### Configure an exam locally
+
+Development only, after signing in as above. Grant yourself the exam roles by SQL (AZ-2 will add endpoints), then build and publish a curriculum:
+
+```bash
+psql "$DATABASE_URL" -c "INSERT INTO user_role (user_id, role_id)
+  SELECT i.user_id, r.id FROM user_identity i, role r
+  WHERE i.email = 'me@example.test' AND r.code IN ('exam_administrator', 'exam_publisher')"
+H='authorization: Bearer <accessToken>'; J='content-type: application/json'
+curl -X POST localhost:3000/api/v1/admin/exams -H "$H" -H "$J" -d '{"code":"NEET_UG","title":"NEET UG","locale":"en-IN"}'
+# Copy data.examId, then:
+curl -X PATCH localhost:3000/api/v1/admin/exams/<examId>/versions/1 -H "$H" -H "$J" -d '{"config":{"questionTypes":["single-choice"]}}'
+curl -X POST localhost:3000/api/v1/admin/exams/<examId>/versions/1/nodes -H "$H" -H "$J" -d '{"nodeType":"subject","code":"PHY","name":"Physics"}'
+curl -X POST localhost:3000/api/v1/admin/exams/<examId>/versions/1/publish -H "$H"
+curl localhost:3000/api/v1/exams/<examId>/curriculum
+```
+
+A global grant (as above) covers every exam. For one exam only, set `scope_type = 'exam'` and `scope_id = '<examId>'` on the `user_role` row.
+
 ## 5. Web preview
 
 ```bash

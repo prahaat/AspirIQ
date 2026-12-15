@@ -49,9 +49,21 @@ test("exam versions and curriculum nodes enforce scoped integrity", async () => 
     "INSERT INTO exam_version (id, exam_id, version, title, locale) VALUES ($1, $2, 1, 'Test', 'en')",
     [firstVersion, exam],
   );
+  // One draft per exam (migration 0007), so the second draft belongs to a
+  // second exam; a second draft of the first exam is refused.
+  const otherExam = randomUUID();
+  await client.query("INSERT INTO exam (id, code) VALUES ($1, $2)", [
+    otherExam,
+    "TEST_EXAM_OTHER",
+  ]);
   await client.query(
-    "INSERT INTO exam_version (id, exam_id, version, title, locale) VALUES ($1, $2, 2, 'Test', 'en')",
-    [secondVersion, exam],
+    "INSERT INTO exam_version (id, exam_id, version, title, locale) VALUES ($1, $2, 1, 'Test', 'en')",
+    [secondVersion, otherExam],
+  );
+  await expectDatabaseError(
+    "INSERT INTO exam_version (exam_id, version, title, locale) VALUES ($1, 2, 'Second draft', 'en')",
+    [exam],
+    "23505",
   );
   await client.query(
     "INSERT INTO exam_node (id, exam_version_id, node_type, code, name) VALUES ($1, $2, 'subject', 'PHYSICS', 'Physics')",
