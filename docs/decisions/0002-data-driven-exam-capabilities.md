@@ -24,3 +24,6 @@ Represent exam/curriculum structure, supported question types, difficulty labels
 
 New exams using existing capabilities can be configured without an application release. Novel question or scoring behavior still requires reviewed code. Configuration schema evolution, capability compatibility, and publication validation are release responsibilities.
 
+## Implementation note (2026-12-15)
+
+While this ADR is still Proposed, CT-1 (#55) added a minimal registry stub in `apps/api/src/features/exam-catalog/capabilities.ts`: curriculum node types (`subject`, `chapter`, `topic`) and question types (`single-choice`). Exam configuration may reference only these; unknown keys and unregistered types are rejected. If the owners change this decision, the stub is small enough to replace.

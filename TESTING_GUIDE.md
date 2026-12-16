@@ -7,8 +7,8 @@ Requirement-to-test traceability lives in [`docs/testing/test-map.md`](docs/test
 | Part | Command (from the part's folder) | Count at `e20bedb` |
 |---|---|---|
 | API format, lint, build | `npm run format:check && npm run lint && npm run build` | — |
-| API unit | `npm test` | 44 tests; gate ≥ 80% executed lines over loaded `dist` files (97.4% measured) |
-| API database integration | `npm run db:migrate && npm run test:db` with `DATABASE_URL` set to an `aspiriq_test_*` database | 41 tests; files run one at a time (`--test-concurrency=1`) because they share one database and some tests change shared seed rows |
+| API unit | `npm test` | 116 tests; gate ≥ 80% executed lines over loaded `dist` files (92.8% measured) |
+| API database integration | `npm run db:migrate && npm run test:db` with `DATABASE_URL` set to an `aspiriq_test_*` database | 45 tests; files run one at a time (`--test-concurrency=1`) because they share one database and some tests change shared seed rows |
 | Web | `npm run lint && npm run typecheck && npm test && npm run build` | 22 tests |
 | Mobile | `npm run format:check && npm run lint && npm run typecheck && npm test && npx expo install --check && npx expo export --platform android` | 30 tests |
 | Doc links | `python pipeline/check_docs.py` (repo root; checks tracked files) | — |
@@ -30,7 +30,7 @@ API unit tests import from `dist`, so run `npm run build` before `npm test`.
 
 ## Rules
 
-1. **Database safety:** DB tests only run against databases named `aspiriq_test_*` and create their own records. Never point them at shared or production databases.
+1. **Database safety:** DB tests only run against databases named `aspiriq_test_*` and create their own records. Never point them at shared or production databases. Published exam versions are immutable by trigger, so `exam-configuration.test.mjs` leaves its exams behind; their codes carry a per-run suffix and assertions filter on it.
 2. **Every acceptance criterion needs evidence.** When a PR implements or changes an AC, update its row in [`docs/testing/test-map.md`](docs/testing/test-map.md) and describe partial coverage honestly.
 3. **API endpoints** need contract tests against [`docs/api/v1.md`](docs/api/v1.md), plus negative tests for guessed IDs, cross-owner access, invalid scopes, replays and provider failures where they apply.
 4. **Security-sensitive code** (tokens, passwords, grants) needs tests for failure paths, rollback and concurrent changes, following the existing identity and question tests.

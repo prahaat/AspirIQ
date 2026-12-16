@@ -134,9 +134,12 @@
 
 ## E3 — Exam and question content (REQ-002) — Iteration 1
 
-**Story CT-1:** *As a content administrator, I want to configure the NEET exam, subjects, chapters and topics.*
+**Story CT-1 — Done for development (#55; admin routes need `AUTH_ENABLED`, so production waits on E0-1/E0-4):** *As a content administrator, I want to configure the NEET exam, subjects, chapters and topics.*
 - **AC:** Draft exam version with node tree can be created and edited; publishing makes it immutable (trigger already enforces); only exam-scoped admins may do so.
 - **Tasks:** exam-catalog service and admin endpoints; public `GET /exams`, `/exams/{id}/curriculum`; capability registry stub (ADR-0002). · **P1 · L · Medium · 4 d**
+- **Delivered (#55):** migration 0007 (permissions `exam.configure`/`exam.publish`, roles `exam_administrator`/`exam_publisher`, one draft per exam); `ExamCatalog` with per-request grant checks (global or exam-scoped); `/admin/exams` create, draft versions (copy forward), version edit, node add/edit/delete, publish; public `GET /exams`, `/exams/{id}`, `/exams/{id}/curriculum`; capability registry stub (node types `subject`/`chapter`/`topic`, question type `single-choice`); unit, contract and DB tests including grant scoping and a concurrent-draft race.
+- **Decisions to confirm:** a global grant counts for exam permissions (needed to create an exam); exams outside your grants answer 404; nodes cannot be moved between parents; publication is logged, not yet audited. ADR 0002 is still Proposed.
+- **Follow-ups:** audit events for publish and draft edits (AZ-1); grant endpoints (AZ-2); scoring and test-template config with TS-1; admin screens (CT-4); real NEET syllabus data (needs the content owner).
 
 **Story CT-2:** *As an author, I want to create and edit single-choice question drafts through the admin API.*
 - **AC:** Existing repository exposed via `POST /admin/questions`, `PATCH /admin/questions/{id}/draft`; actor from auth only; topic mapping to `exam_node`; answer key never returned to students.

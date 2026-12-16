@@ -29,6 +29,20 @@
 | GET | `/me/sessions` | Bearer access token | `200 {"data":[{"id","createdAt","lastUsedAt","expiresAt","current"}]}`; `401` | Your live sessions, newest first. `id` stays the same across refreshes |
 | DELETE | `/me/sessions/{sessionId}` | Bearer access token | `204`; `404 not-found`; `401` | Revokes one of your sessions. Another user's session ID gives the same 404 as an unknown one |
 | GET | `/auth/me` | `Authorization: Bearer <accessToken>`, only when `AUTH_ENABLED=true` | `200 {"data":{"id","displayName","email","roles"}}`; `401 unauthorized` with `WWW-Authenticate: Bearer` | Actor resolved server-side from an unrevoked, unexpired session of an active user |
+| GET | `/exams` | Public | `200 {"data":[{"id","code","version","title","locale","config","publishedAt"}]}` | Active exams with their newest published version, by code. Drafts never appear |
+| GET | `/exams/{examId}` | Public | `200` one exam as above; `404` | `404` for unknown, malformed or unpublished IDs |
+| GET | `/exams/{examId}/curriculum` | Public | `200 {"data":{"examId","version","subjects":[{"id","nodeType","code","name","children":[...]}]}}`; `404` | Subject → chapter → topic tree of the newest published version |
+| GET | `/admin/exams` | Bearer; `exam.configure` or `exam.publish` grant | `200 {"data":[{"id","code","status","latestVersion","publishedVersion","draftVersion"}]}` | Only exams in your grants (global grants see all) |
+| POST | `/admin/exams` | Bearer; **global** `exam.configure` | `201` version view; `403`; `409 code-taken`; `422` | Body `{"code","title","locale"}`. Creates the exam and draft version 1. Code like `NEET_UG` |
+| POST | `/admin/exams/{examId}/versions` | Bearer; `exam.configure` | `201` version view; `404`; `409 draft-exists` | Copies the latest version's title, locale, config and tree into a new draft |
+| GET | `/admin/exams/{examId}/versions/{version}` | Bearer; `exam.configure` or `exam.publish` | `200 {"data":{"examId","examCode","version","status","title","locale","config","publishedAt","nodes":[...]}}`; `404` | The "version view": flat node list with `parentId` and `sortOrder` |
+| PATCH | `/admin/exams/{examId}/versions/{version}` | Bearer; `exam.configure` | `200` version view; `404`; `409 version-published`; `422` | Body: any of `{"title","locale","config"}`. `config` allows only `questionTypes` from registered types (`single-choice`) |
+| POST | `/admin/exams/{examId}/versions/{version}/nodes` | Bearer; `exam.configure` | `201 {"data":{node}}`; `404`; `409 version-published`, `node-code-taken`, `node-limit`; `422` | Body `{"nodeType","code","name","parentId"?,"sortOrder"?}`. `subject` at the root, `chapter` under a subject, `topic` under a chapter |
+| PATCH | `/admin/exams/{examId}/versions/{version}/nodes/{nodeId}` | Bearer; `exam.configure` | `200 {"data":{node}}`; `404`; `409`; `422` | Body: any of `{"name","sortOrder"}`. Nodes cannot be moved |
+| DELETE | `/admin/exams/{examId}/versions/{version}/nodes/{nodeId}` | Bearer; `exam.configure` | `204`; `404`; `409 node-has-children` or `version-published` | Leaf nodes only |
+| POST | `/admin/exams/{examId}/versions/{version}/publish` | Bearer; `exam.publish` | `200` version view; `404`; `409 version-published`; `422` (missing `questionTypes` or no subject) | Makes the version immutable and the exam `active`. Logged; audit event waits for AZ-1 |
+
+Every "Bearer" endpoint answers `404` unless `AUTH_ENABLED=true`. Exam admin routes treat an exam outside your grants exactly like an unknown exam (`404`). Grants are given by SQL for now (see [`SETUP_GUIDE.md`](SETUP_GUIDE.md)); AZ-2 adds endpoints.
 
 Example:
 
@@ -56,11 +70,11 @@ Default codes by status (`src/platform/http-exception.filter.ts`, per [`docs/api
 | 503 | `service-unavailable` | The service is temporarily unavailable. Try again later. |
 | other 5xx | `internal-error` | The request could not be completed. |
 
-Endpoints that need a more specific code (for example `response-revision-conflict`) throw `ApiError(status, code, safeMessage, details?)` from `src/platform/api-error.ts`; `details` is a list of `{field, issue}`. Messages are fixed strings and never echo request data or exception text. `/health/ready` returned `internal-error` for 503 before #48; it now returns `service-unavailable`.
+Endpoints that need a more specific code (for example `invalid-refresh-token`, or the exam catalog's `409` codes `code-taken`, `draft-exists`, `version-published`, `node-code-taken`, `node-has-children`, `node-limit`) throw `ApiError(status, code, safeMessage, details?)` from `src/platform/api-error.ts`; `details` is a list of `{field, issue}`. Messages are fixed strings and never echo request data or exception text. `/health/ready` returned `internal-error` for 503 before #48; it now returns `service-unavailable`.
 
 ## Planned endpoints
 
-About 37 endpoints are specified but **not implemented**. They cover authentication, profile and sessions, catalog, tests and attempts, analytics, readiness, tutor, bookmarks, notifications, leaderboards, offline sync and administration. See [`docs/api/v1.md` §15.2](docs/api/v1.md#152-endpoint-inventory). Delivery order follows [`BACKLOG.md`](BACKLOG.md): the auth endpoints come first (ID-1 to ID-4), then admin content (CT-1 to CT-3), then tests and attempts (TS-1 to TS-3).
+About 34 endpoints are specified but **not implemented**. They cover authentication, profile and sessions, catalog, tests and attempts, analytics, readiness, tutor, bookmarks, notifications, leaderboards, offline sync and administration. See [`docs/api/v1.md` §15.2](docs/api/v1.md#152-endpoint-inventory). Delivery order follows [`BACKLOG.md`](BACKLOG.md): the auth endpoints come first (ID-1 to ID-4), then admin content (CT-1 to CT-3), then tests and attempts (TS-1 to TS-3).
 
 ## Internal services awaiting endpoints
 
