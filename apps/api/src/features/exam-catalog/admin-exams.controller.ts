@@ -4,7 +4,6 @@ import {
   Delete,
   Get,
   HttpCode,
-  Logger,
   Param,
   Patch,
   Post,
@@ -105,7 +104,6 @@ export function versionView(detail: ExamVersionDetail) {
 @Controller("admin/exams")
 export class AdminExamsController {
   private readonly catalog: ExamCatalog;
-  private readonly logger = new Logger("ExamCatalog");
 
   constructor(catalog: ExamCatalog) {
     this.catalog = catalog;
@@ -328,10 +326,6 @@ export class AdminExamsController {
     const actor = actorId(request);
     const detail = await mapped(() =>
       this.catalog.publish(actor, examParam(examId), versionParam(version)),
-    );
-    // Until AZ-1 adds the audit table, publication is recorded in the log.
-    this.logger.log(
-      `Exam version published: exam=${detail.examId} version=${detail.version} actor=${actor}`,
     );
     return { data: versionView(detail) };
   }

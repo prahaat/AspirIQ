@@ -1,4 +1,5 @@
 import type { Pool, PoolClient } from "pg";
+import { recordAudit } from "../../platform/audit";
 import { withTransaction } from "../../platform/transaction";
 import {
   CatalogValidationError,
@@ -261,6 +262,14 @@ export class ExamCatalog {
          VALUES ($1, 1, $2, $3)`,
         [examId, input.title, input.locale],
       );
+      await recordAudit(client, {
+        actorUserId: actorId,
+        action: "exam.created",
+        resourceType: "exam",
+        resourceId: examId,
+        scope: { type: "exam", id: examId },
+        details: { code: input.code, version: 1 },
+      });
       return this.detail(client, examId, 1);
     });
   }
@@ -312,6 +321,14 @@ export class ExamCatalog {
          FROM src s LEFT JOIN src p ON p.id = s.parent_id`,
         [source.id, targetId],
       );
+      await recordAudit(client, {
+        actorUserId: actorId,
+        action: "exam.version.created",
+        resourceType: "exam_version",
+        resourceId: targetId,
+        scope: { type: "exam", id: examId },
+        details: { version: next, copiedFromVersion: source.version },
+      });
       return this.detail(client, examId, next);
     });
   }
@@ -357,6 +374,14 @@ export class ExamCatalog {
           ],
         )
         .catch(translate);
+      await recordAudit(client, {
+        actorUserId: actorId,
+        action: "exam.version.updated",
+        resourceType: "exam_version",
+        resourceId: id,
+        scope: { type: "exam", id: examId },
+        details: { version, fields: Object.keys(input).sort() },
+      });
       return this.detail(client, examId, version);
     });
   }
@@ -416,6 +441,14 @@ export class ExamCatalog {
         .catch(translate);
       const node = inserted.rows[0];
       if (!node) throw new Error("Exam node insert returned no row");
+      await recordAudit(client, {
+        actorUserId: actorId,
+        action: "exam.node.created",
+        resourceType: "exam_node",
+        resourceId: node.id,
+        scope: { type: "exam", id: examId },
+        details: { version, nodeType: input.nodeType, code: input.code },
+      });
       return node;
     });
   }
@@ -443,6 +476,18 @@ export class ExamCatalog {
         .catch(translate);
       const node = updated.rows[0];
       if (!node) throw new ExamNotFoundError();
+      await recordAudit(client, {
+        actorUserId: actorId,
+        action: "exam.node.updated",
+        resourceType: "exam_node",
+        resourceId: nodeId,
+        scope: { type: "exam", id: examId },
+        details: {
+          version,
+          code: node.code,
+          fields: Object.keys(input).sort(),
+        },
+      });
       return node;
     });
   }
@@ -470,6 +515,14 @@ export class ExamCatalog {
         ])
         .catch(translate);
       if (deleted.rowCount !== 1) throw new ExamNotFoundError();
+      await recordAudit(client, {
+        actorUserId: actorId,
+        action: "exam.node.deleted",
+        resourceType: "exam_node",
+        resourceId: nodeId,
+        scope: { type: "exam", id: examId },
+        details: { version },
+      });
     });
   }
 
@@ -508,6 +561,14 @@ export class ExamCatalog {
          WHERE id = $1 AND status = 'draft'`,
         [examId],
       );
+      await recordAudit(client, {
+        actorUserId: actorId,
+        action: "exam.version.published",
+        resourceType: "exam_version",
+        resourceId: versionId,
+        scope: { type: "exam", id: examId },
+        details: { version },
+      });
       return this.detail(client, examId, version);
     });
   }

@@ -27,7 +27,7 @@
 - Publishing needs at least one question type and one subject. It sets the version to `published` (immutable by trigger) and the exam to `active`.
 - One draft per exam (unique index). A new draft copies the latest version's title, locale, config and tree with fresh node IDs.
 - The public catalog serves the newest published version of each active exam. Drafts never appear there.
-- Publication is logged (`ExamCatalog` logger) until AZ-1 adds the audit table.
+- Every change (create, new draft, version edit, node add/edit/delete, publish) writes an `audit_event` row in the same transaction (AZ-1).
 
 ## Data
 
@@ -41,6 +41,6 @@
 
 ## Open work
 
-- AZ-1 audit events for publication and draft edits; AZ-2 grant endpoints.
+- AZ-2 grant endpoints (audited).
 - More config (scoring, test templates, difficulty labels) as capabilities land with TS-1 and CT-6.
 - Admin screens (CT-4).

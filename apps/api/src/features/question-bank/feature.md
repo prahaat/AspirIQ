@@ -21,6 +21,7 @@
 - The actor must be an active user with `question.author` granted for that exam; global grants do not count.
 - Answer keys live in `question_answer_key`, separate from content, and are never returned to students.
 - `actorId` must come from verified server-side authentication, never from request input.
+- Create and update write `question.draft.created` / `question.draft.updated` audit rows in the same transaction; the answer key is never put in audit details.
 
 ## Data
 

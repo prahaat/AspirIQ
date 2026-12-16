@@ -10,7 +10,7 @@
 | Student test responses, scores, timing and bookmarks | Test delivery, review, learning insights | Student owner; narrowly scoped service/admin access | PostgreSQL, derived analytics, backups, encrypted mobile offline store | Pending approved policy; offline copy revoked/wiped by expiry/revocation policy |
 | Question text, answer keys, explanations and licensed references | Exam content and scoring | Authors/reviewers by exam scope; scoring service for server-managed keys; device owner in standalone practice | PostgreSQL, private object storage, search projection (no answer keys), encrypted standalone device store and optional user-selected encrypted cloud backup | Content licence and audit retention pending; never log answer keys; standalone keys cannot be hidden from the device owner |
 | Tutor prompt context/output and model metadata | Provide requested explanation | Student owner and tutor service; approved provider only | Minimize persistent copies; provider-specific retention not selected | No provider use until provider, allowed fields, retention, and ADR are approved |
-| Security/audit events | Investigate access and privileged changes | Restricted operators/security owner | Append-only audit store and backups | Retention must be an explicit number of days; owner/policy pending |
+| Security/audit events | Investigate access and privileged changes | Restricted operators/security owner | Append-only audit store (`audit_event`, built in AZ-1) and backups | Retention must be an explicit number of days; owner/policy pending |
 
 ### Required safeguards
 

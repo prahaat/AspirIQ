@@ -1,6 +1,6 @@
 # AspirIQ Database Design
 
-**Status:** As-built schema from migrations `0001`–`0007` (0007 added 2026-12-13 for CT-1). The full target model (tests, attempts, results, learning, quality, offline, notifications, plans, gamification, audit) is in [`docs/02-system-architecture-and-data.md` §10–11](docs/02-system-architecture-and-data.md#10-database-er-diagram) and is **not yet built**.
+**Status:** As-built schema from migrations `0001`–`0008` (0007 for CT-1, 0008 for AZ-1). The full target model (tests, attempts, results, learning, quality, offline, notifications, plans, gamification, audit) is in [`docs/02-system-architecture-and-data.md` §10–11](docs/02-system-architecture-and-data.md#10-database-er-diagram) and is **not yet built**.
 
 ## 1. Platform and conventions
 
@@ -94,6 +94,10 @@ Adds `auth_session.access_hash` (SHA-256 hex, unique) and `access_expires_at`. C
 
 Seeds permissions `exam.configure` and `exam.publish` and roles `exam_administrator` and `exam_publisher` with those permissions (idempotent). No user is granted them. Adds the partial unique index `exam_version_one_draft` on `exam_version (exam_id) WHERE status = 'draft'`, so each exam has at most one draft. Used by the exam catalog feature (CT-1).
 
+### 3.8 Audit events (`0008_audit_event.sql`)
+
+`audit_event`: `occurred_at` (`clock_timestamp()`), `actor_user_id` (no foreign key, so events outlive account erasure), `action` (dotted lower-case, e.g. `exam.version.published`), `resource_type`, `resource_id`, `scope_type` (`global` or `exam`) with `scope_id`, `request_id` (the correlation ID), `details_json` (object, at most 4 KB). Indexed by resource, actor and scope. Triggers reject `UPDATE`, `DELETE` and `TRUNCATE` (append-only). Written only through `recordAudit` (`src/platform/audit.ts`) inside the transaction of the change.
+
 ## 4. Sensitive data in the schema
 
 | Column | Classification | Handling |
@@ -102,6 +106,7 @@ Seeds permissions `exam.configure` and `exam.publish` and roles `exam_administra
 | `password_credential.password_hash` | Highly restricted | scrypt; never logged |
 | `auth_session.refresh_hash`, `auth_session.access_hash`, `email_verification_challenge.token_hash` | Highly restricted | Hashes only; raw tokens never stored |
 | `question_answer_key.answer_json` | Highly restricted | Separate table; role separation pending |
+| `audit_event` (actor, resource, details) | Restricted (security record) | Redacted details, no credentials or answer keys; retention period pending (E0 privacy); runtime role should get `INSERT` only (AZ-3) |
 
 Full inventory: [`docs/privacy.md`](docs/privacy.md).
 
@@ -114,7 +119,7 @@ Full inventory: [`docs/privacy.md`](docs/privacy.md).
 | Question bank | Drafts only; no options/explanations/assets/node mapping tables, no publication |
 | Tests, attempts, results | No |
 | Learning (bookmarks, analytics, readiness) | No |
-| Quality, reports, audit | No |
+| Quality, reports, audit | Audit only (`audit_event`, AZ-1); no quality or reports |
 | Offline packs, sync receipts, outbox | No |
 | Notifications, subscriptions, gamification | No |
 | RLS and role separation | No |

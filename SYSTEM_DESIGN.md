@@ -19,6 +19,8 @@
 
 - Exam catalog (CT-1): `ExamCatalog` (`src/features/exam-catalog/exam-catalog.ts`) runs each admin change in one transaction that first checks the actor's `exam.configure` or `exam.publish` grant (global or scoped to the exam, rows locked `FOR SHARE`), then locks the draft `exam_version` row `FOR UPDATE`. Node inserts check the registered parent type (`subject` → `chapter` → `topic`). A new draft copies the latest version and its tree in one `INSERT ... SELECT` with fresh IDs; the `exam_version_one_draft` index turns a concurrent second draft into `409 draft-exists`. Publish validates config and the presence of a subject, then sets `published` (the 0001 triggers make it immutable) and the exam `active`. `GET /exams*` read only the newest published version of active exams.
 
+- Audit (AZ-1): privileged writes call `recordAudit(client, event)` as the last step of their own transaction, so an event exists exactly when the change commits. The correlation ID comes from an `AsyncLocalStorage` set by the request-context middleware. Details pass through `redactDetails` (secret-looking keys replaced, strings, arrays, depth and total size bounded). Audited today: every exam administration change, question draft create/update, and the `student` role grant at verification.
+
 ## 2. Transactions and concurrency
 
 All multi-statement writes use `withTransaction(pool, work)` (`src/platform/transaction.ts`): `BEGIN` → work → `COMMIT`, or `ROLLBACK` on error. If rollback itself fails, the connection is destroyed rather than returned to the pool, and both errors are raised as an `AggregateError`.
