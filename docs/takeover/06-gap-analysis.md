@@ -40,7 +40,7 @@ Severity: **Critical** blocks the first real-user release · **High** must be cl
 | SG-4 | Refresh rotation, replay detection and revocation not implemented (schema ready) | Authentication | High | ID-3 (implemented for development #54) |
 | SG-5 | No roles or permissions seeded; no admin grant flow; no API-level authorization | Authorization | High | AZ-2 |
 | SG-6 | No RLS and no separate runtime/migration DB roles | Authorization | High | AZ-3 |
-| SG-7 | No audit trail for privileged actions | Compliance | High | AZ-1 |
+| SG-7 | No audit trail for privileged actions | Compliance | High | AZ-1 (implemented for development #56; read API and retention still open) |
 | SG-8 | No security headers, CORS policy, request-size or timeout configuration in the API bootstrap | Transport | Medium | ID-2 |
 | SG-9 | Production secret store, TLS and key rotation undefined | Secret management | High (before staging) | E0-5, OPS-1 |
 | SG-10 | Redis and Node base images not digest-pinned; web dev dependency ranges not pinned | Supply chain | Low | TD-6, TD-7 (closed #47) |

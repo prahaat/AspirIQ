@@ -25,6 +25,7 @@ HTTP (behind `AUTH_ENABLED`): `POST /auth/register`, `POST /auth/verify-email`, 
 - Tokens are 32 random bytes; only SHA-256 hashes are stored; raw tokens go only to a trusted delivery adapter or secure client storage.
 - Lifetimes are bounded (verification 1–86,400 s; session 1–2,592,000 s). These are safety bounds, not approved policy.
 - Never accept a user or actor ID from request input.
+- Granting the `student` role at verification writes a `user.role.granted` audit row in the same transaction (AZ-1).
 
 ## Data
 

@@ -40,7 +40,7 @@
 | POST | `/admin/exams/{examId}/versions/{version}/nodes` | Bearer; `exam.configure` | `201 {"data":{node}}`; `404`; `409 version-published`, `node-code-taken`, `node-limit`; `422` | Body `{"nodeType","code","name","parentId"?,"sortOrder"?}`. `subject` at the root, `chapter` under a subject, `topic` under a chapter |
 | PATCH | `/admin/exams/{examId}/versions/{version}/nodes/{nodeId}` | Bearer; `exam.configure` | `200 {"data":{node}}`; `404`; `409`; `422` | Body: any of `{"name","sortOrder"}`. Nodes cannot be moved |
 | DELETE | `/admin/exams/{examId}/versions/{version}/nodes/{nodeId}` | Bearer; `exam.configure` | `204`; `404`; `409 node-has-children` or `version-published` | Leaf nodes only |
-| POST | `/admin/exams/{examId}/versions/{version}/publish` | Bearer; `exam.publish` | `200` version view; `404`; `409 version-published`; `422` (missing `questionTypes` or no subject) | Makes the version immutable and the exam `active`. Logged; audit event waits for AZ-1 |
+| POST | `/admin/exams/{examId}/versions/{version}/publish` | Bearer; `exam.publish` | `200` version view; `404`; `409 version-published`; `422` (missing `questionTypes` or no subject) | Makes the version immutable and the exam `active`. Recorded in `audit_event` |
 
 Every "Bearer" endpoint answers `404` unless `AUTH_ENABLED=true`. Exam admin routes treat an exam outside your grants exactly like an unknown exam (`404`). Grants are given by SQL for now (see [`SETUP_GUIDE.md`](SETUP_GUIDE.md)); AZ-2 adds endpoints.
 

@@ -398,6 +398,26 @@ test("incomplete drafts cannot be published", async () => {
   );
 });
 
+test("publishing a complete draft records an audit event in the same transaction", async () => {
+  const fake = draftPool((sql) => {
+    if (/SELECT config_json AS config/.test(sql)) {
+      return { rows: [{ config: { questionTypes: ["single-choice"] } }] };
+    }
+    if (/SELECT DISTINCT node_type/.test(sql)) {
+      return { rows: [{ nodeType: "subject" }] };
+    }
+    return null;
+  });
+  await new ExamCatalog(fake.pool).publish("u", EXAM, 1);
+  const sqls = fake.calls.map((call) => call.sql);
+  const audit = fake.calls.find((call) =>
+    /INSERT INTO audit_event/.test(call.sql),
+  );
+  assert.equal(audit.params[1], "exam.version.published");
+  assert.equal(audit.params[5], EXAM);
+  assert.ok(sqls.indexOf(audit.sql) < sqls.lastIndexOf("COMMIT"));
+});
+
 test("trigger failures during a race become version-published", async () => {
   const fake = draftPool((sql) => {
     if (/UPDATE exam_version SET/.test(sql)) {

@@ -1,3 +1,4 @@
+import { AsyncLocalStorage } from "node:async_hooks";
 import { randomUUID } from "node:crypto";
 
 /** Minimal request and response shapes used by the Express adapter. */
@@ -16,6 +17,13 @@ export interface ContextResponse {
 }
 
 export type LogSink = (line: string) => void;
+
+const requestStore = new AsyncLocalStorage<{ correlationId: string }>();
+
+/** The current request's correlation ID, or null outside a request. */
+export function currentCorrelationId(): string | null {
+  return requestStore.getStore()?.correlationId ?? null;
+}
 
 export const CORRELATION_HEADER = "x-request-id";
 
@@ -78,6 +86,6 @@ export function requestContext(sink: LogSink = stdoutSink) {
         correlationId,
       });
     });
-    next();
+    requestStore.run({ correlationId }, next);
   };
 }

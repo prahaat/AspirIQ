@@ -1,5 +1,6 @@
 import { createHash, randomBytes } from "node:crypto";
 import type { Pool, PoolClient } from "pg";
+import { recordAudit } from "../../platform/audit";
 import { withTransaction } from "../../platform/transaction";
 import { normalizeDisplayName, normalizeEmail } from "./identity-input";
 import { hashPassword } from "./password";
@@ -199,11 +200,22 @@ export class EmailVerification {
            updated_at = clock_timestamp()`,
         [row.user_id, passwordHash],
       );
-      await client.query(
+      const granted = await client.query(
         `INSERT INTO user_role (user_id, role_id, scope_type)
          VALUES ($1, $2, 'global') ON CONFLICT DO NOTHING`,
         [row.user_id, roleId],
       );
+      // The account holder verified their own address; the system grants the
+      // default role, so the actor is the user themself.
+      if (granted.rowCount === 1) {
+        await recordAudit(client, {
+          actorUserId: row.user_id,
+          action: "user.role.granted",
+          resourceType: "app_user",
+          resourceId: row.user_id,
+          details: { role: "student", reason: "email-verified" },
+        });
+      }
     });
   }
 }

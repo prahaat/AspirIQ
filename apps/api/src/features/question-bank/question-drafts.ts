@@ -1,4 +1,5 @@
 import type { Pool } from "pg";
+import { recordAudit } from "../../platform/audit";
 import { withTransaction } from "../../platform/transaction";
 import {
   type SingleChoiceAnswerKey,
@@ -75,6 +76,14 @@ export class QuestionDraftRepository {
         "INSERT INTO question_answer_key (question_version_id, answer_json) VALUES ($1, $2::jsonb)",
         [row.id, answerKey],
       );
+      await recordAudit(client, {
+        actorUserId: actorId,
+        action: "question.draft.created",
+        resourceType: "question_version",
+        resourceId: row.id,
+        scope: { type: "exam", id: examId },
+        details: { questionId, stableCode, revision: row.revision },
+      });
       return { questionId, versionId: row.id, revision: row.revision };
     });
   }
@@ -133,6 +142,14 @@ export class QuestionDraftRepository {
         [answerKey, versionId],
       );
       if (key.rowCount !== 1) throw new Error("Question answer key is missing");
+      await recordAudit(client, {
+        actorUserId: actorId,
+        action: "question.draft.updated",
+        resourceType: "question_version",
+        resourceId: versionId,
+        scope: { type: "exam", id: examId },
+        details: { questionId: row.question_id, revision: row.revision },
+      });
       return { questionId: row.question_id, versionId, revision: row.revision };
     });
   }

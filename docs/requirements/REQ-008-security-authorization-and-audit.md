@@ -1,6 +1,6 @@
 # REQ-008 — Security, Authorization, and Audit
 
-**Status:** Proposed  
+**Status:** Proposed; AC-3 audit store implemented for development (AZ-1, #56)  
 **Priority:** Must  
 **Actor:** Student, scoped administrator, super administrator, operator  
 **Reason:** Student data, answer keys, identity, and privileged content actions require enforceable isolation and accountability.

@@ -123,8 +123,10 @@
 
 ### Feature E2.F3 — Authorization and audit
 
-**Story AZ-1:** *As a super administrator, I want privileged actions audited.* (US-09, REQ-008 AC-3)
+**Story AZ-1 — Done for development (#56):** *As a super administrator, I want privileged actions audited.* (US-09, REQ-008 AC-3)
 - **Tasks:** append-only `audit_event` table; audit writer used in same transaction; redaction rules; tests asserting no secrets. · **P1 · M · Medium · 2 d**
+- **Delivered (#56):** migration 0008 `audit_event` (append-only by trigger, including `TRUNCATE`; no foreign key to users so the trail outlives account erasure; 4 KB details cap); `recordAudit(client, event)` in `src/platform/audit.ts` on the caller's transaction with the request's correlation ID; redaction of secret-looking keys plus size, depth and length bounds; events for every exam administration change, question draft create/update and the `student` role grant at email verification; unit and DB tests including rollback (a failed publish leaves no event) and a no-credentials scan.
+- **Follow-ups:** `GET /admin/audit-events` with an `audit.read` permission; audit for future role grants/revocations (AZ-2), question review/publish (CT-3) and user disablement; security events such as refresh-token reuse; retention period (E0 privacy decision); restricting the runtime DB role to `INSERT` only on `audit_event` (AZ-3).
 
 **Story AZ-2:** Permission and role seeding with exam-scoped admin grants; admin endpoint to grant/revoke (audited). · **P1 · M · High · 2 d**
 
@@ -134,12 +136,12 @@
 
 ## E3 — Exam and question content (REQ-002) — Iteration 1
 
-**Story CT-1 — Done for development (#55; admin routes need `AUTH_ENABLED`, so production waits on E0-1/E0-4):** *As a content administrator, I want to configure the NEET exam, subjects, chapters and topics.*
+**Story CT-1 — Done for development (#55, merged; admin routes need `AUTH_ENABLED`, so production waits on E0-1/E0-4):** *As a content administrator, I want to configure the NEET exam, subjects, chapters and topics.*
 - **AC:** Draft exam version with node tree can be created and edited; publishing makes it immutable (trigger already enforces); only exam-scoped admins may do so.
 - **Tasks:** exam-catalog service and admin endpoints; public `GET /exams`, `/exams/{id}/curriculum`; capability registry stub (ADR-0002). · **P1 · L · Medium · 4 d**
 - **Delivered (#55):** migration 0007 (permissions `exam.configure`/`exam.publish`, roles `exam_administrator`/`exam_publisher`, one draft per exam); `ExamCatalog` with per-request grant checks (global or exam-scoped); `/admin/exams` create, draft versions (copy forward), version edit, node add/edit/delete, publish; public `GET /exams`, `/exams/{id}`, `/exams/{id}/curriculum`; capability registry stub (node types `subject`/`chapter`/`topic`, question type `single-choice`); unit, contract and DB tests including grant scoping and a concurrent-draft race.
 - **Decisions to confirm:** a global grant counts for exam permissions (needed to create an exam); exams outside your grants answer 404; nodes cannot be moved between parents; publication is logged, not yet audited. ADR 0002 is still Proposed.
-- **Follow-ups:** audit events for publish and draft edits (AZ-1); grant endpoints (AZ-2); scoring and test-template config with TS-1; admin screens (CT-4); real NEET syllabus data (needs the content owner).
+- **Follow-ups:** audit events for publish and draft edits (done in AZ-1, #56); grant endpoints (AZ-2); scoring and test-template config with TS-1; admin screens (CT-4); real NEET syllabus data (needs the content owner).
 
 **Story CT-2:** *As an author, I want to create and edit single-choice question drafts through the admin API.*
 - **AC:** Existing repository exposed via `POST /admin/questions`, `PATCH /admin/questions/{id}/draft`; actor from auth only; topic mapping to `exam_node`; answer key never returned to students.
