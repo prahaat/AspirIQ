@@ -77,13 +77,13 @@ flowchart TB
 | Identity services | `apps/api/src/features/identity` | Registration, email verification, password hashing/authentication, session creation (Nest providers in `IdentityModule`, built from the shared pool) | `registration.ts`, `email-verification.ts`, `password.ts`, `password-authentication.ts` |
 | Audit writer | `apps/api/src/platform` | `recordAudit` on the caller's transaction, redaction, correlation ID from the request context (AZ-1) | `audit.ts`, `request-context.ts` |
 | Exam catalog | `apps/api/src/features/exam-catalog` | Public `GET /exams*`; `/admin/exams` configuration and publish behind the bearer guard; capability registry stub (CT-1) | `exam-catalog.ts`, `exams.controller.ts`, `admin-exams.controller.ts`, `capabilities.ts` |
-| Question services | `apps/api/src/features/question-bank` | Single-choice validation, draft repository (provider in `QuestionBankModule`), exam-scoped author check | `single-choice.ts`, `question-drafts.ts`, `question-author-access.ts` |
-| Migrations | `apps/api/migrations` | Exam catalog, identity/RBAC, question drafts, email verification, access tokens, exam roles, audit events | `0001`–`0008` |
+| Question services | `apps/api/src/features/question-bank` | Single-choice validation, draft repository with topic mapping, `/admin/questions` controller behind the bearer guard (CT-2), exam-scoped author check | `single-choice.ts`, `question-drafts.ts`, `admin-questions.controller.ts`, `question-author-access.ts` |
+| Migrations | `apps/api/migrations` | Exam catalog, identity/RBAC, question drafts, email verification, access tokens, exam roles, audit events, question topics | `0001`–`0009` |
 | Web app | `apps/web/src/app` | Home dashboard, `/practice` synthetic player, `/preview` status page | `practice/PracticeDemo.tsx`, `practice/practice-model.ts` |
 | Mobile app | `apps/mobile/src` | Encrypted storage bootstrap, eligibility, scoring, attempt persistence, import commit, single practice screen | `practice/StandalonePracticeApp.tsx`, `storage/*`, `importing/commit.ts` |
 | Pipeline | `.github`, `scripts`, `pipeline` | CI, Doc, APK build, routing, run-order gate, doc-link checker | `workflows/*.yml`, `scripts/resolve-runner.py` |
 
-**Integration gap:** since TD-2 the identity and question services are Nest providers resolved from one shared pool, and since ID-1 the identity feature has `AuthController` (`/auth/register`, `/auth/verify-email`) behind `AUTH_ENABLED`, plus `/auth/login` and `/auth/me` with a bearer-token guard (ID-2), and `/auth/refresh`, `/auth/logout` and `/me/sessions` (ID-3). The exam catalog has public and admin controllers (CT-1). Question services have no controllers yet.
+**Integration gap:** since TD-2 the identity and question services are Nest providers resolved from one shared pool, and since ID-1 the identity feature has `AuthController` (`/auth/register`, `/auth/verify-email`) behind `AUTH_ENABLED`, plus `/auth/login` and `/auth/me` with a bearer-token guard (ID-2), and `/auth/refresh`, `/auth/logout` and `/me/sessions` (ID-3). The exam catalog has public and admin controllers (CT-1), and question drafts have an admin controller (CT-2).
 
 ## 4. Module architecture
 

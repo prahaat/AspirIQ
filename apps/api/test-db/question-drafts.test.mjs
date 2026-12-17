@@ -29,7 +29,7 @@ const disabledAuthorId = randomUUID();
 const noRoleId = randomUUID();
 const globalAuthorId = randomUUID();
 const roleId = randomUUID();
-const permissionId = randomUUID();
+let permissionId;
 const code = `DRAFT_${randomUUID().replaceAll("-", "").toUpperCase()}`;
 const draft = {
   content: {
@@ -60,10 +60,11 @@ before(async () => {
     roleId,
     code,
   ]);
-  await pool.query(
-    "INSERT INTO permission (id, code) VALUES ($1, 'question.author')",
-    [permissionId],
+  // Migration 0009 seeds `question.author`; use that row, never delete it.
+  const seeded = await pool.query(
+    "SELECT id FROM permission WHERE code = 'question.author'",
   );
+  permissionId = seeded.rows[0].id;
   await pool.query(
     "INSERT INTO role_permission (role_id, permission_id) VALUES ($1, $2)",
     [roleId, permissionId],
@@ -94,7 +95,6 @@ after(async () => {
       roleId,
     ]);
     await pool.query("DELETE FROM role WHERE id = $1", [roleId]);
-    await pool.query("DELETE FROM permission WHERE id = $1", [permissionId]);
     await pool.query("DELETE FROM exam WHERE id IN ($1, $2)", [
       examId,
       otherExamId,

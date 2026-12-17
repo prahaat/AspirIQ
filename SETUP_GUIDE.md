@@ -117,6 +117,22 @@ curl localhost:3000/api/v1/exams/<examId>/curriculum
 
 A global grant (as above) covers every exam. For one exam only, set `scope_type = 'exam'` and `scope_id = '<examId>'` on the `user_role` row.
 
+### Author a question locally
+
+Question authoring needs an **exam-scoped** grant (global grants do not count). With the exam published as above and its topic ID from `GET /exams/<examId>/curriculum`:
+
+```bash
+psql "$DATABASE_URL" -c "INSERT INTO user_role (user_id, role_id, scope_type, scope_id)
+  SELECT i.user_id, r.id, 'exam', '<examId>' FROM user_identity i, role r
+  WHERE i.email = 'me@example.test' AND r.code = 'question_author'"
+curl -X POST localhost:3000/api/v1/admin/questions -H "$H" -H "$J" -d '{"examId":"<examId>","stableCode":"PHY.0001",
+  "content":{"stem":"Which particle has no charge?","options":[{"id":"a","text":"Proton"},{"id":"b","text":"Neutron"}]},
+  "answerKey":{"correctOptionId":"b"},"topicNodeId":"<topicId>"}'
+curl "localhost:3000/api/v1/admin/questions?examId=<examId>" -H "$H"
+```
+
+To edit, send `PATCH /admin/questions/<questionId>/draft` with the current `revision` and the full `content` and `answerKey`.
+
 ## 5. Web preview
 
 ```bash

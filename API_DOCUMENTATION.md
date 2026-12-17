@@ -41,6 +41,10 @@
 | PATCH | `/admin/exams/{examId}/versions/{version}/nodes/{nodeId}` | Bearer; `exam.configure` | `200 {"data":{node}}`; `404`; `409`; `422` | Body: any of `{"name","sortOrder"}`. Nodes cannot be moved |
 | DELETE | `/admin/exams/{examId}/versions/{version}/nodes/{nodeId}` | Bearer; `exam.configure` | `204`; `404`; `409 node-has-children` or `version-published` | Leaf nodes only |
 | POST | `/admin/exams/{examId}/versions/{version}/publish` | Bearer; `exam.publish` | `200` version view; `404`; `409 version-published`; `422` (missing `questionTypes` or no subject) | Makes the version immutable and the exam `active`. Recorded in `audit_event` |
+| GET | `/admin/questions?examId=&topicNodeId=` | Bearer; exam-scoped `question.author` | `200 {"data":[{"id","stableCode","versionId","revision","status","topicNodeId","stem","updatedAt"}]}`; `404`; `422` | Newest 100 by last edit. **No answer keys** |
+| POST | `/admin/questions` | Bearer; exam-scoped `question.author` | `201` draft view; `404`; `409 code-taken`; `422` (incl. `topicNodeId` `not-a-topic`) | Body `{"examId","stableCode","content":{"stem","options":[{"id","text"}]},"answerKey":{"correctOptionId"},"topicNodeId"?}`. 2–10 options; stem ≤ 10,000 and option text ≤ 2,000 characters; option IDs `[A-Za-z0-9_-]{1,16}` |
+| GET | `/admin/questions/{questionId}` | Bearer; exam-scoped `question.author` | `200 {"data":{"id","examId","stableCode","versionId","version","revision","status","type","topicNodeId","content","answerKey","createdAt","updatedAt"}}`; `404` | The "draft view". Includes the answer key, so authors only |
+| PATCH | `/admin/questions/{questionId}/draft` | Bearer; exam-scoped `question.author` | `200` draft view; `404`; `409 revision-conflict`; `422` | Body `{"revision","content","answerKey","topicNodeId"?}` replaces content and key when `revision` matches. `topicNodeId`: omitted keeps it, `null` clears it |
 
 Every "Bearer" endpoint answers `404` unless `AUTH_ENABLED=true`. Exam admin routes treat an exam outside your grants exactly like an unknown exam (`404`). Grants are given by SQL for now (see [`SETUP_GUIDE.md`](SETUP_GUIDE.md)); AZ-2 adds endpoints.
 
@@ -70,11 +74,11 @@ Default codes by status (`src/platform/http-exception.filter.ts`, per [`docs/api
 | 503 | `service-unavailable` | The service is temporarily unavailable. Try again later. |
 | other 5xx | `internal-error` | The request could not be completed. |
 
-Endpoints that need a more specific code (for example `invalid-refresh-token`, or the exam catalog's `409` codes `code-taken`, `draft-exists`, `version-published`, `node-code-taken`, `node-has-children`, `node-limit`) throw `ApiError(status, code, safeMessage, details?)` from `src/platform/api-error.ts`; `details` is a list of `{field, issue}`. Messages are fixed strings and never echo request data or exception text. `/health/ready` returned `internal-error` for 503 before #48; it now returns `service-unavailable`.
+Endpoints that need a more specific code (for example `invalid-refresh-token`, or the exam catalog's `409` codes `code-taken`, `draft-exists`, `version-published`, `node-code-taken`, `node-has-children`, `node-limit`; questions add `revision-conflict`) throw `ApiError(status, code, safeMessage, details?)` from `src/platform/api-error.ts`; `details` is a list of `{field, issue}`. Messages are fixed strings and never echo request data or exception text. `/health/ready` returned `internal-error` for 503 before #48; it now returns `service-unavailable`.
 
 ## Planned endpoints
 
-About 34 endpoints are specified but **not implemented**. They cover authentication, profile and sessions, catalog, tests and attempts, analytics, readiness, tutor, bookmarks, notifications, leaderboards, offline sync and administration. See [`docs/api/v1.md` §15.2](docs/api/v1.md#152-endpoint-inventory). Delivery order follows [`BACKLOG.md`](BACKLOG.md): the auth endpoints come first (ID-1 to ID-4), then admin content (CT-1 to CT-3), then tests and attempts (TS-1 to TS-3).
+About 32 endpoints are specified but **not implemented**. They cover authentication, profile and sessions, catalog, tests and attempts, analytics, readiness, tutor, bookmarks, notifications, leaderboards, offline sync and administration. See [`docs/api/v1.md` §15.2](docs/api/v1.md#152-endpoint-inventory). Delivery order follows [`BACKLOG.md`](BACKLOG.md): the auth endpoints come first (ID-1 to ID-4), then admin content (CT-1 to CT-3), then tests and attempts (TS-1 to TS-3).
 
 ## Internal services awaiting endpoints
 
@@ -85,7 +89,6 @@ These are implemented and tested but not reachable over HTTP. See [`SYSTEM_DESIG
 | `Registration.createPending` | `apps/api/src/features/identity/registration.ts` | `POST /auth/register` |
 | `EmailVerification.issue/reissue/verify` | `apps/api/src/features/identity/email-verification.ts` | `POST /auth/verify-email` (to be added to the contract) |
 | `PasswordAuthentication.createSession` | `apps/api/src/features/identity/password-authentication.ts` | `POST /auth/login` |
-| `QuestionDraftRepository.create/update` | `apps/api/src/features/question-bank/question-drafts.ts` | `POST /admin/questions`, `PATCH /admin/questions/{id}/draft` |
 
 ## Rules for changing the API
 
