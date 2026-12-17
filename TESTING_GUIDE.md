@@ -7,8 +7,8 @@ Requirement-to-test traceability lives in [`docs/testing/test-map.md`](docs/test
 | Part | Command (from the part's folder) | Count at `e20bedb` |
 |---|---|---|
 | API format, lint, build | `npm run format:check && npm run lint && npm run build` | — |
-| API unit | `npm test` | 120 tests; gate ≥ 80% executed lines over loaded `dist` files (92.3% measured) |
-| API database integration | `npm run db:migrate && npm run test:db` with `DATABASE_URL` set to an `aspiriq_test_*` database | 49 tests; files run one at a time (`--test-concurrency=1`) because they share one database and some tests change shared seed rows |
+| API unit | `npm test` | 130 tests; gate ≥ 80% executed lines over loaded `dist` files (93.1% measured) |
+| API database integration | `npm run db:migrate && npm run test:db` with `DATABASE_URL` set to an `aspiriq_test_*` database | 52 tests; files run one at a time (`--test-concurrency=1`) because they share one database and some tests change shared seed rows |
 | Web | `npm run lint && npm run typecheck && npm test && npm run build` | 22 tests |
 | Mobile | `npm run format:check && npm run lint && npm run typecheck && npm test && npx expo install --check && npx expo export --platform android` | 30 tests |
 | Doc links | `python pipeline/check_docs.py` (repo root; checks tracked files) | — |

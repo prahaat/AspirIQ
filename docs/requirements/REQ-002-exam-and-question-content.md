@@ -1,6 +1,6 @@
 # REQ-002 — Exam and Question Content
 
-**Status:** Proposed; AC-1 partly implemented for development (CT-1, #55: exam and curriculum configuration, publish, public catalog)  
+**Status:** Proposed; AC-1 partly implemented for development (CT-1, #55: exam and curriculum configuration, publish, public catalog); AC-2 partly (CT-2, #57: single-choice draft API with taxonomy mapping)  
 **Priority:** Must  
 **Actor:** Exam-scoped content author, reviewer, publisher  
 **Reason:** Administrators need to manage licensed, accurate exam structures and question versions without exam-specific code for already-supported capabilities.

@@ -123,7 +123,7 @@
 
 ### Feature E2.F3 — Authorization and audit
 
-**Story AZ-1 — Done for development (#56):** *As a super administrator, I want privileged actions audited.* (US-09, REQ-008 AC-3)
+**Story AZ-1 — Done for development (#56, merged):** *As a super administrator, I want privileged actions audited.* (US-09, REQ-008 AC-3)
 - **Tasks:** append-only `audit_event` table; audit writer used in same transaction; redaction rules; tests asserting no secrets. · **P1 · M · Medium · 2 d**
 - **Delivered (#56):** migration 0008 `audit_event` (append-only by trigger, including `TRUNCATE`; no foreign key to users so the trail outlives account erasure; 4 KB details cap); `recordAudit(client, event)` in `src/platform/audit.ts` on the caller's transaction with the request's correlation ID; redaction of secret-looking keys plus size, depth and length bounds; events for every exam administration change, question draft create/update and the `student` role grant at email verification; unit and DB tests including rollback (a failed publish leaves no event) and a no-credentials scan.
 - **Follow-ups:** `GET /admin/audit-events` with an `audit.read` permission; audit for future role grants/revocations (AZ-2), question review/publish (CT-3) and user disablement; security events such as refresh-token reuse; retention period (E0 privacy decision); restricting the runtime DB role to `INSERT` only on `audit_event` (AZ-3).
@@ -146,6 +146,10 @@
 **Story CT-2:** *As an author, I want to create and edit single-choice question drafts through the admin API.*
 - **AC:** Existing repository exposed via `POST /admin/questions`, `PATCH /admin/questions/{id}/draft`; actor from auth only; topic mapping to `exam_node`; answer key never returned to students.
 - **Tasks:** controllers, DTO validation, taxonomy mapping migration, audit events. · **Dependencies:** ID-2, AZ-1, CT-1 · **P1 · M · Medium · 3 d**
+- **Status:** Done for development (#57; admin routes need `AUTH_ENABLED`).
+- **Delivered (#57):** migration 0009 (seeded `question.author` permission and `question_author` role; optional `question_version.topic_node_id` with a trigger that keeps it inside the question's exam); `/admin/questions` list (no keys), create, read (with key, authors only) and revision-checked edit; topics must be `topic` nodes of the exam's newest published curriculum; strict input bounds; stable codes unique per exam (409); audited; unit, contract and DB tests including cross-exam topics and outsiders.
+- **Decisions to confirm:** one topic per question; only `topic` nodes (not chapters or subjects); topics come from the newest published curriculum, so a draft mapped to an older version stays mapped until edited; the list shows the newest 100 (pagination with CT-4).
+- **Follow-ups:** pagination and search (CT-4); re-mapping drafts when a new curriculum version is published; explanations and assets (later CT stories); stem/option rich text and media policy.
 
 **Story CT-3:** *As a reviewer, I want to approve drafts independently and publish them.* (US-07, REQ-002 AC-4)
 - **Tasks:** extend `question_version.status` (`in_review`, `published`, `retired`) via new migration; immutability trigger; separation of duties; publish endpoint. · **P1 · L · High · 4 d**

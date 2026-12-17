@@ -1,6 +1,6 @@
 # AspirIQ Database Design
 
-**Status:** As-built schema from migrations `0001`–`0008` (0007 for CT-1, 0008 for AZ-1). The full target model (tests, attempts, results, learning, quality, offline, notifications, plans, gamification, audit) is in [`docs/02-system-architecture-and-data.md` §10–11](docs/02-system-architecture-and-data.md#10-database-er-diagram) and is **not yet built**.
+**Status:** As-built schema from migrations `0001`–`0009` (0007 for CT-1, 0008 for AZ-1, 0009 for CT-2). The full target model (tests, attempts, results, learning, quality, offline, notifications, plans, gamification, audit) is in [`docs/02-system-architecture-and-data.md` §10–11](docs/02-system-architecture-and-data.md#10-database-er-diagram) and is **not yet built**.
 
 ## 1. Platform and conventions
 
@@ -98,6 +98,10 @@ Seeds permissions `exam.configure` and `exam.publish` and roles `exam_administra
 
 `audit_event`: `occurred_at` (`clock_timestamp()`), `actor_user_id` (no foreign key, so events outlive account erasure), `action` (dotted lower-case, e.g. `exam.version.published`), `resource_type`, `resource_id`, `scope_type` (`global` or `exam`) with `scope_id`, `request_id` (the correlation ID), `details_json` (object, at most 4 KB). Indexed by resource, actor and scope. Triggers reject `UPDATE`, `DELETE` and `TRUNCATE` (append-only). Written only through `recordAudit` (`src/platform/audit.ts`) inside the transaction of the change.
 
+### 3.9 Question topic mapping (`0009_question_topic_mapping.sql`)
+
+Seeds the `question.author` permission and the `question_author` role (idempotent, not granted). Adds nullable `question_version.topic_node_id` → `exam_node(id)` with a partial index, and the trigger `question_version_topic_exam` that refuses a node whose exam differs from the question's exam (`23514`). The API further requires a `topic` node of the newest published curriculum.
+
 ## 4. Sensitive data in the schema
 
 | Column | Classification | Handling |
@@ -116,7 +120,7 @@ Full inventory: [`docs/privacy.md`](docs/privacy.md).
 |---|---|
 | Identity, RBAC | Yes (seeded `student`, `exam_administrator`, `exam_publisher`; no audit) |
 | Exam catalog | Yes, with admin and public API (CT-1); no papers/PYQ tables |
-| Question bank | Drafts only; no options/explanations/assets/node mapping tables, no publication |
+| Question bank | Drafts with one topic mapping and an admin API (CT-2); options in JSONB; no explanations/assets, no publication |
 | Tests, attempts, results | No |
 | Learning (bookmarks, analytics, readiness) | No |
 | Quality, reports, audit | Audit only (`audit_event`, AZ-1); no quality or reports |
