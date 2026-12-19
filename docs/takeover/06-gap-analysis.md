@@ -10,7 +10,7 @@ Severity: **Critical** blocks the first real-user release · **High** must be cl
 | FG-2 | No sign-in, sign-out, password reset, session list/revoke | Critical | ID-1–ID-4 |
 | FG-3 | No server-generated tests, attempts, scoring or results; the student loop is preview-only | Critical | TS-1–TS-4 |
 | FG-10 | Exam and curriculum configuration had no API | High | CT-1 (implemented for development #55) |
-| FG-4 | Questions can only be drafted (single-choice); no review, publish, other types, imports or PYQs. Draft API and topic mapping done for development (CT-2, #57) | Critical | CT-3–CT-7 |
+| FG-4 | Single-choice questions only; no other types, imports or PYQs. Draft API and topic mapping (CT-2, #57) and review/publication (CT-3, #59) done for development; no admin screens | Critical | CT-4–CT-7 |
 | FG-5 | No admin UI for exams or questions (Iteration 1 scope) | High | CT-4 |
 | FG-6 | No reviewed or licensed NEET content exists | Critical | E0-3 |
 | FG-7 | Web and mobile have no API client, auth screens or navigation for accounts | High | TS-4, MB-1, MB-2 |

@@ -5,6 +5,7 @@ All notable changes to AspirIQ. The format follows [Keep a Changelog](https://ke
 ## [Unreleased]
 
 ### Changed
+- API: `GET /admin/questions` and `GET /admin/questions/{id}` also allow exam-scoped reviewers and publishers, and the list takes a `status` filter; editing a question that is not a draft answers `409 invalid-status` (#59).
 - API: `FieldReader` and `isUuid` moved to `src/platform/request-body.ts` for reuse (#57).
 - API: exam publication is now recorded in `audit_event` instead of a log line (#56).
 - API: the strict request-body helpers (`readBody`, `validationError`) moved from the auth controller to `src/platform/request-body.ts` so features share them (#55).
@@ -19,6 +20,7 @@ All notable changes to AspirIQ. The format follows [Keep a Changelog](https://ke
 - Mobile: Expo SDK 58 patch releases (expo 58.1.2, expo-file-system 58.0.17, expo-secure-store 58.0.4, expo-status-bar 58.0.6, react-native 0.88.2) so CI's `expo install --check` passes (#43); then expo 58.1.3, expo-file-system 58.0.18, expo-sqlite 58.0.19 (#44); then expo 58.1.4 (#58).
 
 ### Added
+- API: question review and publication (#59, backlog CT-3), behind `AUTH_ENABLED` (development only). Migration `0010` adds statuses `in_review`, `approved`, `published`, `retired`, the append-only `question_review` table, a trigger that freezes non-draft content and enforces the transitions, and the roles `question_reviewer` and `question_publisher`. New routes `submit`, `withdraw`, `reviews` (GET and POST), `publish` and `retire` under `/admin/questions/{id}`; reviewers cannot review their own work; every step is audited.
 - API: question drafts admin API (#57, backlog CT-2), behind `AUTH_ENABLED` (development only). `GET /admin/questions` (no answer keys), `POST /admin/questions`, `GET /admin/questions/{id}` and revision-checked `PATCH /admin/questions/{id}/draft`, for exam-scoped `question.author` grants. Optional mapping to a published curriculum topic. Migration `0009` seeds the `question_author` role and adds `question_version.topic_node_id`.
 - API: append-only audit trail (#56, backlog AZ-1). Migration `0008` adds `audit_event` (update, delete and truncate blocked). `recordAudit` writes in the same transaction as the change, with the request's correlation ID and redacted details. Exam administration, question draft create/update and the `student` role grant at verification are audited.
 - API: exam catalog (#55, backlog CT-1). Public `GET /exams`, `GET /exams/{examId}` and `GET /exams/{examId}/curriculum` serve the newest published version of each active exam. Behind `AUTH_ENABLED` (development only), `/admin/exams` creates exams, starts draft versions, edits curricula (subject → chapter → topic) and publishes, checked against global or exam-scoped `exam.configure` / `exam.publish` grants. Migration `0007` seeds those permissions and the `exam_administrator` and `exam_publisher` roles. Capability registry stub for ADR 0002.
