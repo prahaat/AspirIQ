@@ -1,6 +1,6 @@
 # AspirIQ Database Design
 
-**Status:** As-built schema from migrations `0001`–`0009` (0007 for CT-1, 0008 for AZ-1, 0009 for CT-2). The full target model (tests, attempts, results, learning, quality, offline, notifications, plans, gamification, audit) is in [`docs/02-system-architecture-and-data.md` §10–11](docs/02-system-architecture-and-data.md#10-database-er-diagram) and is **not yet built**.
+**Status:** As-built schema from migrations `0001`–`0010` (0007 for CT-1, 0008 for AZ-1, 0009 for CT-2, 0010 for CT-3). The full target model (tests, attempts, results, learning, quality, offline, notifications, plans, gamification, audit) is in [`docs/02-system-architecture-and-data.md` §10–11](docs/02-system-architecture-and-data.md#10-database-er-diagram) and is **not yet built**.
 
 ## 1. Platform and conventions
 
@@ -74,7 +74,7 @@ No roles or permissions are seeded. Activation expects a `student` role and the 
 | `question_version` | `id`, `question_id`, `version`, `revision`, `type_id`, `status`, `stem`, `options_json`, `created_by`, timestamps | `type_id = 'single-choice'` and `status = 'draft'` only; unique `(question_id, version)`; `options_json` must be an array; index on `created_by` |
 | `question_answer_key` | `question_version_id` (PK), `answer_json` | Separate table so it can later be granted only to scoring/review roles |
 
-`revision` supports optimistic concurrency for draft edits. Later migrations must widen `type_id` and `status` and add publication immutability, taxonomy mapping (`question_node`), explanations, assets and provenance as in the target design.
+`revision` supports optimistic concurrency for draft edits. Migration 0010 widened `status` and added publication immutability (§3.10); later migrations must widen `type_id` and add taxonomy mapping (`question_node`), explanations, assets and provenance as in the target design.
 
 ### 3.4 Email verification (`0004_email_verification.sql`)
 
@@ -101,6 +101,14 @@ Seeds permissions `exam.configure` and `exam.publish` and roles `exam_administra
 ### 3.9 Question topic mapping (`0009_question_topic_mapping.sql`)
 
 Seeds the `question.author` permission and the `question_author` role (idempotent, not granted). Adds nullable `question_version.topic_node_id` → `exam_node(id)` with a partial index, and the trigger `question_version_topic_exam` that refuses a node whose exam differs from the question's exam (`23514`). The API further requires a `topic` node of the newest published curriculum.
+
+### 3.10 Question review and publication (`0010_question_review_publish.sql`)
+
+Seeds the permissions `question.review`, `question.publish`, `question.retire` and the roles `question_reviewer` (review) and `question_publisher` (publish, retire), idempotent and not granted. `question_version.status` widens to `draft`, `in_review`, `approved`, `published`, `retired`, with new columns `updated_by`, `submitted_by`/`submitted_at`, `published_by`/`published_at` and `retired_at`, plus checks that those fields match the status. A partial unique index allows one `published` version per question.
+
+`question_review`: `question_version_id`, `revision` (the revision reviewed), `reviewer_id`, `decision` (`approved` or `rejected`), `reason` (1–2,000 characters), `created_at`. Append-only by trigger.
+
+Trigger `question_version_lifecycle`: new versions start as `draft`; only drafts can be deleted; outside `draft`, content, answer key reference, type, revision and identity cannot change; the only transitions are `draft → in_review`, `in_review → draft | approved`, `approved → draft | published`, `published → retired`; publication fields never change once set, and retired rows are fully immutable. Trigger `question_answer_key_draft_only` lets an answer key change only while its version is a draft.
 
 ## 4. Sensitive data in the schema
 

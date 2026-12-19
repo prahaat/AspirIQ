@@ -2,6 +2,7 @@ import {
   Body,
   Controller,
   Get,
+  HttpCode,
   Param,
   Patch,
   Post,
@@ -41,6 +42,49 @@ import type {
   SingleChoiceContent,
 } from "./single-choice";
 import { validateSingleChoiceQuestion } from "./single-choice";
+import {
+  QuestionWorkflow,
+  QuestionWorkflowError,
+  type ReviewRecord,
+  type WorkflowReceipt,
+} from "./question-workflow";
+
+const STATUSES = ["draft", "in_review", "approved", "published", "retired"];
+const MAX_REASON_CHARS = 2000;
+
+const WORKFLOW_MESSAGES: Readonly<Record<string, string>> = {
+  "revision-conflict":
+    "The question changed since you loaded it. Reload and try again.",
+  "invalid-status": "The question is not in a state that allows this.",
+  "self-review": "You cannot review a question you wrote, edited or submitted.",
+  "already-published": "Another version of this question is already published.",
+};
+
+function receiptView(receipt: WorkflowReceipt) {
+  return {
+    id: receipt.questionId,
+    versionId: receipt.versionId,
+    version: receipt.version,
+    revision: receipt.revision,
+    status: receipt.status,
+  };
+}
+
+function readRevision(
+  fields: Record<string, unknown>,
+  issues: ErrorDetail[],
+): number {
+  const revision = fields.revision;
+  if (
+    typeof revision !== "number" ||
+    !Number.isSafeInteger(revision) ||
+    revision < 1
+  ) {
+    issues.push({ field: "revision", issue: "invalid" });
+    return 0;
+  }
+  return revision;
+}
 
 export const STABLE_CODE = /^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$/;
 const OPTION_ID = /^[A-Za-z0-9_-]{1,16}$/;
@@ -204,6 +248,14 @@ async function mapped<T>(work: () => Promise<T>): Promise<T> {
         "A question with this code already exists in this exam.",
       );
     }
+    if (error instanceof QuestionWorkflowError) {
+      throw new ApiError(
+        409,
+        error.reason,
+        WORKFLOW_MESSAGES[error.reason] ?? "The request conflicts.",
+        error.status ? [{ field: "status", issue: error.status }] : undefined,
+      );
+    }
     if (error instanceof QuestionTopicError) {
       throw validationError([{ field: "topicNodeId", issue: "not-a-topic" }]);
     }
@@ -241,9 +293,11 @@ export function draftView(view: QuestionDraftView) {
 @Controller("admin/questions")
 export class AdminQuestionsController {
   private readonly drafts: QuestionDraftRepository;
+  private readonly workflow: QuestionWorkflow;
 
-  constructor(drafts: QuestionDraftRepository) {
+  constructor(drafts: QuestionDraftRepository, workflow: QuestionWorkflow) {
     this.drafts = drafts;
+    this.workflow = workflow;
   }
 
   @Get()
@@ -266,7 +320,7 @@ export class AdminQuestionsController {
     >;
   }> {
     const actor = actorId(request);
-    const fields = readBody(query, ["examId", "topicNodeId"]);
+    const fields = readBody(query, ["examId", "topicNodeId", "status"]);
     const issues: ErrorDetail[] = [];
     if (!isUuid(fields.examId))
       issues.push({ field: "examId", issue: "invalid" });
@@ -274,12 +328,20 @@ export class AdminQuestionsController {
     if (topic !== undefined && !isUuid(topic)) {
       issues.push({ field: "topicNodeId", issue: "invalid" });
     }
+    const status = fields.status;
+    if (
+      status !== undefined &&
+      (typeof status !== "string" || !STATUSES.includes(status))
+    ) {
+      issues.push({ field: "status", issue: "invalid" });
+    }
     if (issues.length > 0) throw validationError(issues);
     const rows = await mapped(() =>
       this.drafts.list(
         actor,
         fields.examId as string,
         (topic as string | undefined) ?? null,
+        (status as string | undefined) ?? null,
       ),
     );
     return {
@@ -383,7 +445,16 @@ export class AdminQuestionsController {
     if (issues.length > 0) throw validationError(issues.slice(0, 10));
     if (!isUuid(questionId)) throw notFound();
     const versionId = await this.drafts.draftVersionId(questionId);
-    if (!versionId) throw notFound();
+    if (!versionId) {
+      // No draft: say why to someone who may see the question, else 404.
+      const current = await mapped(() => this.drafts.get(actor, questionId));
+      throw new ApiError(
+        409,
+        "invalid-status",
+        WORKFLOW_MESSAGES["invalid-status"] ?? "The request conflicts.",
+        [{ field: "status", issue: current.status }],
+      );
+    }
     await mapped(() =>
       this.drafts.update(actor, versionId, revision as number, {
         ...draft,
@@ -392,6 +463,148 @@ export class AdminQuestionsController {
     );
     return {
       data: draftView(await mapped(() => this.drafts.get(actor, questionId))),
+    };
+  }
+
+  @Post(":questionId/submit")
+  @HttpCode(200)
+  @ApiOperation({ summary: "Send the current draft revision for review" })
+  @ApiOkResponse({ description: "Now in_review" })
+  @ApiConflictResponse({ description: "revision-conflict or invalid-status" })
+  async submit(
+    @Req() request: ActorRequest,
+    @Param("questionId") questionId: string,
+    @Body() body: unknown,
+  ) {
+    const actor = actorId(request);
+    const issues: ErrorDetail[] = [];
+    const revision = readRevision(readBody(body, ["revision"]), issues);
+    if (issues.length > 0) throw validationError(issues);
+    if (!isUuid(questionId)) throw notFound();
+    const receipt = await mapped(() =>
+      this.workflow.submit(actor, questionId, revision),
+    );
+    return { data: receiptView(receipt) };
+  }
+
+  @Post(":questionId/withdraw")
+  @HttpCode(200)
+  @ApiOperation({
+    summary: "Take a submitted or approved version back to draft",
+  })
+  @ApiOkResponse({ description: "Back to draft" })
+  @ApiConflictResponse({ description: "invalid-status" })
+  async withdraw(
+    @Req() request: ActorRequest,
+    @Param("questionId") questionId: string,
+    @Body() body: unknown,
+  ) {
+    const actor = actorId(request);
+    readBody(body ?? {}, []);
+    if (!isUuid(questionId)) throw notFound();
+    return {
+      data: receiptView(
+        await mapped(() => this.workflow.withdraw(actor, questionId)),
+      ),
+    };
+  }
+
+  @Get(":questionId/reviews")
+  @ApiOperation({ summary: "Review history of the newest version" })
+  @ApiOkResponse({ description: "Reviews, oldest first" })
+  async listReviews(
+    @Req() request: ActorRequest,
+    @Param("questionId") questionId: string,
+  ) {
+    const actor = actorId(request);
+    if (!isUuid(questionId)) throw notFound();
+    const reviews = await mapped(() =>
+      this.workflow.reviews(actor, questionId),
+    );
+    return {
+      data: reviews.map((review: ReviewRecord) => ({
+        ...review,
+        createdAt: review.createdAt.toISOString(),
+      })),
+    };
+  }
+
+  @Post(":questionId/reviews")
+  @ApiOperation({
+    summary: "Approve or reject the submitted revision (not your own)",
+  })
+  @ApiCreatedResponse({ description: "Review recorded; status changed" })
+  @ApiConflictResponse({
+    description: "revision-conflict, invalid-status or self-review",
+  })
+  @ApiUnprocessableEntityResponse({ description: "validation-error" })
+  async review(
+    @Req() request: ActorRequest,
+    @Param("questionId") questionId: string,
+    @Body() body: unknown,
+  ) {
+    const actor = actorId(request);
+    const fields = readBody(body, ["revision", "decision", "reason"]);
+    const issues: ErrorDetail[] = [];
+    const revision = readRevision(fields, issues);
+    const decision = fields.decision;
+    if (decision !== "approved" && decision !== "rejected") {
+      issues.push({ field: "decision", issue: "invalid" });
+    }
+    const reason = text(fields.reason, MAX_REASON_CHARS, "reason", issues);
+    if (issues.length > 0) throw validationError(issues);
+    if (!isUuid(questionId)) throw notFound();
+    const receipt = await mapped(() =>
+      this.workflow.review(
+        actor,
+        questionId,
+        revision,
+        decision as "approved" | "rejected",
+        reason.trim(),
+      ),
+    );
+    return { data: { ...receiptView(receipt), reviewId: receipt.reviewId } };
+  }
+
+  @Post(":questionId/publish")
+  @HttpCode(200)
+  @ApiOperation({
+    summary: "Publish the approved version; it becomes immutable",
+  })
+  @ApiOkResponse({ description: "Published" })
+  @ApiConflictResponse({ description: "invalid-status or already-published" })
+  async publish(
+    @Req() request: ActorRequest,
+    @Param("questionId") questionId: string,
+    @Body() body: unknown,
+  ) {
+    const actor = actorId(request);
+    readBody(body ?? {}, []);
+    if (!isUuid(questionId)) throw notFound();
+    return {
+      data: receiptView(
+        await mapped(() => this.workflow.publish(actor, questionId)),
+      ),
+    };
+  }
+
+  @Post(":questionId/retire")
+  @HttpCode(200)
+  @ApiOperation({ summary: "Retire the published version from future tests" })
+  @ApiOkResponse({ description: "Retired" })
+  @ApiConflictResponse({ description: "invalid-status" })
+  async retire(
+    @Req() request: ActorRequest,
+    @Param("questionId") questionId: string,
+    @Body() body: unknown,
+  ) {
+    const actor = actorId(request);
+    readBody(body ?? {}, []);
+    if (!isUuid(questionId)) throw notFound();
+    return {
+      data: receiptView(
+        await mapped(() => this.workflow.retire(actor, questionId)),
+      ),
     };
   }
 }

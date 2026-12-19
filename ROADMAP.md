@@ -17,7 +17,7 @@ Dates are not committed. Estimates are in engineer-days for one engineer and exc
 |---|---|---|
 | Identity | ID-1 register/verify, ID-2 sign-in, ID-3 sessions, ID-4 reset | ~14.5 d |
 | Authorization and audit | AZ-1 audit (done for development, #56, merged), AZ-2 grants, AZ-3 RLS and roles | ~7 d |
-| Content | CT-1 exam config (done for development, #55, merged), CT-2 draft API (done for development, #57), CT-3 review/publish, CT-4 admin UI | ~16 d |
+| Content | CT-1 exam config (done for development, #55, merged), CT-2 draft API (done for development, #57, merged), CT-3 review/publish (done for development, #59), CT-4 admin UI | ~16 d |
 | Test delivery | TS-1 generate, TS-2 attempts, TS-3 scoring/results, TS-4 web integration, TS-5 E2E | ~20 d |
 
 **Milestone M1:** a student signs up, takes a published single-choice NEET mock test, and sees a saved, server-scored result. An admin authors, reviews and publishes the questions. Real-user launch additionally needs E0 complete and licensed content.

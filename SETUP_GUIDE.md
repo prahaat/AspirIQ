@@ -133,6 +133,24 @@ curl "localhost:3000/api/v1/admin/questions?examId=<examId>" -H "$H"
 
 To edit, send `PATCH /admin/questions/<questionId>/draft` with the current `revision` and the full `content` and `answerKey`.
 
+### Review and publish a question locally
+
+A different user must review (the author cannot review their own version). Register and verify a second account, then grant it the reviewer and publisher roles for the exam:
+
+```bash
+psql "$DATABASE_URL" -c "INSERT INTO user_role (user_id, role_id, scope_type, scope_id)
+  SELECT i.user_id, r.id, 'exam', '<examId>' FROM user_identity i, role r
+  WHERE i.email = 'reviewer@example.test' AND r.code IN ('question_reviewer', 'question_publisher')"
+# As the author: submit the current revision
+curl -X POST localhost:3000/api/v1/admin/questions/<questionId>/submit -H "$H" -H "$J" -d '{"revision":1}'
+# As the reviewer ($R holds the reviewer's bearer header): approve, then publish
+curl -X POST localhost:3000/api/v1/admin/questions/<questionId>/reviews -H "$R" -H "$J" \
+  -d '{"revision":1,"decision":"approved","reason":"Checked against NCERT"}'
+curl -X POST localhost:3000/api/v1/admin/questions/<questionId>/publish -H "$R"
+```
+
+Published versions cannot be edited or deleted. `POST .../retire` takes a published question out of use.
+
 ## 5. Web preview
 
 ```bash
