@@ -254,7 +254,11 @@ test("unauthorized and missing drafts fail without mutation", async () => {
     ),
     QuestionDraftAccessError,
   );
-  assert.deepEqual(deniedUpdate.calls[2].params, ["author", "actual-exam"]);
+  assert.deepEqual(deniedUpdate.calls[2].params, [
+    "author",
+    "actual-exam",
+    ["question.author"],
+  ]);
   assert.equal(deniedUpdate.calls[1].sql.includes("FOR UPDATE"), false);
   assert.equal(deniedUpdate.calls.at(-1).sql, "ROLLBACK");
 });

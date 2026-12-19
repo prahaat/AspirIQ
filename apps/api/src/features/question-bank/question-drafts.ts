@@ -9,6 +9,7 @@ import {
 import {
   QuestionDraftAccessError,
   requireQuestionAuthorAccess,
+  requireQuestionPermission,
 } from "./question-author-access";
 
 interface DraftContent {
@@ -226,10 +227,11 @@ export class QuestionDraftRepository {
         revision: number;
       }>(
         `UPDATE question_version
-         SET stem = $1, options_json = $2::jsonb, revision = revision + 1, updated_at = now()
+         SET stem = $1, options_json = $2::jsonb, revision = revision + 1,
+             updated_at = now(), updated_by = $5
          WHERE id = $3 AND revision = $4 AND status = 'draft' AND type_id = 'single-choice'
          RETURNING question_id, revision`,
-        [stem, options, versionId, expectedRevision],
+        [stem, options, versionId, expectedRevision, actorId],
       );
       const row = version.rows[0];
       if (!row) throw new QuestionDraftConflictError();
@@ -277,7 +279,7 @@ export class QuestionDraftRepository {
     return result.rows[0]?.id ?? null;
   }
 
-  /** Reads a draft with its answer key for an author of that exam. */
+  /** Reads the newest version with its answer key for its authors, reviewers and publishers. */
   async get(actorId: string, questionId: string): Promise<QuestionDraftView> {
     return withTransaction(this.pool, async (client) => {
       const result = await client.query<{
@@ -309,7 +311,12 @@ export class QuestionDraftRepository {
       );
       const row = result.rows[0];
       if (!row) throw new QuestionDraftAccessError();
-      await requireQuestionAuthorAccess(client, actorId, row.examId);
+      // Reviewers and publishers must read what they approve or publish.
+      await requireQuestionPermission(client, actorId, row.examId, [
+        "question.author",
+        "question.review",
+        "question.publish",
+      ]);
       return {
         questionId: row.questionId,
         examId: row.examId,
@@ -327,14 +334,19 @@ export class QuestionDraftRepository {
     });
   }
 
-  /** The newest 100 questions of an exam (no answer keys) for its authors. */
+  /** The newest 100 questions of an exam (no answer keys), optionally by topic or status. */
   async list(
     actorId: string,
     examId: string,
     topicNodeId: string | null,
+    status: string | null = null,
   ): Promise<QuestionDraftSummary[]> {
     return withTransaction(this.pool, async (client) => {
-      await requireQuestionAuthorAccess(client, actorId, examId);
+      await requireQuestionPermission(client, actorId, examId, [
+        "question.author",
+        "question.review",
+        "question.publish",
+      ]);
       const result = await client.query<QuestionDraftSummary>(
         `SELECT * FROM (
            SELECT DISTINCT ON (q.id) q.id AS "questionId",
@@ -346,9 +358,10 @@ export class QuestionDraftRepository {
              AND ($2::uuid IS NULL OR v.topic_node_id = $2::uuid)
            ORDER BY q.id, v.version DESC
          ) latest
+         WHERE $3::text IS NULL OR status = $3::text
          ORDER BY "updatedAt" DESC, "questionId"
          LIMIT 100`,
-        [examId, topicNodeId],
+        [examId, topicNodeId, status],
       );
       return result.rows;
     });

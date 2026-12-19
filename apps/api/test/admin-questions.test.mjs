@@ -123,7 +123,7 @@ function fakePool(respond) {
 }
 
 const granted = (sql) =>
-  /question\.author/.test(sql) ? { rowCount: 1, rows: [{}] } : null;
+  /JOIN permission p/.test(sql) ? { rowCount: 1, rows: [{}] } : null;
 
 test("create checks the topic before inserting and maps duplicate codes", async () => {
   const badTopic = fakePool(
@@ -269,7 +269,7 @@ test("get checks the grant on the stored exam; list is scoped too", async () => 
   );
   const view = await new QuestionDraftRepository(fake.pool).get("u", QUESTION);
   assert.equal(view.answerKey.correctOptionId, "b");
-  const grant = fake.calls.find((call) => /question\.author/.test(call.sql));
+  const grant = fake.calls.find((call) => /JOIN permission p/.test(call.sql));
   assert.equal(grant.params[1], EXAM);
 
   const missing = fakePool(() => ({ rows: [] }));
@@ -293,7 +293,7 @@ test("get checks the grant on the stored exam; list is scoped too", async () => 
   );
   assert.equal(rows.length, 1);
   assert.match(listed.calls.at(-2).sql, /LIMIT 100/);
-  assert.deepEqual(listed.calls.at(-2).params, [EXAM, TOPIC]);
+  assert.deepEqual(listed.calls.at(-2).params, [EXAM, TOPIC, null]);
 
   const versions = fakePool(() => ({ rows: [{ id: "v9" }] }));
   assert.equal(
@@ -434,8 +434,19 @@ test("domain errors map to stable codes", async () => {
 
 test("update resolves the draft and maps revision conflicts", async () => {
   drafts.draftVersionId = async () => null;
+  drafts.get = async () => {
+    throw new QuestionDraftAccessError();
+  };
   const body = { revision: 1, content, answerKey };
   assert.equal((await call("PATCH", `/${QUESTION}/draft`, body)).status, 404);
+  drafts.get = async () => ({ ...view, status: "published" });
+  const locked = await call("PATCH", `/${QUESTION}/draft`, body);
+  assert.equal(locked.status, 409);
+  const lockedJson = await locked.json();
+  assert.equal(lockedJson.error.code, "invalid-status");
+  assert.deepEqual(lockedJson.error.details, [
+    { field: "status", issue: "published" },
+  ]);
   assert.equal((await call("PATCH", "/nope/draft", body)).status, 404);
   const invalid = await call("PATCH", `/${QUESTION}/draft`, {
     ...body,
