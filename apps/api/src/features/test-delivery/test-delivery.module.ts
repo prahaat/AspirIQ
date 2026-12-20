@@ -2,17 +2,28 @@ import { Module } from "@nestjs/common";
 import { Database } from "../../platform/database";
 import { IdentityModule } from "../identity/identity.module";
 import { AdminTestTemplatesController } from "./admin-test-templates.controller";
+import { Attempts } from "./attempts";
+import { AttemptsController } from "./attempts.controller";
 import { TestGenerator } from "./test-generation";
 import { TestTemplates } from "./test-templates";
 import { TestsController } from "./tests.controller";
 
 @Module({
   imports: [IdentityModule],
-  controllers: [AdminTestTemplatesController, TestsController],
+  controllers: [
+    AdminTestTemplatesController,
+    TestsController,
+    AttemptsController,
+  ],
   providers: [
     {
       provide: TestTemplates,
       useFactory: (db: Database) => new TestTemplates(db.pool),
+      inject: [Database],
+    },
+    {
+      provide: Attempts,
+      useFactory: (db: Database) => new Attempts(db.pool),
       inject: [Database],
     },
     {
@@ -21,6 +32,6 @@ import { TestsController } from "./tests.controller";
       inject: [Database],
     },
   ],
-  exports: [TestTemplates, TestGenerator],
+  exports: [TestTemplates, TestGenerator, Attempts],
 })
 export class TestDeliveryModule {}

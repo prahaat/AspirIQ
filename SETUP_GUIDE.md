@@ -166,6 +166,17 @@ curl localhost:3000/api/v1/tests/<testId> -H "$H"
 
 If there are not enough published questions, the API answers `409 insufficient-questions` and says how many each subject has.
 
+Start the attempt and save an answer (send the same `Idempotency-Key` again if the request times out):
+
+```bash
+curl -X POST localhost:3000/api/v1/tests/<testId>/attempts -H "$H"
+curl -X PUT localhost:3000/api/v1/attempts/<attemptId>/responses/<questionVersionId> -H "$H" -H "$J" \
+  -H "Idempotency-Key: save-0001" -d '{"expectedRevision":0,"answer":{"selectedOptionId":"b"},"markedForReview":false}'
+curl localhost:3000/api/v1/attempts/<attemptId> -H "$H"
+```
+
+The deadline is the start time plus the test's duration (placeholder rule: no pause, one attempt per test).
+
 ## 5. Web preview
 
 ```bash
