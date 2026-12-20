@@ -1,7 +1,7 @@
 # Session Handover Report
 
 **Session:** 2026-12-12 to 2026-12-19, Sprint 1, Iteration 1 identity, exam configuration, audit and the question content path (Claude, requested by Prabhi)
-**PRs:** #45–#58 merged (Sprint 1 platform, ID-1, ID-2, ID-3, CT-1, AZ-1, CT-2, the Expo 58.1.4 bump and docs PRs). #59 (`feat/ct3-review-publish`, CT-3) open.
+**PRs:** #45–#59 merged (Sprint 1 platform, ID-1, ID-2, ID-3, CT-1, AZ-1, CT-2, the Expo 58.1.4 bump, CT-3 and docs PRs). #60 (`feat/ts1-test-generation`, TS-1) open.
 **Overwrite this file at the end of every session.**
 
 ## Session Summary
@@ -13,7 +13,12 @@
 - **AZ-1** (#56, owner said "go ahead with next" on 2026-12-16; the recommended story was taken): migration 0008 `audit_event`, append-only by trigger (update, delete, truncate). `recordAudit` in `src/platform/audit.ts` writes on the caller's transaction with the correlation ID (new `AsyncLocalStorage` in the request-context middleware) and redacted details. Audited: all exam administration changes, question draft create/update, the `student` role grant at verification. The CT-1 publish log line was replaced by the audit row. Merged 2026-12-17.
 - **CT-2** (#57, merged 2026-12-19; started after Prabhi confirmed #56 was merged): migration 0009 seeds `question.author` / `question_author` and adds `question_version.topic_node_id` (trigger keeps it in the question's exam). `/admin/questions`: list (no keys), create, read (with key), revision-checked `PATCH .../draft`. Topics must be `topic` nodes of the newest published curriculum. `FieldReader`/`isUuid` moved to `src/platform/request-body.ts`. The old question-drafts DB test now uses the seeded permission.
 - **#58** Expo 58.1.4 patch bump so mobile CI's `expo install --check` passed again (merged).
-- **CT-3** (#59, started after Prabhi said "Merged. Go ahead with next backlog" on 2026-12-19): migration 0010 seeds `question.review`/`question.publish`/`question.retire` and roles `question_reviewer`/`question_publisher`; statuses `draft → in_review → approved → published → retired`; append-only `question_review`; a lifecycle trigger freezes non-draft content and enforces transitions. `QuestionWorkflow` with routes `submit`, `withdraw`, `reviews` (GET/POST), `publish`, `retire`; self-review refused; audited. Reviewers and publishers can read questions; the list has a `status` filter.
+- **CT-3** (#59, merged 2026-12-19; started after Prabhi said "Merged. Go ahead with next backlog" on 2026-12-19): migration 0010 seeds `question.review`/`question.publish`/`question.retire` and roles `question_reviewer`/`question_publisher`; statuses `draft → in_review → approved → published → retired`; append-only `question_review`; a lifecycle trigger freezes non-draft content and enforces transitions. `QuestionWorkflow` with routes `submit`, `withdraw`, `reviews` (GET/POST), `publish`, `retire`; self-review refused; audited. Reviewers and publishers can read questions; the list has a `status` filter.
+- **TS-1** (#60, started after Prabhi said "Merged. Go ahead with next backlog" again on 2026-12-19): migration 0011 adds versioned test templates (immutable once published) and append-only test snapshots that may hold only published questions. `/admin/test-templates` create/edit/new draft/publish (exam permissions; sections checked against the published curriculum's subjects). Students: `GET /test-templates`, `POST /tests` (seeded reproducible selection by subject, `Idempotency-Key`, `409 insufficient-questions`), `GET /tests/{id}` (owner only, no keys). ADR 0003 gained an implementation-status note.
+
+## Files Modified (TS-1, #60)
+- **Created:** `apps/api/migrations/0011_test_generation.sql`, `src/features/test-delivery/` (`template-input.ts`, `test-templates.ts`, `test-generation.ts`, `delivery-errors.ts`, `admin-test-templates.controller.ts`, `tests.controller.ts`, `test-delivery.module.ts`, `feature.md`), `test/test-delivery.test.mjs`, `test-db/test-generation.test.mjs`.
+- **Modified:** `src/platform/app.module.ts`.
 
 ## Files Modified (CT-3, #59)
 - **Created:** `apps/api/migrations/0010_question_review_publish.sql`, `src/features/question-bank/question-workflow.ts`, `test/question-workflow.test.mjs`, `test-db/question-review.test.mjs`.
@@ -32,6 +37,8 @@
 - **Modified:** `src/platform/app.module.ts`, `src/features/identity/auth.controller.ts` (uses the shared body helpers), `test-db/exam-catalog.test.mjs` (second draft now on a second exam because of the one-draft index).
 
 ## Documents Updated
+TS-1: BACKLOG (CT-3 merged, TS-1 done), ROADMAP, API_DOCUMENTATION, `docs/api/v1.md`, DATABASE_DESIGN §3.11, ARCHITECTURE, SYSTEM_DESIGN, SECURITY_GUIDE, TESTING_GUIDE, SETUP_GUIDE (test walkthrough), CHANGELOG, PROJECT_STATUS_REPORT, HANDOVER_DOCUMENT, `docs/context.md`, REQ-003, ADR 0003 (implementation note), test map, gap analysis (FG-3), new test-delivery `feature.md`, this report.
+
 CT-3: BACKLOG (CT-2 merged, CT-3 done), ROADMAP, API_DOCUMENTATION, `docs/api/v1.md`, DATABASE_DESIGN §3.10, ARCHITECTURE, SYSTEM_DESIGN, SECURITY_GUIDE, TESTING_GUIDE, SETUP_GUIDE (review walkthrough), CHANGELOG, PROJECT_STATUS_REPORT, HANDOVER_DOCUMENT, `docs/context.md`, REQ-002, test map, gap analysis (FG-4), question-bank `feature.md`, this report.
 
 CT-2: API_DOCUMENTATION, `docs/api/v1.md`, SETUP_GUIDE (authoring walkthrough), DATABASE_DESIGN §3.9, ARCHITECTURE, SYSTEM_DESIGN, SECURITY_GUIDE, TESTING_GUIDE, BACKLOG (AZ-1 merged, CT-2 done), ROADMAP, CHANGELOG, PROJECT_STATUS_REPORT, HANDOVER_DOCUMENT, PROJECT_OVERVIEW, `docs/context.md`, REQ-002, test map, gap analysis (FG-4), question-bank `feature.md`, this report.
@@ -41,10 +48,11 @@ AZ-1: ARCHITECTURE, SYSTEM_DESIGN, DATABASE_DESIGN (§3.8), API_DOCUMENTATION, `
 CT-1: README, PROJECT_OVERVIEW, ARCHITECTURE, SYSTEM_DESIGN, DATABASE_DESIGN, API_DOCUMENTATION, `docs/api/v1.md`, SETUP_GUIDE (exam walkthrough), SECURITY_GUIDE, TESTING_GUIDE, BACKLOG, ROADMAP, CHANGELOG, PROJECT_STATUS_REPORT, HANDOVER_DOCUMENT, `docs/context.md`, REQ-002, ADR 0002 (stub note), test map, gap analysis, exam-catalog `feature.md`, this report.
 
 ## Features Completed
-Identity for local development, exam/curriculum configuration with a public published catalog, an append-only audit trail for privileged changes, and an authoring, review and publication API for single-choice questions. Not usable by real users: production auth is disabled and there are no admin, web or mobile screens.
+Identity for local development, exam/curriculum configuration with a public published catalog, an append-only audit trail for privileged changes, an authoring, review and publication API for single-choice questions, and test templates with seeded test generation. Not usable by real users: production auth is disabled and there are no admin, web or mobile screens.
 
 ## Backlog Changes
-- **Closed:** TD-1, TD-2, TD-3, TD-6, TD-7, OBS-1, OBS-3; ID-1, ID-2, ID-3, CT-1, AZ-1, CT-2 and CT-3 done for development.
+- **Closed:** TD-1, TD-2, TD-3, TD-6, TD-7, OBS-1, OBS-3; ID-1, ID-2, ID-3, CT-1, AZ-1, CT-2, CT-3 and TS-1 done for development.
+- **Follow-ups added (TS-1):** test history (`GET /tests`); difficulty, chapter and PYQ selection rules; per-user generation limits; entitlement checks; template admin screens (CT-4).
 - **Follow-ups added (CT-3):** new version from a published question; student read path for published questions (TS-1); review queue screens (CT-4); rejection notifications.
 - **Follow-ups added (CT-2):** pagination/search (CT-4); re-mapping drafts after a new curriculum version; explanations, assets and media policy.
 - **Follow-ups added (AZ-1):** `GET /admin/audit-events` with `audit.read`; audit for AZ-2 grants, CT-3 publication and user disablement; refresh-reuse security events; retention period; `INSERT`-only runtime grant on `audit_event` (AZ-3).
@@ -58,11 +66,13 @@ Identity for local development, exam/curriculum configuration with a public publ
 - Audit retention has no approved period yet (E0 privacy decision); rows are kept forever for now.
 - The application DB user can still technically insert arbitrary audit rows; AZ-3 role separation should limit it.
 - Exam and question grants are given by SQL until AZ-2.
+- Any signed-in user can generate unlimited tests until entitlement and limit policies exist.
 - Review DB tests leave published questions and reviews behind (they are permanent by design), so test databases grow; use fresh `aspiriq_test_*` databases.
 - ADR 0002 is still Proposed although its registry stub now exists.
 
 ## Pending Work
-- Review and merge #59.
+- Review and merge #60.
+- Owner decisions on TS-1: any signed-in user may generate tests; templates reuse exam permissions; one mark scheme per template; subject-only selection; no generation limit; accept ADR 0003.
 - Owner decisions on CT-3: publishers may publish questions they authored if someone else approved; rejection returns the same version to `draft`; `question_publisher` also retires; reviewers and publishers see answer keys.
 - Owner decisions on CT-2: one topic per question; topics only (not chapters/subjects); newest published curriculum; list capped at 100 until CT-4.
 - Owner decisions on CT-1: global grants count for exam permissions; out-of-scope exams answer 404; accept ADR 0002.
@@ -70,16 +80,16 @@ Identity for local development, exam/curriculum configuration with a public publ
 - E0-1 security review (threat model, ADR 0006); E0-4 policy values.
 
 ## Recommended Next Task
-**TS-1 test generation** from published questions (test templates, snapshotting published versions per ADR 0003, the student read path without answer keys). ID-4 password reset remains open whenever the owner wants it.
+**TS-2 attempts**: start or resume an attempt on a generated test, save responses with idempotency keys and revisions, and enforce the server deadline. Needs the owner's pause/deadline and attempt-limit rules (REQ-003 open questions), or placeholders as with ID-1. ID-4 password reset remains open whenever the owner wants it.
 
 ## Current Project State
-Foundation stage; health 4.4/10 at audit. Sprint 1 platform work, ID-1 to ID-3, CT-1, AZ-1 and CT-2 are on `main`; CT-3 in review. Web and mobile are synthetic previews.
+Foundation stage; health 4.4/10 at audit. Sprint 1 platform work, ID-1 to ID-3, CT-1, AZ-1, CT-2 and CT-3 are on `main`; TS-1 in review. Web and mobile are synthetic previews.
 
 ## Build Status
-API build, lint and format pass on #59.
+API build, lint and format pass on #60.
 
 ## Test Status
-API 138/138 unit tests (93.7% line coverage), 56/56 DB tests on PostgreSQL 16 from a fresh migrate (0001–0010), stable over three consecutive runs.
+API 153/153 unit tests (94.9% line coverage), 60/60 DB tests on PostgreSQL 16 from a fresh migrate (0001–0011), stable over three consecutive runs.
 
 ## Deployment Status
 Not deployed; no target; not authorised.

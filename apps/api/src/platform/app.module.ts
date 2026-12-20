@@ -16,6 +16,7 @@ import { PlatformModule, type PlatformOverrides } from "./platform.module";
 import { ExamCatalogModule } from "../features/exam-catalog/exam-catalog.module";
 import { IdentityModule } from "../features/identity/identity.module";
 import { QuestionBankModule } from "../features/question-bank/question-bank.module";
+import { TestDeliveryModule } from "../features/test-delivery/test-delivery.module";
 
 @ApiTags("health")
 @Controller("health")
@@ -62,6 +63,7 @@ export class AppModule {
         IdentityModule,
         ExamCatalogModule,
         QuestionBankModule,
+        TestDeliveryModule,
       ],
     };
   }

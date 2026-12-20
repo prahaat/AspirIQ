@@ -151,6 +151,21 @@ curl -X POST localhost:3000/api/v1/admin/questions/<questionId>/publish -H "$R"
 
 Published versions cannot be edited or deleted. `POST .../retire` takes a published question out of use.
 
+### Generate a test locally
+
+With a few published questions under subject `PHY`, create and publish a template as the exam administrator and publisher, then generate a test as any signed-in user:
+
+```bash
+curl -X POST localhost:3000/api/v1/admin/test-templates -H "$H" -H "$J" -d '{"examId":"<examId>","code":"PHY_DRILL",
+  "title":"Physics drill","mode":"subject","durationSeconds":600,"marksCorrect":4,"marksIncorrect":1,
+  "sections":[{"subjectCode":"PHY","questionCount":2}]}'
+curl -X POST localhost:3000/api/v1/admin/test-templates/<templateId>/publish -H "$H"
+curl -X POST localhost:3000/api/v1/tests -H "$H" -H "$J" -H "Idempotency-Key: first-try-001" -d '{"templateId":"<templateId>"}'
+curl localhost:3000/api/v1/tests/<testId> -H "$H"
+```
+
+If there are not enough published questions, the API answers `409 insufficient-questions` and says how many each subject has.
+
 ## 5. Web preview
 
 ```bash

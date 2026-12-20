@@ -24,3 +24,7 @@ Published question, exam, template, and scoring-policy versions are immutable. A
 
 Results remain auditable and scoring can be replayed against the original version. Storage and version lifecycle require explicit retention policies; any recalculation must be audited and must not silently overwrite the original result.
 
+
+## Implementation status
+
+While this ADR is still Proposed, the code already follows it: published exam versions (migration 0001), published and retired question versions (CT-3, migration 0010), published test template versions and generated test snapshots (TS-1, migration 0011) are immutable by database triggers. Test views never include answer keys. Attempt and result snapshots follow in TS-2 and TS-3. The owners still need to accept this ADR.

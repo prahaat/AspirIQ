@@ -1,6 +1,6 @@
 # AspirIQ Database Design
 
-**Status:** As-built schema from migrations `0001`–`0010` (0007 for CT-1, 0008 for AZ-1, 0009 for CT-2, 0010 for CT-3). The full target model (tests, attempts, results, learning, quality, offline, notifications, plans, gamification, audit) is in [`docs/02-system-architecture-and-data.md` §10–11](docs/02-system-architecture-and-data.md#10-database-er-diagram) and is **not yet built**.
+**Status:** As-built schema from migrations `0001`–`0011` (0007 for CT-1, 0008 for AZ-1, 0009 for CT-2, 0010 for CT-3, 0011 for TS-1). The full target model (tests, attempts, results, learning, quality, offline, notifications, plans, gamification, audit) is in [`docs/02-system-architecture-and-data.md` §10–11](docs/02-system-architecture-and-data.md#10-database-er-diagram) and is **not yet built**.
 
 ## 1. Platform and conventions
 
@@ -109,6 +109,16 @@ Seeds the permissions `question.review`, `question.publish`, `question.retire` a
 `question_review`: `question_version_id`, `revision` (the revision reviewed), `reviewer_id`, `decision` (`approved` or `rejected`), `reason` (1–2,000 characters), `created_at`. Append-only by trigger.
 
 Trigger `question_version_lifecycle`: new versions start as `draft`; only drafts can be deleted; outside `draft`, content, answer key reference, type, revision and identity cannot change; the only transitions are `draft → in_review`, `in_review → draft | approved`, `approved → draft | published`, `published → retired`; publication fields never change once set, and retired rows are fully immutable. Trigger `question_answer_key_draft_only` lets an answer key change only while its version is a draft.
+### 3.11 Test templates and generated tests (`0011_test_generation.sql`)
+
+| Table | Key columns | Notes |
+|---|---|---|
+| `test_template` | `id`, `exam_id`, `code`, `created_by` | Unique `(exam_id, code)` |
+| `test_template_version` | `template_id`, `version`, `title`, `mode` (`full`/`subject`), `duration_seconds`, `marks_correct`, `marks_incorrect`, `sections_json` (1–10 `{subjectCode, questionCount}`), `question_count`, `status` (`draft`/`published`), `updated_by`, `published_by`/`published_at` | One draft per template; `subject` mode has one section; trigger makes published versions immutable and undeletable |
+| `test` | `user_id`, `exam_id`, `exam_version_id`, `template_version_id`, `idempotency_key`, `selection_version`, `seed`, `question_count`, `duration_seconds`, `snapshot_hash`, `generated_at` | Unique `(user_id, idempotency_key)`; append-only (update, delete, truncate blocked) |
+| `test_item` | PK `(test_id, position)`, `question_version_id`, `section_code`, `marks`, `negative_marks` | A question version appears once per test; insert trigger accepts only `published` question versions; append-only |
+
+The seed and `selection_version` (`seeded-md5-v1`) reproduce the selection: questions ordered by `md5(seed || question_version_id)`. `snapshot_hash` is a SHA-256 over the selection inputs and items.
 
 ## 4. Sensitive data in the schema
 
@@ -129,7 +139,7 @@ Full inventory: [`docs/privacy.md`](docs/privacy.md).
 | Identity, RBAC | Yes (seeded `student`, `exam_administrator`, `exam_publisher`; no audit) |
 | Exam catalog | Yes, with admin and public API (CT-1); no papers/PYQ tables |
 | Question bank | Drafts with one topic mapping and an admin API (CT-2); options in JSONB; no explanations/assets, no publication |
-| Tests, attempts, results | No |
+| Tests, attempts, results | Templates and test snapshots (TS-1, migration 0011); attempts and results not yet |
 | Learning (bookmarks, analytics, readiness) | No |
 | Quality, reports, audit | Audit only (`audit_event`, AZ-1); no quality or reports |
 | Offline packs, sync receipts, outbox | No |

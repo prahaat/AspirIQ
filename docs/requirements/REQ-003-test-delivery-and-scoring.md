@@ -1,6 +1,6 @@
 # REQ-003 — Test Delivery and Scoring
 
-**Status:** Proposed  
+**Status:** Proposed; AC-1 and AC-2 implemented for development (TS-1, #60: published templates, seeded immutable snapshots, shortage errors); attempts and scoring not yet  
 **Priority:** Must  
 **Actor:** Student  
 **Reason:** Students need reliable practice and reproducible scores with no lost or duplicated responses.
