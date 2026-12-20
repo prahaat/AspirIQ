@@ -72,7 +72,7 @@ R-1 launch blocked by governance; R-2 no licensed content; R-3 minors' data with
 | 7 | ID-1 public registration and verification: **done for development (#50)**, production needs E0-1 review and E0-4 values; (endpoints, enumeration-safe responses, Redis rate limiting, dev email adapter, role seeding, contract tests) | 5 d |
 | | **Total** | **~10.75 d** |
 
-**After Sprint 1 (Iteration 1 so far):** ID-2 (#52), ID-3 (#54), CT-1 (#55), AZ-1 (#56), CT-2 (#57), CT-3 (#59, review and publish, merged) and TS-1 (#60, test generation, merged) and TS-2 (#61, attempts and saved answers, placeholder timing rules) are done for development. Next: TS-3 submit and scoring.
+**After Sprint 1 (Iteration 1 so far):** ID-2 (#52), ID-3 (#54), CT-1 (#55), AZ-1 (#56), CT-2 (#57), CT-3 (#59, review and publish, merged) and TS-1 (#60, test generation, merged) and TS-2 (#61, attempts and saved answers, merged) and TS-3 (#62, submission, scoring and review) are done for development, with flagged placeholder rules. Next: TS-4 web integration.
 
 In parallel (people): E0-1 owners, E0-4 auth policy values (needed before production auth), E0-5 hosting.
 
