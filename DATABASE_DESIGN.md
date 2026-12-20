@@ -1,6 +1,6 @@
 # AspirIQ Database Design
 
-**Status:** As-built schema from migrations `0001`–`0012` (0007 for CT-1, 0008 for AZ-1, 0009 for CT-2, 0010 for CT-3, 0011 for TS-1, 0012 for TS-2). The full target model (tests, attempts, results, learning, quality, offline, notifications, plans, gamification, audit) is in [`docs/02-system-architecture-and-data.md` §10–11](docs/02-system-architecture-and-data.md#10-database-er-diagram) and is **not yet built**.
+**Status:** As-built schema from migrations `0001`–`0013` (0007 for CT-1, 0008 for AZ-1, 0009 for CT-2, 0010 for CT-3, 0011 for TS-1, 0012 for TS-2, 0013 for TS-3). The full target model (tests, attempts, results, learning, quality, offline, notifications, plans, gamification, audit) is in [`docs/02-system-architecture-and-data.md` §10–11](docs/02-system-architecture-and-data.md#10-database-er-diagram) and is **not yet built**.
 
 ## 1. Platform and conventions
 
@@ -127,6 +127,14 @@ The seed and `selection_version` (`seeded-md5-v1`) reproduce the selection: ques
 | `attempt_response` | PK `(attempt_id, question_version_id)`, `test_id`, `selected_option_id`, `marked_for_review`, `revision`, `idempotency_key`, `request_hash`, `saved_at` | Foreign key `(test_id, question_version_id)` → `test_item` keeps answers inside the test; trigger refuses saves after `deadline_at` + 15 s (placeholder grace), revisions that do not go up by one, and deletes |
 
 `attempt_response` holds only the current answer; history and offline operation logs (`attempt_operation`) are not built yet.
+### 3.13 Submission and scoring (`0013_attempt_scoring.sql`)
+
+`attempt.status` widens to `in_progress`/`submitted` with `submitted_at` and `submit_reason` (`student` or `expired`); the guard trigger now also makes submitted attempts final, and the response trigger already refuses saves once the status is not `in_progress`.
+
+| Table | Key columns | Notes |
+|---|---|---|
+| `attempt_result` | `attempt_id` (PK), `scoring_version`, `score`, `max_score`, `correct_count`, `incorrect_count`, `skipped_count`, `accuracy_percent` (whole percent or null), `time_taken_seconds`, `sections_json`, `scored_at` | One per attempt; append-only (update, delete, truncate blocked) |
+| `attempt_item_score` | PK `(attempt_id, position)`, `question_version_id`, `selected_option_id`, `outcome` (`correct`/`incorrect`/`skipped`), `awarded` | Per-question outcome used by review; append-only |
 
 ## 4. Sensitive data in the schema
 
@@ -147,7 +155,7 @@ Full inventory: [`docs/privacy.md`](docs/privacy.md).
 | Identity, RBAC | Yes (seeded `student`, `exam_administrator`, `exam_publisher`; no audit) |
 | Exam catalog | Yes, with admin and public API (CT-1); no papers/PYQ tables |
 | Question bank | Drafts with one topic mapping and an admin API (CT-2); options in JSONB; no explanations/assets, no publication |
-| Tests, attempts, results | Templates and test snapshots (TS-1, 0011), attempts and saved answers (TS-2, 0012); results not yet |
+| Tests, attempts, results | Templates and test snapshots (TS-1, 0011), attempts and saved answers (TS-2, 0012), results (TS-3, 0013); recalculation records not yet |
 | Learning (bookmarks, analytics, readiness) | No |
 | Quality, reports, audit | Audit only (`audit_event`, AZ-1); no quality or reports |
 | Offline packs, sync receipts, outbox | No |

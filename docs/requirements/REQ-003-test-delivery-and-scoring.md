@@ -1,6 +1,6 @@
 # REQ-003 — Test Delivery and Scoring
 
-**Status:** Proposed; AC-1 and AC-2 implemented for development (TS-1, #60: published templates, seeded immutable snapshots, shortage errors); AC-3 implemented for development (TS-2, #61: idempotent saves, revision conflicts, server deadline) with placeholder pause/deadline/attempt-limit rules; scoring not yet  
+**Status:** Proposed; AC-1 and AC-2 implemented for development (TS-1, #60: published templates, seeded immutable snapshots, shortage errors); AC-3 implemented for development (TS-2, #61: idempotent saves, revision conflicts, server deadline) with placeholder pause/deadline/attempt-limit rules; AC-4 implemented for development (TS-3, #62: scored once in the submit transaction from stored snapshots, repeat submits return the same result) with placeholder rounding  
 **Priority:** Must  
 **Actor:** Student  
 **Reason:** Students need reliable practice and reproducible scores with no lost or duplicated responses.
