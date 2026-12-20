@@ -1,6 +1,6 @@
 # AspirIQ Database Design
 
-**Status:** As-built schema from migrations `0001`–`0011` (0007 for CT-1, 0008 for AZ-1, 0009 for CT-2, 0010 for CT-3, 0011 for TS-1). The full target model (tests, attempts, results, learning, quality, offline, notifications, plans, gamification, audit) is in [`docs/02-system-architecture-and-data.md` §10–11](docs/02-system-architecture-and-data.md#10-database-er-diagram) and is **not yet built**.
+**Status:** As-built schema from migrations `0001`–`0012` (0007 for CT-1, 0008 for AZ-1, 0009 for CT-2, 0010 for CT-3, 0011 for TS-1, 0012 for TS-2). The full target model (tests, attempts, results, learning, quality, offline, notifications, plans, gamification, audit) is in [`docs/02-system-architecture-and-data.md` §10–11](docs/02-system-architecture-and-data.md#10-database-er-diagram) and is **not yet built**.
 
 ## 1. Platform and conventions
 
@@ -119,6 +119,14 @@ Trigger `question_version_lifecycle`: new versions start as `draft`; only drafts
 | `test_item` | PK `(test_id, position)`, `question_version_id`, `section_code`, `marks`, `negative_marks` | A question version appears once per test; insert trigger accepts only `published` question versions; append-only |
 
 The seed and `selection_version` (`seeded-md5-v1`) reproduce the selection: questions ordered by `md5(seed || question_version_id)`. `snapshot_hash` is a SHA-256 over the selection inputs and items.
+### 3.12 Attempts and saved responses (`0012_test_attempts.sql`)
+
+| Table | Key columns | Notes |
+|---|---|---|
+| `attempt` | `id`, `test_id` (unique: one attempt per test, placeholder), `user_id`, `status` (`in_progress` only until TS-3), `started_at`, `deadline_at` | Foreign key `(test_id, user_id)` → `test(id, user_id)` so only the test's owner has an attempt; trigger blocks deletes and changes to identity or timing |
+| `attempt_response` | PK `(attempt_id, question_version_id)`, `test_id`, `selected_option_id`, `marked_for_review`, `revision`, `idempotency_key`, `request_hash`, `saved_at` | Foreign key `(test_id, question_version_id)` → `test_item` keeps answers inside the test; trigger refuses saves after `deadline_at` + 15 s (placeholder grace), revisions that do not go up by one, and deletes |
+
+`attempt_response` holds only the current answer; history and offline operation logs (`attempt_operation`) are not built yet.
 
 ## 4. Sensitive data in the schema
 
@@ -139,7 +147,7 @@ Full inventory: [`docs/privacy.md`](docs/privacy.md).
 | Identity, RBAC | Yes (seeded `student`, `exam_administrator`, `exam_publisher`; no audit) |
 | Exam catalog | Yes, with admin and public API (CT-1); no papers/PYQ tables |
 | Question bank | Drafts with one topic mapping and an admin API (CT-2); options in JSONB; no explanations/assets, no publication |
-| Tests, attempts, results | Templates and test snapshots (TS-1, migration 0011); attempts and results not yet |
+| Tests, attempts, results | Templates and test snapshots (TS-1, 0011), attempts and saved answers (TS-2, 0012); results not yet |
 | Learning (bookmarks, analytics, readiness) | No |
 | Quality, reports, audit | Audit only (`audit_event`, AZ-1); no quality or reports |
 | Offline packs, sync receipts, outbox | No |
