@@ -177,6 +177,13 @@ curl localhost:3000/api/v1/attempts/<attemptId> -H "$H"
 
 The deadline is the start time plus the test's duration (placeholder rule: no pause, one attempt per test).
 
+Submit to get the score, then review the answers:
+
+```bash
+curl -X POST localhost:3000/api/v1/attempts/<attemptId>/submit -H "$H"
+curl localhost:3000/api/v1/attempts/<attemptId>/review -H "$H"
+```
+
 ## 5. Web preview
 
 ```bash

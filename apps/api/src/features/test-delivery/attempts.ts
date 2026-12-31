@@ -18,7 +18,11 @@ export class AttemptNotFoundError extends Error {
 }
 
 export type AttemptConflictReason =
-  "attempt-expired" | "revision-conflict" | "idempotency-key-reused";
+  | "attempt-expired"
+  | "attempt-submitted"
+  | "attempt-in-progress"
+  | "revision-conflict"
+  | "idempotency-key-reused";
 
 export class AttemptConflictError extends Error {
   readonly reason: AttemptConflictReason;
@@ -39,7 +43,7 @@ export class AnswerValidationError extends Error {
   }
 }
 
-export type AttemptStatus = "in_progress" | "expired";
+export type AttemptStatus = "in_progress" | "expired" | "submitted";
 
 export interface AttemptSummary {
   attemptId: string;
@@ -68,16 +72,16 @@ export interface ResponseInput {
   markedForReview: boolean;
 }
 
-interface AttemptRow {
+export interface AttemptRow {
   attemptId: string;
   testId: string;
-  status: "in_progress";
+  status: "in_progress" | "submitted";
   startedAt: Date;
   deadlineAt: Date;
   serverTime: Date;
 }
 
-const ATTEMPT_COLUMNS = `a.id AS "attemptId", a.test_id AS "testId", a.status,
+export const ATTEMPT_COLUMNS = `a.id AS "attemptId", a.test_id AS "testId", a.status,
   a.started_at AS "startedAt", a.deadline_at AS "deadlineAt",
   clock_timestamp() AS "serverTime"`;
 
@@ -85,11 +89,22 @@ const RESPONSE_COLUMNS = `question_version_id AS "questionVersionId",
   selected_option_id AS "selectedOptionId",
   marked_for_review AS "markedForReview", revision, saved_at AS "savedAt"`;
 
-function summary(row: AttemptRow): AttemptSummary {
+export function summary(row: AttemptRow): AttemptSummary {
   return {
     ...row,
-    status: row.serverTime > row.deadlineAt ? "expired" : row.status,
+    status:
+      row.status === "in_progress" && row.serverTime > row.deadlineAt
+        ? "expired"
+        : row.status,
   };
+}
+
+/** True once saves are no longer accepted (deadline plus grace). */
+export function pastGrace(row: AttemptRow): boolean {
+  return (
+    row.serverTime.getTime() >
+    row.deadlineAt.getTime() + SAVE_GRACE_SECONDS * 1000
+  );
 }
 
 /** Hash of what a save asked for, so a reused key with new content is caught. */
@@ -230,11 +245,10 @@ export class Attempts {
         }
         return { response: current.response, replayed: true };
       }
-      if (
-        attempt.status !== "in_progress" ||
-        attempt.serverTime.getTime() >
-          attempt.deadlineAt.getTime() + SAVE_GRACE_SECONDS * 1000
-      ) {
+      if (attempt.status === "submitted") {
+        throw new AttemptConflictError("attempt-submitted");
+      }
+      if (pastGrace(attempt)) {
         throw new AttemptConflictError("attempt-expired");
       }
       const currentRevision = current?.response.revision ?? 0;

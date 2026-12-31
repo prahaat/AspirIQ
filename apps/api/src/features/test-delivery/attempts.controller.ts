@@ -3,6 +3,7 @@ import {
   Controller,
   Get,
   Headers,
+  HttpCode,
   Param,
   Post,
   Put,
@@ -38,6 +39,7 @@ import {
   type SavedResponse,
 } from "./attempts";
 import { actorId, notFound } from "./delivery-errors";
+import { type AttemptResult, type ReviewItem, Results } from "./results";
 
 const IDEMPOTENCY_KEY = /^[A-Za-z0-9_-]{8,128}$/;
 const OPTION_ID = /^[A-Za-z0-9_-]{1,16}$/;
@@ -50,6 +52,8 @@ interface HttpResponse {
 
 const CONFLICT_MESSAGES: Readonly<Record<string, string>> = {
   "attempt-expired": "The time for this attempt is over.",
+  "attempt-submitted": "This attempt has been submitted.",
+  "attempt-in-progress": "This attempt has not been submitted yet.",
   "revision-conflict":
     "This answer changed since you loaded it. Reload and try again.",
   "idempotency-key-reused":
@@ -93,6 +97,52 @@ function attemptView(attempt: AttemptSummary) {
     startedAt: attempt.startedAt.toISOString(),
     deadlineAt: attempt.deadlineAt.toISOString(),
     serverTime: attempt.serverTime.toISOString(),
+  };
+}
+
+function resultView(result: AttemptResult) {
+  return {
+    attemptId: result.attemptId,
+    testId: result.testId,
+    scoringVersion: result.scoringVersion,
+    score: result.score,
+    maxScore: result.maxScore,
+    correctCount: result.correctCount,
+    incorrectCount: result.incorrectCount,
+    skippedCount: result.skippedCount,
+    accuracyPercent: result.accuracyPercent,
+    timeTakenSeconds: result.timeTakenSeconds,
+    sections: result.sections.map((section) => ({
+      sectionCode: section.sectionCode,
+      score: section.score,
+      maxScore: section.maxScore,
+      correctCount: section.correctCount,
+      incorrectCount: section.incorrectCount,
+      skippedCount: section.skippedCount,
+      accuracyPercent: section.accuracyPercent,
+    })),
+    submittedAt: result.submittedAt.toISOString(),
+    submitReason: result.submitReason,
+    scoredAt: result.scoredAt.toISOString(),
+  };
+}
+
+function reviewView(item: ReviewItem) {
+  return {
+    position: item.position,
+    questionVersionId: item.questionVersionId,
+    sectionCode: item.sectionCode,
+    marks: item.marks,
+    negativeMarks: item.negativeMarks,
+    stem: item.stem,
+    options: item.options.map((option) => ({
+      id: option.id,
+      text: option.text,
+    })),
+    selectedOptionId: item.selectedOptionId,
+    correctOptionId: item.correctOptionId,
+    outcome: item.outcome,
+    awarded: item.awarded,
   };
 }
 
@@ -166,9 +216,11 @@ export function readResponse(
 @Controller()
 export class AttemptsController {
   private readonly attempts: Attempts;
+  private readonly results: Results;
 
-  constructor(attempts: Attempts) {
+  constructor(attempts: Attempts, results: Results) {
     this.attempts = attempts;
+    this.results = results;
   }
 
   @Post("tests/:testId/attempts")
@@ -248,5 +300,58 @@ export class AttemptsController {
     return {
       data: { ...responseView(result.response), replayed: result.replayed },
     };
+  }
+
+  @Post("attempts/:attemptId/submit")
+  @HttpCode(200)
+  @ApiOperation({ summary: "Submit and score once; repeats return the result" })
+  @ApiOkResponse({ description: "Scored result" })
+  @ApiNotFoundResponse({ description: "Unknown attempt or not yours" })
+  async submit(
+    @Req() request: ActorRequest,
+    @Res({ passthrough: true }) response: HttpResponse,
+    @Param("attemptId") attemptId: string,
+  ) {
+    const actor = actorId(request);
+    response.setHeader("Cache-Control", "no-store");
+    if (!isUuid(attemptId)) throw notFound();
+    const submitted = await mapped(() => this.results.submit(actor, attemptId));
+    return {
+      data: { ...resultView(submitted.result), replayed: submitted.replayed },
+    };
+  }
+
+  @Get("attempts/:attemptId/result")
+  @ApiOperation({ summary: "Your score and breakdown" })
+  @ApiOkResponse({ description: "Scored result" })
+  @ApiConflictResponse({ description: "attempt-in-progress" })
+  @ApiNotFoundResponse({ description: "Unknown attempt or not yours" })
+  async result(
+    @Req() request: ActorRequest,
+    @Res({ passthrough: true }) response: HttpResponse,
+    @Param("attemptId") attemptId: string,
+  ) {
+    const actor = actorId(request);
+    response.setHeader("Cache-Control", "no-store");
+    if (!isUuid(attemptId)) throw notFound();
+    const result = await mapped(() => this.results.result(actor, attemptId));
+    return { data: resultView(result) };
+  }
+
+  @Get("attempts/:attemptId/review")
+  @ApiOperation({ summary: "Your answers with the correct options" })
+  @ApiOkResponse({ description: "Per-question review" })
+  @ApiConflictResponse({ description: "attempt-in-progress" })
+  @ApiNotFoundResponse({ description: "Unknown attempt or not yours" })
+  async review(
+    @Req() request: ActorRequest,
+    @Res({ passthrough: true }) response: HttpResponse,
+    @Param("attemptId") attemptId: string,
+  ) {
+    const actor = actorId(request);
+    response.setHeader("Cache-Control", "no-store");
+    if (!isUuid(attemptId)) throw notFound();
+    const items = await mapped(() => this.results.review(actor, attemptId));
+    return { data: { attemptId, items: items.map(reviewView) } };
   }
 }

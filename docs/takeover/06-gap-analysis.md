@@ -8,7 +8,7 @@ Severity: **Critical** blocks the first real-user release · **High** must be cl
 |---|---|---|---|
 | FG-1 | No client can reach any product capability; the API exposes only health endpoints | Critical | E2, E3, E4 |
 | FG-2 | No sign-in, sign-out, password reset, session list/revoke | Critical | ID-1–ID-4 |
-| FG-3 | No submission, scoring or results; the student loop is preview-only. Test generation (TS-1, #60) and attempts with saved answers (TS-2, #61) done for development | Critical | TS-3–TS-4 |
+| FG-3 | The server test loop exists for development (generation TS-1 #60, attempts TS-2 #61, scoring and review TS-3 #62) but no client uses it; the student loop in the apps is preview-only | Critical | TS-4–TS-5 |
 | FG-10 | Exam and curriculum configuration had no API | High | CT-1 (implemented for development #55) |
 | FG-4 | Single-choice questions only; no other types, imports or PYQs. Draft API and topic mapping (CT-2, #57) and review/publication (CT-3, #59) done for development; no admin screens | Critical | CT-4–CT-7 |
 | FG-5 | No admin UI for exams or questions (Iteration 1 scope) | High | CT-4 |
